@@ -1,6 +1,6 @@
 # Contributing to Luau library benchmarks
 
-Thank you for helping improve Luau library benchmarks. This repository compares the performance of Luau libraries as they ship.
+Thank you for helping improve Luau library benchmarks. The benchmarks compare Luau libraries as they ship.
 
 ## Set up
 
@@ -17,7 +17,7 @@ lute run tools/sync-dependencies.luau
 
 Read [AGENTS.md](AGENTS.md) before you change anything. It owns the code, documentation and integration rules.
 Every maintained Luau file starts with `--!strict` and uses no explicit `any` and no type casts.
-Measure each library as it ships. Do not modify or commit library source, run parity before timing, and write each adapter with the library's public API. The [charter rules](AGENTS.md#charter-rules) own the details.
+The [charter](README.md#charter) owns the measuring rules, and [maintaining](docs/MAINTAINING.md) owns the pinned-library procedures.
 
 ## Check your change
 

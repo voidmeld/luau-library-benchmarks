@@ -1,17 +1,17 @@
 # Maintainer rules
 
-This repository compares the performance of Luau libraries. The [README](README.md) holds the charter. Each comparison has its method in `docs/scene-composition/method.md` and `docs/ui-components/method.md`. This file holds the rules for changes.
+This repository compares the performance of Luau libraries as they ship. Read the owner of your change before you edit.
 
-## Charter rules
+## Where things are
 
-- Measure each library as it ships. Pin Compose, Facet and Verify in `pkg.luau` with a full commit, and keep `pkg.lock.luau` and the `.config.luau` aliases in step with it. Pin each third-party library in `dependencies.lock.luau` with its exact commit, tree, license status, notice paths and measured roots.
-- Do not modify the source of a library. Do not commit library source to this repository. `lute pkg install --vendor` puts the packages in the ignored `.lpm` directory. The sync tool puts the third-party libraries in the ignored `.lute/dependencies` directory.
-- Publish only `like-for-like` results. In that mode every library loads through the loader in `comparisons/scene-composition/harness/upstream.luau` at optimization level 2. `as-shipped` mode is a diagnostic: it loads Compose through Lute `require` with its own directives.
-- If a harness technique does not fit a library file, use the fallback for that file. The comparison output must disclose each fallback.
-- Run parity before timing. Do not remove a parity check to make a lane pass. Give an unsupported workload a reason of more than 20 characters.
-- Write each adapter with the public API of its library. Review the adapter against the documentation of that library. Name the documentation that you checked in the commit message.
-- Treat every lane the same. Use the same driver, the same warmup, the same garbage collection and the same rotated order for each lane.
-- Do not write numbers into a results file by hand. For each comparison, copy `headless-results.md` only from the comparison artifact of a recorded **Library comparison** run, with its run link and source identities. Copy `studio-windows.md` or `studio-macos.md` from `studio.md` of one complete Studio run of that comparison on a clean committed HEAD. Keep the machine section. Do not run other heavy work on the machine during a run.
+| Task | Search from the root | Owner |
+| --- | --- | --- |
+| Set up or open a pull request | `rg -n 'Set up' CONTRIBUTING.md` | [Contributing](CONTRIBUTING.md) |
+| Learn the charter or read a result | `rg -n '^## Charter' README.md` | [README](README.md#charter) |
+| Change a scene composition workload or lane | `rg -n '^## Support' docs/scene-composition/method.md` | [Method](docs/scene-composition/method.md) |
+| Change a UI component workload or lane | `rg -n '^## Workload catalog' docs/ui-components/method.md` | [Method](docs/ui-components/method.md) |
+| Update a pinned library or edit a results file | `rg -n 'Update a pinned library' docs/MAINTAINING.md` | [Maintaining](docs/MAINTAINING.md) |
+| Change a check or the Gate | `rg -n 'producers' tools/gate.luau` | [Gate](tools/gate.luau), [config](tools/checks-config.luau), [audit policy](tools/agentic.policy) |
 
 ## Rules for code
 
@@ -26,16 +26,9 @@ This repository compares the performance of Luau libraries. The [README](README.
 ## Validate
 
 - During edits, run focused checks through the gate. For example: `lute run tools/gate.luau --only tests` or `lute run tools/gate.luau --file tests/tools/framework-comparison.lute.verify.luau`.
-- Commit the change. Then run `lute run tools/gate.luau` one time on the clean HEAD. The full gate includes format, lint, both type solvers, the specifications, parity in both modes and the clean-clone check.
+- Commit the change. Then run `lute run tools/gate.luau` one time on the clean HEAD. The full gate includes format, lint, both type solvers, the specifications, parity in both modes, the agent instruction audit and the clean-clone check.
 - Do not change verified bytes after the gate.
-
-## Update a pinned library
-
-1. For Compose, Facet or Verify, change `rev` in `pkg.luau` and the alias in `.config.luau`, then run `lute pkg install --vendor` and `lute run tools/check-packages.luau`. The new commit must contain a `pkg.luau`. For a third-party library, change the commit, tree and version in `dependencies.lock.luau`.
-2. Run `lute run tools/sync-dependencies.luau`.
-3. Run `lute run comparisons/scene-composition/compare.luau --verify` in both modes.
-4. If a lane now fails parity, fix the adapter or record an unsupported reason. Do not change the library.
-5. Run the full gate.
+- The audit policy leaves out the generated results files, which record run output and run dates.
 
 ## Repository
 

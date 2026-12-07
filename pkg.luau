@@ -6,7 +6,7 @@ return {
 			execute = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/execute",
-				rev = "be8a61b11b67e1ec60a69487f575b354aabf39db",
+				rev = "cebdffa21029a2b452b30c5d95391028150e491d",
 			},
 			verify = {
 				sourceKind = "github",

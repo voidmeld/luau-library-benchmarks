@@ -13,3 +13,9 @@ target tools/gate.luau
 target tools/agentic.policy
 target docs/MAINTAINING.md
 doc docs/MAINTAINING.md
+exclude docs/scene-composition/headless-results.md
+exclude docs/scene-composition/studio-macos.md
+exclude docs/scene-composition/studio-windows.md
+exclude docs/ui-components/headless-results.md
+exclude docs/ui-components/studio-macos.md
+exclude docs/ui-components/studio-windows.md

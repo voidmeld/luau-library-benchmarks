@@ -2,7 +2,7 @@ return {
   version = 5,
   dependencies = {
     compose = "compose@8defb0582d9ba136ba21736fef9a4ec36c537118",
-    execute = "execute@be8a61b11b67e1ec60a69487f575b354aabf39db",
+    execute = "execute@cebdffa21029a2b452b30c5d95391028150e491d",
     facet = "facet@4b4755f84b368e7dc52fcc93feaee9d65cf34c13",
     verify = "verify@2e8cedeb260dd61d29b6f4be51a5fc250254e80b",
   },
@@ -15,10 +15,10 @@ return {
       sourceKind = "github",
       dependencies = {},
     },
-    ["execute@be8a61b11b67e1ec60a69487f575b354aabf39db"] = {
-      installPath = "@pkg/execute--github-8b3d9d9d4ed386a6a60b9efe7dc80eb794accd6cb4f595d8754b6931cb6efe64@947cf73bc50f364b15d127bd8b5b8fb26426502d330b5590457b786015ce9787/.",
+    ["execute@cebdffa21029a2b452b30c5d95391028150e491d"] = {
+      installPath = "@pkg/execute--github-8b3d9d9d4ed386a6a60b9efe7dc80eb794accd6cb4f595d8754b6931cb6efe64@8ac5af2edd528d5133f203907d3da20cd593d3160afdb4d31a30a540ee77cd30/.",
       name = "execute",
-      rev = "be8a61b11b67e1ec60a69487f575b354aabf39db",
+      rev = "cebdffa21029a2b452b30c5d95391028150e491d",
       source = "https://github.com/voidmeld/execute",
       sourceKind = "github",
       dependencies = {

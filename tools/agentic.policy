@@ -19,3 +19,4 @@ exclude docs/scene-composition/studio-windows.md
 exclude docs/ui-components/headless-results.md
 exclude docs/ui-components/studio-macos.md
 exclude docs/ui-components/studio-windows.md
+doc .github/pull_request_template.md

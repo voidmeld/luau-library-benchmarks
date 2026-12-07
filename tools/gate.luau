@@ -59,6 +59,9 @@ local specs = table.clone(Manifest)
 assert(#specs > 0, "the test manifest names no specification")
 local processLimit = math.max(1, system.threadCount())
 
+local executeKey = string.match(fs.readFileToString "pkg.lock.luau", 'execute%s*=%s*"([^"]+)"')
+assert(executeKey ~= nil, "pkg.lock.luau does not lock execute; run lute pkg install --vendor")
+
 local function check(id: string, why: string, argv: { string }, targets: { string }?, tier: string?): Gate.ProducerDraft
 	local full = table.clone(argv)
 	if targets ~= nil then
@@ -95,8 +98,14 @@ local draft: Gate.Draft = {
 	producers = {
 		script(
 			"packages",
-			"Verify, Compose and Facet are installed by lute pkg at the revisions that pkg.luau and the aliases name",
+			"Execute, Verify, Compose and Facet are installed by lute pkg at the revisions that pkg.luau and the aliases name",
 			"tools/check-packages.luau"
+		),
+		script(
+			"agentic",
+			"agent instructions meet Execute's agentic standard under tools/agentic.policy",
+			".lpm/" .. executeKey .. "/tools/check-agentic.luau",
+			"tools/agentic.policy"
 		),
 		script(
 			"dependencies",

@@ -115,19 +115,20 @@ Each comparison folder in `docs` holds `headless-results.md` from the manual **L
 
 - Scene composition: [method](docs/scene-composition/method.md), [headless results](docs/scene-composition/headless-results.md), Studio client results on [Windows](docs/scene-composition/studio-windows.md) and [macOS](docs/scene-composition/studio-macos.md).
 - UI components: [method](docs/ui-components/method.md), [headless results](docs/ui-components/headless-results.md), Studio client results on [Windows](docs/ui-components/studio-windows.md) and [macOS](docs/ui-components/studio-macos.md).
-- [Maintainer rules](AGENTS.md): rules for changes to this repository.
+- [Maintainer rules](AGENTS.md): rules for changes to this repository, and [maintaining](docs/MAINTAINING.md): procedures to update a pinned library.
 
 ## Libraries and licenses
 
 The harness uses the [MIT license](LICENSE). This repository contains no library source. Each measured library keeps its own license and copyright, and each install keeps the library's license notice next to its source.
 
-Compose, Facet and Verify are [`lute pkg`](https://github.com/luau-lang/lute) packages. [`pkg.luau`](pkg.luau) pins each one at a full commit, and [`pkg.lock.luau`](pkg.lock.luau) locks it:
+Execute, Compose, Facet and Verify are [`lute pkg`](https://github.com/luau-lang/lute) packages. [`pkg.luau`](pkg.luau) pins each one at a full commit, and [`pkg.lock.luau`](pkg.lock.luau) locks it:
 
 | Package | Repository | License |
 | --- | --- | --- |
 | Verify | [voidmeld/verify](https://github.com/voidmeld/verify) | MIT |
 | Compose | [voidmeld/compose](https://github.com/voidmeld/compose) | MIT |
 | Facet | [josha/Facet](https://github.com/josha/Facet) | MIT |
+| Execute | [voidmeld/execute](https://github.com/voidmeld/execute) | MIT |
 
 The other libraries have no `pkg.luau`, and `lute pkg` does not install a GitHub dependency without one. [`dependencies.lock.luau`](dependencies.lock.luau) pins each of them with its commit, tree, license status, license notice paths and measured roots. `tools/sync-dependencies.luau` checks out only the measured roots and the notices, and fails when a notice is absent:
 

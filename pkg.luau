@@ -3,6 +3,11 @@
 return {
 	package = {
 		dependencies = {
+			execute = {
+				sourceKind = "github",
+				source = "https://github.com/voidmeld/execute",
+				rev = "be8a61b11b67e1ec60a69487f575b354aabf39db",
+			},
 			verify = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/verify",

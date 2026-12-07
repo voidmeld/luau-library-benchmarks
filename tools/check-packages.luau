@@ -54,8 +54,7 @@ for name in lockedKeys do
 end
 if fs.exists ".lpm" then
 	for _, entry in fs.listDirectory ".lpm" do
-		local name = string.match(entry.name, "^([^@]+)@")
-		if name == nil or lockedKeys[name] ~= entry.name then
+		if lockedPackages[entry.name] == nil then
 			fail((".lpm/%s is not a locked package; run lute pkg install --vendor"):format(entry.name))
 		end
 	end

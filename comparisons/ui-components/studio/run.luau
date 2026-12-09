@@ -25,27 +25,31 @@ local SHARED = {
 	"comparisons/studio-verify.luau",
 	Sources.root "verify" .. "/src/lute/memory.luau",
 }
-local FACET = Sources.root "facet" .. "/src"
+local FACET = Sources.root "facet"
 
 local function logical(path: string): string
 	return (path:gsub("%.luau?$", ""):gsub("/init$", ""))
 end
 
-local function mount(verbatim: { [string]: string }, path: string)
+local function mount(verbatim: { [string]: string }, path: string, native: boolean?)
 	if fs.type(path) == "file" then
 		if path:match "%.luau?$" then
-			verbatim[logical(path)] = fs.readFileToString(path)
+			local source = fs.readFileToString(path)
+			if native then
+				source = (string.gsub(source, "\n%-%-!optimize 2\r?\n", "\n--!native\n", 1))
+			end
+			verbatim[logical(path)] = source
 		end
 		return
 	end
 	for _, entry in fs.listDirectory(path) do
-		mount(verbatim, path .. "/" .. entry.name)
+		mount(verbatim, path .. "/" .. entry.name, native)
 	end
 end
 
 local function verbatimModules(): { [string]: string }
 	local verbatim: { [string]: string } = {}
-	mount(verbatim, HARNESS)
+	mount(verbatim, HARNESS, true)
 	verbatim[logical(ENTRY)] = nil
 	for _, path in SHARED do
 		mount(verbatim, path)

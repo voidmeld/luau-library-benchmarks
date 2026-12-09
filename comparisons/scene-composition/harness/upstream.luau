@@ -13,7 +13,7 @@ export type Mode = "as-shipped" | "like-for-like"
 
 local LIKE_FOR_LIKE_DIRECTIVE = "--!optimize 2\n"
 local COMPOSE_ROOT = Sources.root "compose" .. "/src"
-local SIBLING_RELATIVE_ROOTS = { COMPOSE_ROOT, Sources.root "facet" .. "/src" }
+local SIBLING_RELATIVE_ROOTS = { COMPOSE_ROOT, Sources.root "facet" }
 local boundary = luau.load(luau.compile "return ...", "benchmark-boundary")
 local currentMode: Mode = "as-shipped"
 local PACKAGES: { [string]: string } = {
@@ -260,7 +260,7 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 	local allowed: { string } = {}
 	for _, source in Sources.measured do
 		for _, surface in source.surfaces do
-			table.insert(allowed, source.root .. "/" .. surface)
+			table.insert(allowed, Sources.surfacePath(source, surface))
 		end
 	end
 	for _, root in allowed do

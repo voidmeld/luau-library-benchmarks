@@ -48,7 +48,7 @@ type Package = {
 local PACKAGES: { Package } = {
 	{ name = "verify", notices = { "LICENSE" }, surfaces = {} },
 	{ name = "compose", notices = { "LICENSE" }, surfaces = { "src/core", "src/roblox" } },
-	{ name = "facet", notices = { "LICENSE", "THIRD_PARTY_NOTICES.md" }, surfaces = { "src" } },
+	{ name = "facet", notices = { "LICENSE" }, surfaces = { "." } },
 }
 
 local function version(rev: string): string
@@ -116,12 +116,17 @@ local function find(name: string): Source
 	return source
 end
 
+local function surfacePath(source: Source, surface: string): string
+	return if surface == "." then source.root else source.root .. "/" .. surface
+end
+
 return table.freeze {
 	record = record,
 	text = text,
 	all = table.freeze(all),
 	measured = table.freeze(measured),
 	find = find,
+	surfacePath = surfacePath,
 	root = function(name: string): string
 		return find(name).root
 	end,

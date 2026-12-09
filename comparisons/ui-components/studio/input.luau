@@ -14,6 +14,7 @@ export type Services = {
 	gui: Types.Node,
 	input: Types.Node?,
 	root: Roblox.Instance?,
+	roots: (() -> { Roblox.Instance })?,
 	inset: () -> (number, number),
 	frame: () -> (),
 	types: Datatypes.Library,
@@ -43,21 +44,24 @@ return function(services: Services)
 	end
 	local function bound(code: unknown): Roblox.Instance?
 		local best: Roblox.Instance?, priority = nil, -math.huge
-		for _, binding in assert(services.root):GetDescendants() do
-			local action = binding.Parent
-			local context = action and action.Parent
-			if
-				binding:IsA "InputBinding"
-				and binding.KeyCode == code
-				and action
-				and action:IsA "InputAction"
-				and action.Enabled
-				and context
-				and context:IsA "InputContext"
-				and context.Enabled
-				and (context.Priority :: number) > priority
-			then
-				best, priority = action, context.Priority :: number
+		local containers: { Roblox.Instance } = if services.roots then services.roots() else { assert(services.root) }
+		for _, container in containers do
+			for _, binding in container:GetDescendants() do
+				local action = binding.Parent
+				local context = action and action.Parent
+				if
+					binding:IsA "InputBinding"
+					and binding.KeyCode == code
+					and action
+					and action:IsA "InputAction"
+					and action.Enabled
+					and context
+					and context:IsA "InputContext"
+					and context.Enabled
+					and (context.Priority :: number) > priority
+				then
+					best, priority = action, context.Priority :: number
+				end
 			end
 		end
 		return best

@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 local PlainSupport = require "./plain-support"
 local Shared = require "./shared"

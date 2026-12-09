@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 local Environment = require "../cost-model"
 local Types = require "./types"

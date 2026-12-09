@@ -53,11 +53,17 @@ local function create(Facet: Types.Facet?): Types.World
 	target.Parent = gui
 	local guiService = native.game:GetService "GuiService"
 	local userInput = native.game:GetService "UserInputService"
+	local replicatedStorage = native.game:GetService "ReplicatedStorage"
+	local function inputRoots(): { Roblox.Instance }
+		local facetInput = replicatedStorage:FindFirstChild "FacetInput"
+		return if facetInput then { target, facetInput } else { target }
+	end
 	local input = Input {
 		virtual = userInput:CreateVirtualInput(),
 		gui = guiService,
 		input = node(native.game:GetService "UserInputService"),
 		root = target,
+		roots = inputRoots,
 		types = library,
 		frame = function()
 			frame(INPUT_SECONDS)
@@ -76,6 +82,7 @@ local function create(Facet: Types.Facet?): Types.World
 		layout = true,
 		toastDuration = 0.05,
 		target = target,
+		inputRoots = inputRoots,
 		textService = node(native.game:GetService "TextService"),
 		guiService = guiService,
 		inputService = node(native.game:GetService "UserInputService"),

@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 local Types = require "./types"
 local Lane = require "../lanes/types"

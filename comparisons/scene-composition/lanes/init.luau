@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 local Roact = require "@self/roact"
 local Seam = require "@self/seam"

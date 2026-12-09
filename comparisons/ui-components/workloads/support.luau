@@ -140,6 +140,7 @@ type Hold = {
 	revision: number,
 	floor: number,
 	pending: boolean,
+	updated: boolean,
 	face: unknown,
 	size: unknown,
 	prefix: string,
@@ -258,7 +259,9 @@ local function widen(world: Types.Engine, held: Hold, length: number, revision: 
 	if width > held.widest then
 		held.widest = width
 	end
-	floorTo(world, held, held.widest)
+	if held.updated then
+		floorTo(world, held, held.widest)
+	end
 end
 
 local function reserve(world: Types.Engine, held: Hold, node: Node, value: string, length: number, revision: number)
@@ -290,6 +293,7 @@ local function holdFor(world: Types.Engine, node: Node): Hold
 			revision = 0,
 			floor = 0,
 			pending = false,
+			updated = false,
 			face = nil,
 			size = nil,
 			prefix = "",
@@ -301,6 +305,7 @@ local function holdFor(world: Types.Engine, node: Node): Hold
 		local function reset()
 			created.revision += 1
 			created.widest = 0
+			created.updated = false
 			restyle(created, node)
 			floorTo(world, created, 0)
 			local now = tostring(node.Text)
@@ -416,6 +421,7 @@ local function setText(world: Types.Engine, node: Node, value: string)
 		return
 	end
 	local held = holdFor(world, node)
+	held.updated = true
 	node.Text = value
 	local length = utf8.len(value) or #value
 	if length == held.length then

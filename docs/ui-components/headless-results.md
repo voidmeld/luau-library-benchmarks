@@ -1,8 +1,8 @@
 # UI components comparison
 
-Harness revision: `cf522d630c049d9ee94c83eb08fd6a75a1b6baeb`. Facet: `6f290ed821eab20d968ad9db46b5490267efe298`.
+Harness revision: `dee239332b39c526879cedbefb9221e0bf832980`. Facet: `2208cb1dc8877ce0d4817d5643bd1a71480d4d94`.
 
-Measured on 2026-12-09 (UTC) on `ubuntu-latest` (AMD EPYC 9V74 80-Core Processor) in [Library comparison run 48212532544](https://github.com/voidmeld/luau-library-benchmarks/actions/runs/48212532544). [Run 48212543126](https://github.com/voidmeld/luau-library-benchmarks/actions/runs/48212543126) also ran the same UI comparison.
+Measured on 2026-12-09 (UTC) on `ubuntu-latest` in [Library comparison run 48277754161](https://github.com/voidmeld/luau-library-benchmarks/actions/runs/48277754161). [Run 48291176434](https://github.com/voidmeld/luau-library-benchmarks/actions/runs/48291176434) also ran the same UI comparison.
 
 Headless samples on the Verify reflection engine double. Each pair runs the same player task with Facet controls and with plain Instances. The plain lane uses no library; it builds its own StyleSheet with values copied from the Facet neutral theme. Each lane builds its theme StyleSheet at mount, so cold mounts and complete lifetimes include that setup cost in each lane. Parity compares the observable result of both lanes. Time is per complete workload sample, including its iteration count. Time range is the lowest and highest measured sample. Ratios divide by the plain lane; lower is smaller. Heap is the retained Luau heap estimate while the scene is mounted, less the heap before the scene was prepared. Teardown is the retained heap after the scene stops, less the same baseline. Heap ratios and heap means count a reading below 1 KiB as 1 KiB. Writes and Created count only the measured iterations. Every workload enters both geometric means; the summary gives the count. A ratio describes one workload on one host. It does not rank the quality of a library.
 
@@ -10,73 +10,73 @@ Loader fallbacks: none.
 
 | Workload | Iterations | Lane | Median time (us) | Time range (us) | / plain | Median heap (KiB) | / plain | Teardown (KiB) | Writes | Created |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| main-menu-cold | 1 | plain | 1615.824 | 1591.158–1684.536 | 1.00x | 332.000 | 1.00x | 99.000 | 155 | 42 |
-| main-menu-cold | 1 | facet | 11431.447 | 11314.273–11586.889 | 7.07x | 1978.000 | 5.96x | 162.000 | 1543 | 505 |
-| hud-60-frames | 60 | plain | 1215.278 | 1189.520–1233.275 | 1.00x | 343.000 | 1.00x | 107.000 | 252 | 0 |
-| hud-60-frames | 60 | facet | 2014.597 | 1994.608–2432.879 | 1.66x | 2023.000 | 5.90x | 101.000 | 254 | 0 |
-| world-markers-50 | 100 | plain | 28064.580 | 26988.980–32359.119 | 1.00x | 1982.000 | 1.00x | 123.000 | 6253 | 0 |
-| world-markers-50 | 100 | facet | 62411.978 | 57805.986–65125.585 | 2.22x | 4878.000 | 2.46x | 130.000 | 6255 | 1 |
-| inventory-500 | 40 | plain | 382.899 | 377.341–400.336 | 1.00x | 11431.000 | 1.00x | 103.000 | 0 | 0 |
-| inventory-500 | 40 | facet | 925.386 | 907.220–952.487 | 2.42x | 24972.000 | 2.18x | 244.000 | 0 | 0 |
-| shop-filter-200 | 10 | plain | 3123.076 | 3087.874–3191.768 | 1.00x | 2397.000 | 1.00x | 151.000 | 1033 | 0 |
-| shop-filter-200 | 10 | facet | 7528.871 | 7470.173–7733.155 | 2.41x | 5890.000 | 2.46x | 172.000 | 934 | 14 |
-| virtual-scroll-2000 | 15 | plain | 3393.389 | 3301.983–3525.545 | 1.00x | 581.000 | 1.00x | 77.000 | 1136 | 0 |
-| virtual-scroll-2000 | 15 | facet | 6504.517 | 6444.307–7262.895 | 1.92x | 2997.000 | 5.16x | 155.000 | 968 | 9 |
-| chat-append-250 | 250 | plain | 12652.634 | 12374.830–12920.492 | 1.00x | 1128.000 | 1.00x | 118.000 | 2250 | 250 |
-| chat-append-250 | 250 | facet | 41046.325 | 40550.127–41620.179 | 3.24x | 3859.000 | 3.42x | 104.000 | 2250 | 250 |
-| card-collection-60 | 1 | plain | 23577.144 | 23402.344–25456.090 | 1.00x | 4454.000 | 1.00x | 149.000 | 3611 | 782 |
-| card-collection-60 | 1 | facet | 69498.560 | 67913.828–73014.121 | 2.95x | 9774.000 | 2.19x | 142.000 | 4269 | 1082 |
-| mixed-scroll-300 | 50 | plain | 275.890 | 269.030–385.824 | 1.00x | 6665.000 | 1.00x | 108.000 | 50 | 0 |
-| mixed-scroll-300 | 50 | facet | 349.991 | 343.301–361.718 | 1.27x | 15237.000 | 2.29x | 228.000 | 50 | 0 |
-| settings-17-values | 17 | plain | 1125.434 | 1095.891–1170.421 | 1.00x | 1795.000 | 1.00x | 176.000 | 57 | 4 |
-| settings-17-values | 17 | facet | 2655.921 | 2524.385–2718.414 | 2.36x | 3688.000 | 2.05x | 248.000 | 29 | 0 |
-| text-input-200 | 200 | plain | 1073.777 | 1065.154–1086.556 | 1.00x | 300.000 | 1.00x | 83.000 | 225 | 0 |
-| text-input-200 | 200 | facet | 1676.984 | 1652.949–1691.406 | 1.56x | 1990.000 | 6.63x | 116.000 | 225 | 0 |
-| button-feedback-50 | 15 | plain | 577.138 | 567.094–586.322 | 1.00x | 750.000 | 1.00x | 112.000 | 0 | 0 |
-| button-feedback-50 | 15 | facet | 564.620 | 557.129–578.321 | 0.98x | 2798.000 | 3.73x | 84.000 | 0 | 0 |
-| stepper-segments-100 | 100 | plain | 2429.895 | 2366.580–2507.290 | 1.00x | 684.000 | 1.00x | 188.000 | 312 | 1 |
-| stepper-segments-100 | 100 | facet | 8456.129 | 8316.461–8559.053 | 3.48x | 2495.000 | 3.65x | 290.000 | 304 | 0 |
-| toast-stream-4 | 8 | plain | 2580.739 | 2454.692–2625.185 | 1.00x | 359.000 | 1.00x | 124.000 | 205 | 52 |
-| toast-stream-4 | 8 | facet | 6716.643 | 6535.583–7874.054 | 2.60x | 2019.000 | 5.62x | 171.000 | 269 | 59 |
-| tabs-5-5-switches | 5 | plain | 731.968 | 709.846–772.839 | 1.00x | 560.000 | 1.00x | 138.000 | 68 | 8 |
-| tabs-5-5-switches | 5 | facet | 2752.846 | 2691.554–2850.892 | 3.76x | 2936.000 | 5.24x | 197.000 | 64 | 8 |
-| radial-8-cycles | 32 | plain | 22842.933 | 22364.992–23547.672 | 1.00x | 1905.000 | 1.00x | 146.000 | 2335 | 417 |
-| radial-8-cycles | 32 | facet | 39156.973 | 38751.280–40676.044 | 1.71x | 3222.000 | 1.69x | 339.000 | 1770 | 295 |
-| navigation-5-6-cycles | 60 | plain | 17343.092 | 17302.852–18223.091 | 1.00x | 401.000 | 1.00x | 180.000 | 2070 | 360 |
-| navigation-5-6-cycles | 60 | facet | 34893.813 | 34487.279–47992.110 | 2.01x | 2293.000 | 5.72x | 250.000 | 2184 | 360 |
-| leaderboard-100 | 6 | plain | 3678.864 | 3639.054–3718.052 | 1.00x | 8327.000 | 1.00x | 104.000 | 512 | 0 |
-| leaderboard-100 | 6 | facet | 8843.458 | 8403.874–10547.003 | 2.40x | 20126.000 | 2.42x | 280.000 | 805 | 0 |
-| theme-swap-200 | 4 | plain | 52.668 | 48.442–62.273 | 1.00x | 2297.000 | 1.00x | 87.000 | 0 | 0 |
-| theme-swap-200 | 4 | facet | 683.807 | 673.803–799.129 | 12.98x | 6421.000 | 2.80x | 220.000 | 0 | 0 |
-| heavy-screen-20-cycles | 20 | plain | 386457.076 | 354509.923–417961.381 | 1.00x | 5932.000 | 1.00x | 127.000 | 60240 | 8040 |
-| heavy-screen-20-cycles | 20 | facet | 876378.032 | 852971.285–923092.954 | 2.27x | 8915.000 | 1.50x | 692.000 | 60340 | 8080 |
-| tile-transfer-10 | 21 | plain | 2502.484 | 2448.373–2602.372 | 1.00x | 689.000 | 1.00x | 220.000 | 229 | 25 |
-| tile-transfer-10 | 21 | facet | 12020.505 | 11653.900–13052.230 | 4.80x | 2700.000 | 3.92x | 220.000 | 533 | 48 |
-| input-type-switch-20 | 20 | plain | 10012.808 | 9870.186–11209.048 | 1.00x | 1047.000 | 1.00x | 140.000 | 1600 | 200 |
-| input-type-switch-20 | 20 | facet | 15303.791 | 14989.213–15842.272 | 1.53x | 3448.000 | 3.29x | 92.000 | 1600 | 200 |
-| localized-text-swap-50 | 10 | plain | 6941.978 | 6757.974–7377.886 | 1.00x | 1114.000 | 1.00x | 65.000 | 1500 | 0 |
-| localized-text-swap-50 | 10 | facet | 9394.236 | 9301.698–9854.109 | 1.35x | 3563.000 | 3.20x | 103.000 | 1500 | 0 |
-| text-size-preference-50 | 8 | plain | 70.815 | 64.896–80.470 | 1.00x | 569.000 | 1.00x | 84.000 | 0 | 0 |
-| text-size-preference-50 | 8 | facet | 1975.580 | 1931.143–1999.464 | 27.90x | 2804.000 | 4.93x | 123.000 | 0 | 0 |
-| phone-rotation-hub | 20 | plain | 252.215 | 242.261–272.325 | 1.00x | 434.000 | 1.00x | 140.000 | 20 | 0 |
-| phone-rotation-hub | 20 | facet | 451.202 | 435.518–476.539 | 1.79x | 2287.000 | 5.27x | 207.000 | 20 | 0 |
-| hud-composition-step-down | 10 | plain | 342.289 | 337.883–358.484 | 1.00x | 308.000 | 1.00x | 90.000 | 20 | 0 |
-| hud-composition-step-down | 10 | facet | 1127.097 | 1111.954–1146.265 | 3.29x | 2166.000 | 7.03x | 158.000 | 50 | 0 |
-| gamepad-grid-6x6 | 35 | plain | 53137.521 | 52513.643–54423.985 | 1.00x | 4396.000 | 1.00x | 3302.000 | 35 | 0 |
-| gamepad-grid-6x6 | 35 | facet | 72480.687 | 71943.357–73580.873 | 1.36x | 12410.000 | 2.82x | 4467.000 | 35 | 0 |
-| drag-reorder-100 | 20 | plain | 2956.909 | 2885.493–3029.477 | 1.00x | 4636.000 | 1.00x | 103.000 | 420 | 30 |
-| drag-reorder-100 | 20 | facet | 21149.895 | 20819.052–22669.034 | 7.15x | 9835.000 | 2.12x | 265.000 | 1023 | 138 |
-| modal-on-modal | 12 | plain | 10638.997 | 10449.706–11043.779 | 1.00x | 419.000 | 1.00x | 230.000 | 1302 | 163 |
-| modal-on-modal | 12 | facet | 30504.741 | 30179.918–30752.320 | 2.87x | 2772.000 | 6.62x | 194.000 | 784 | 137 |
-| button-native-scale-50 | 6 | plain | 570.810 | 555.226–623.427 | 1.00x | 1633.000 | 1.00x | 88.000 | 0 | 0 |
-| button-native-scale-50 | 6 | facet | 532.452 | 505.442–580.053 | 0.93x | 3889.000 | 2.38x | 167.000 | 0 | 0 |
+| main-menu-cold | 1 | plain | 1733.947 | 1648.818–1809.110 | 1.00x | 364.000 | 1.00x | 148.000 | 155 | 42 |
+| main-menu-cold | 1 | facet | 11359.334 | 10870.756–23627.400 | 6.55x | 1986.000 | 5.46x | 172.000 | 1543 | 505 |
+| hud-60-frames | 60 | plain | 1160.191 | 1090.667–2285.961 | 1.00x | 296.000 | 1.00x | 78.000 | 255 | 0 |
+| hud-60-frames | 60 | facet | 2031.998 | 1963.154–2109.585 | 1.75x | 2000.000 | 6.76x | 165.000 | 254 | 0 |
+| world-markers-50 | 100 | plain | 22472.189 | 22137.213–26880.493 | 1.00x | 2030.000 | 1.00x | 211.000 | 6206 | 1 |
+| world-markers-50 | 100 | facet | 49900.730 | 47946.891–55380.401 | 2.22x | 4528.000 | 2.23x | 251.000 | 6255 | 1 |
+| inventory-500 | 40 | plain | 381.216 | 364.410–387.946 | 1.00x | 11463.000 | 1.00x | 159.000 | 0 | 0 |
+| inventory-500 | 40 | facet | 937.796 | 894.630–966.218 | 2.46x | 24999.000 | 2.18x | 233.000 | 0 | 0 |
+| shop-filter-200 | 10 | plain | 2487.080 | 2447.210–2540.501 | 1.00x | 2405.000 | 1.00x | 160.000 | 1033 | 0 |
+| shop-filter-200 | 10 | facet | 6529.997 | 6332.643–6684.439 | 2.63x | 5927.000 | 2.46x | 219.000 | 934 | 14 |
+| virtual-scroll-2000 | 15 | plain | 2925.469 | 2755.713–3201.657 | 1.00x | 573.000 | 1.00x | 85.000 | 1136 | 0 |
+| virtual-scroll-2000 | 15 | facet | 6281.129 | 6131.223–6452.468 | 2.15x | 2963.000 | 5.17x | 167.000 | 968 | 9 |
+| chat-append-250 | 250 | plain | 12648.838 | 12409.096–13053.149 | 1.00x | 1144.000 | 1.00x | 111.000 | 2250 | 250 |
+| chat-append-250 | 250 | facet | 34641.320 | 34376.660–35368.839 | 2.74x | 3747.000 | 3.28x | 155.000 | 2250 | 250 |
+| card-collection-60 | 1 | plain | 23324.016 | 23054.890–23794.116 | 1.00x | 4454.000 | 1.00x | 166.000 | 3611 | 782 |
+| card-collection-60 | 1 | facet | 64754.639 | 63930.565–66926.218 | 2.78x | 9250.000 | 2.08x | 126.000 | 4209 | 1082 |
+| mixed-scroll-300 | 50 | plain | 243.637 | 227.413–307.314 | 1.00x | 6656.000 | 1.00x | 164.000 | 50 | 0 |
+| mixed-scroll-300 | 50 | facet | 323.138 | 311.460–340.154 | 1.33x | 14567.000 | 2.19x | 254.000 | 50 | 0 |
+| settings-17-values | 17 | plain | 1196.086 | 1181.023–1390.920 | 1.00x | 1770.000 | 1.00x | 152.000 | 74 | 4 |
+| settings-17-values | 17 | facet | 2280.423 | 2195.614–2336.828 | 1.91x | 3638.000 | 2.06x | 279.000 | 29 | 0 |
+| text-input-200 | 200 | plain | 845.456 | 826.487–899.167 | 1.00x | 324.000 | 1.00x | 100.000 | 225 | 0 |
+| text-input-200 | 200 | facet | 1378.120 | 1359.381–1419.042 | 1.63x | 1986.000 | 6.13x | 123.000 | 225 | 0 |
+| button-feedback-50 | 15 | plain | 495.758 | 478.493–548.638 | 1.00x | 726.000 | 1.00x | 89.000 | 0 | 0 |
+| button-feedback-50 | 15 | facet | 480.596 | 465.153–490.290 | 0.97x | 2812.000 | 3.87x | 156.000 | 0 | 0 |
+| stepper-segments-100 | 100 | plain | 2179.190 | 2137.787–2196.616 | 1.00x | 660.000 | 1.00x | 161.000 | 313 | 1 |
+| stepper-segments-100 | 100 | facet | 8427.804 | 8308.263–8562.387 | 3.87x | 2495.000 | 3.78x | 308.000 | 304 | 0 |
+| toast-stream-4 | 8 | plain | 2858.947 | 2402.577–2904.996 | 1.00x | 439.000 | 1.00x | 168.000 | 214 | 52 |
+| toast-stream-4 | 8 | facet | 6982.291 | 6867.198–7480.944 | 2.44x | 2025.000 | 4.61x | 178.000 | 269 | 59 |
+| tabs-5-5-switches | 5 | plain | 689.471 | 657.202–729.181 | 1.00x | 528.000 | 1.00x | 130.000 | 68 | 8 |
+| tabs-5-5-switches | 5 | facet | 2535.288 | 2232.772–3227.524 | 3.68x | 2887.000 | 5.47x | 242.000 | 64 | 8 |
+| radial-8-cycles | 32 | plain | 20547.378 | 20229.528–21443.671 | 1.00x | 1945.000 | 1.00x | 179.000 | 2335 | 417 |
+| radial-8-cycles | 32 | facet | 36962.615 | 35614.773–37815.163 | 1.80x | 3204.000 | 1.65x | 333.000 | 1770 | 295 |
+| navigation-5-6-cycles | 60 | plain | 16267.314 | 16115.394–16798.636 | 1.00x | 378.000 | 1.00x | 150.000 | 2070 | 360 |
+| navigation-5-6-cycles | 60 | facet | 33493.095 | 32626.846–34227.944 | 2.06x | 2299.000 | 6.08x | 260.000 | 2184 | 360 |
+| leaderboard-100 | 6 | plain | 3223.037 | 3118.309–3403.810 | 1.00x | 8334.000 | 1.00x | 151.000 | 512 | 0 |
+| leaderboard-100 | 6 | facet | 7156.686 | 6949.684–7937.045 | 2.22x | 19671.000 | 2.36x | 275.000 | 805 | 0 |
+| theme-swap-200 | 4 | plain | 45.479 | 42.935–57.476 | 1.00x | 2296.000 | 1.00x | 79.000 | 0 | 0 |
+| theme-swap-200 | 4 | facet | 364.410 | 350.409–428.417 | 8.01x | 6479.000 | 2.82x | 268.000 | 0 | 0 |
+| heavy-screen-20-cycles | 20 | plain | 369870.398 | 332596.872–378841.743 | 1.00x | 5949.000 | 1.00x | 151.000 | 60240 | 8040 |
+| heavy-screen-20-cycles | 20 | facet | 713303.591 | 706808.872–718575.136 | 1.93x | 9263.000 | 1.56x | 679.000 | 60340 | 8080 |
+| tile-transfer-10 | 21 | plain | 2348.396 | 2313.032–2485.392 | 1.00x | 689.000 | 1.00x | 196.000 | 229 | 25 |
+| tile-transfer-10 | 21 | facet | 11725.803 | 11178.566–14901.677 | 4.99x | 2715.000 | 3.94x | 260.000 | 533 | 48 |
+| input-type-switch-20 | 20 | plain | 9157.248 | 8644.375–9414.717 | 1.00x | 1048.000 | 1.00x | 98.000 | 1580 | 200 |
+| input-type-switch-20 | 20 | facet | 14030.828 | 13807.902–14313.274 | 1.53x | 3283.000 | 3.13x | 155.000 | 1600 | 200 |
+| localized-text-swap-50 | 10 | plain | 5241.207 | 5075.727–6027.095 | 1.00x | 1113.000 | 1.00x | 135.000 | 1450 | 0 |
+| localized-text-swap-50 | 10 | facet | 7300.863 | 7038.628–9241.283 | 1.39x | 3131.000 | 2.81x | 158.000 | 1500 | 0 |
+| text-size-preference-50 | 8 | plain | 54.682 | 51.277–64.728 | 1.00x | 593.000 | 1.00x | 66.000 | 0 | 0 |
+| text-size-preference-50 | 8 | facet | 1471.061 | 1437.371–1514.307 | 26.90x | 2692.000 | 4.54x | 115.000 | 0 | 0 |
+| phone-rotation-hub | 20 | plain | 216.808 | 198.740–247.724 | 1.00x | 434.000 | 1.00x | 154.000 | 20 | 0 |
+| phone-rotation-hub | 20 | facet | 448.428 | 425.252–484.171 | 2.07x | 2280.000 | 5.25x | 218.000 | 20 | 0 |
+| hud-composition-step-down | 10 | plain | 294.215 | 268.075–329.327 | 1.00x | 332.000 | 1.00x | 121.000 | 20 | 0 |
+| hud-composition-step-down | 10 | facet | 1104.448 | 1032.789–1174.793 | 3.75x | 2157.000 | 6.50x | 153.000 | 50 | 0 |
+| gamepad-grid-6x6 | 35 | plain | 40316.869 | 39939.700–40850.955 | 1.00x | 4420.000 | 1.00x | 3350.000 | 35 | 0 |
+| gamepad-grid-6x6 | 35 | facet | 54667.107 | 53658.034–56074.361 | 1.36x | 12375.000 | 2.80x | 4504.000 | 35 | 0 |
+| drag-reorder-100 | 20 | plain | 2706.997 | 2645.905–2865.677 | 1.00x | 4643.000 | 1.00x | 173.000 | 420 | 30 |
+| drag-reorder-100 | 20 | facet | 18978.275 | 18127.841–19618.182 | 7.01x | 9633.000 | 2.07x | 246.000 | 1023 | 138 |
+| modal-on-modal | 12 | plain | 9787.577 | 9294.413–17739.028 | 1.00x | 414.000 | 1.00x | 184.000 | 1302 | 163 |
+| modal-on-modal | 12 | facet | 28596.170 | 27735.159–29573.214 | 2.92x | 2798.000 | 6.76x | 243.000 | 784 | 137 |
+| button-native-scale-50 | 6 | plain | 444.250 | 427.947–450.290 | 1.00x | 1617.000 | 1.00x | 106.000 | 0 | 0 |
+| button-native-scale-50 | 6 | facet | 433.754 | 394.004–452.914 | 0.98x | 3838.000 | 2.37x | 144.000 | 0 | 0 |
 
 ## Summary
 
 | Lane | Workloads | Geometric mean time / plain | Geometric mean heap / plain |
 | --- | ---: | ---: | ---: |
 | plain | 30 | 1.00x | 1.00x |
-| facet | 30 | 2.64x | 3.47x |
+| facet | 30 | 2.60x | 3.39x |
 
 ## Workloads
 

@@ -14,8 +14,8 @@ Each pair runs the same player task with Facet controls and with plain Instances
 | Roblox Studio | 0.749.0.7491426 |
 | Studio device | hd_1080 |
 | Context | client |
-| Harness revision | `cf522d6` |
-| Facet commit | `6f290ed821eab20d968ad9db46b5490267efe298` |
+| Harness revision | `dee2393` |
+| Facet commit | `2208cb1dc8877ce0d4817d5643bd1a71480d4d94` |
 | Facet tree | `lute pkg` |
 | Date | 2026-12-09 |
 
@@ -25,66 +25,66 @@ Native input calls and the resulting benchmark and library handlers are in the p
 
 | Workload | Iterations | Lane | Luau time (us) | Time range (us) | / plain | Heap (KiB) | / plain | Teardown (KiB) | Same checkpoints as plain |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| main-menu-cold | 1 | plain | 1000 | 900–1404 | 1.00x | 4 | 1.00x | 1 | yes |
-| main-menu-cold | 1 | facet | 3700 | 3600–3800 | 3.70x | 165 | 41.25x | 30 | yes |
-| hud-60-frames | 60 | plain | 2500 | 2200–3500 | 1.00x | 13 | 1.00x | 0 | yes |
-| hud-60-frames | 60 | facet | 4800 | 3400–5100 | 1.92x | 201 | 15.46x | 45 | yes |
-| world-markers-50 | 100 | plain | 22605 | 21200–31702 | 1.00x | 213 | 1.00x | 8 | yes |
-| world-markers-50 | 100 | facet | 23800 | 22100–29416 | 1.05x | 1476 | 6.93x | 275 | yes |
-| inventory-500 | 40 | plain | 8700 | 8200–9900 | 1.00x | 290 | 1.00x | 1 | yes |
-| inventory-500 | 40 | facet | 13802 | 13500–15000 | 1.59x | 6426 | 22.20x | 100 | yes |
-| shop-filter-200 | 10 | plain | 1600 | 1300–1800 | 1.00x | 61 | 1.00x | 0 | yes |
-| shop-filter-200 | 10 | facet | 3700 | 3200–4000 | 2.31x | 1035 | 16.97x | 68 | yes |
-| virtual-scroll-2000 | 15 | plain | 2400 | 1800–3100 | 1.00x | 97 | 1.00x | 1 | yes |
-| virtual-scroll-2000 | 15 | facet | 5200 | 5000–5602 | 2.17x | 757 | 7.80x | 28 | yes |
-| chat-append-250 | 250 | plain | 3860 | 3700–3900 | 1.00x | 31 | 1.00x | 0 | yes |
-| chat-append-250 | 250 | facet | 17126 | 16400–18900 | 4.44x | 1034 | 33.35x | 42 | yes |
-| card-collection-60 | 1 | plain | 11800 | 11200–12103 | 1.00x | 16 | 1.00x | 0 | yes |
-| card-collection-60 | 1 | facet | 37505 | 37002–38100 | 3.18x | 3122 | 195.12x | 857 | yes |
-| mixed-scroll-300 | 50 | plain | 800 | 400–1100 | 1.00x | 29 | 1.00x | 0 | yes |
-| mixed-scroll-300 | 50 | facet | 7200 | 6601–7400 | 9.00x | 4461 | 153.83x | 84 | yes |
-| settings-17-values | 17 | plain | 9102 | 8200–9400 | 1.00x | 203 | 1.00x | 0 | yes |
-| settings-17-values | 17 | facet | 14800 | 13700–15000 | 1.63x | 986 | 4.86x | 72 | yes |
-| text-input-200 | 200 | plain | 600 | 200–900 | 1.00x | 8 | 1.00x | 0 | yes |
-| text-input-200 | 200 | facet | 1300 | 700–1400 | 2.17x | 161 | 20.12x | 18 | yes |
-| button-feedback-50 | 15 | plain | 5500 | 5200–6300 | 1.00x | 34 | 1.00x | 8 | yes |
-| button-feedback-50 | 15 | facet | 5701 | 5500–7200 | 1.04x | 350 | 10.29x | 38 | yes |
-| stepper-segments-100 | 100 | plain | 20800 | 19908–22902 | 1.00x | 40 | 1.00x | 0 | yes |
-| stepper-segments-100 | 100 | facet | 39900 | 39657–40403 | 1.92x | 404 | 10.24x | 68 | yes |
-| toast-stream-4 | 8 | plain | 4903 | 3600–5000 | 1.00x | 8 | 1.00x | 0 | yes |
-| toast-stream-4 | 8 | facet | 15300 | 14337–18823 | 3.12x | 170 | 21.19x | 32 | yes |
-| tabs-5-5-switches | 5 | plain | 3200 | 3000–3800 | 1.00x | 7 | 1.00x | 1 | yes |
-| tabs-5-5-switches | 5 | facet | 7300 | 7200–8203 | 2.28x | 861 | 123.00x | 51 | yes |
-| radial-8-cycles | 32 | plain | 20200 | 20000–20300 | 1.00x | 74 | 1.00x | 4 | yes |
-| radial-8-cycles | 32 | facet | 84043 | 83526–84534 | 4.16x | 742 | 10.03x | 64 | yes |
-| navigation-5-6-cycles | 60 | plain | 27201 | 27000–27900 | 1.00x | 14 | 1.00x | 0 | yes |
-| navigation-5-6-cycles | 60 | facet | 86600 | 85651–86610 | 3.18x | 304 | 21.71x | 73 | yes |
-| leaderboard-100 | 6 | plain | 11300 | 10600–11300 | 1.00x | 58 | 1.00x | 0 | yes |
-| leaderboard-100 | 6 | facet | 10500 | 9500–10600 | 0.93x | 7307 | 125.98x | 196 | yes |
-| theme-swap-200 | 4 | plain | 500 | 100–600 | 1.00x | 12 | 1.00x | 0 | yes |
-| theme-swap-200 | 4 | facet | 900 | 600–900 | 1.80x | 1624 | 135.33x | 194 | yes |
-| heavy-screen-20-cycles | 20 | plain | 389700 | 389141–398602 | 1.00x | 148 | 1.00x | 116 | yes |
-| heavy-screen-20-cycles | 20 | facet | 664765 | 659356–672206 | 1.71x | 2404 | 16.29x | 330 | yes |
-| tile-transfer-10 | 21 | plain | 20500 | 19986–22100 | 1.00x | 51 | 1.00x | 0 | yes |
-| tile-transfer-10 | 21 | facet | 42601 | 41801–44000 | 2.08x | 438 | 8.60x | 46 | yes |
-| input-type-switch-20 | 20 | plain | 6252 | 5700–6800 | 1.00x | 68 | 1.00x | 0 | yes |
-| input-type-switch-20 | 20 | facet | 10050 | 8800–11700 | 1.61x | 841 | 12.37x | 213 | yes |
-| localized-text-swap-50 | 10 | plain | 3700 | 3100–4000 | 1.00x | 177 | 1.00x | 0 | yes |
-| localized-text-swap-50 | 10 | facet | 5107 | 4600–6100 | 1.38x | 1112 | 6.28x | 254 | yes |
-| text-size-preference-50 | 8 | plain | 1200 | 700–1400 | 1.00x | 7 | 1.00x | 0 | yes |
-| text-size-preference-50 | 8 | facet | 9800 | 9265–12000 | 8.17x | 1230 | 175.71x | 11 | yes |
+| main-menu-cold | 1 | plain | 1200 | 1000–1300 | 1.00x | 3 | 1.00x | 0 | yes |
+| main-menu-cold | 1 | facet | 3700 | 3700–4000 | 3.08x | 166 | 55.33x | 31 | yes |
+| hud-60-frames | 60 | plain | 3000 | 2500–3200 | 1.00x | 13 | 1.00x | 0 | yes |
+| hud-60-frames | 60 | facet | 6400 | 6200–6700 | 2.13x | 200 | 15.38x | 19 | yes |
+| world-markers-50 | 100 | plain | 21731 | 21300–31900 | 1.00x | 197 | 1.00x | 0 | yes |
+| world-markers-50 | 100 | facet | 23700 | 21887–31466 | 1.09x | 1293 | 6.56x | 29 | yes |
+| inventory-500 | 40 | plain | 10900 | 10300–11002 | 1.00x | 285 | 1.00x | 1 | yes |
+| inventory-500 | 40 | facet | 14600 | 13400–15123 | 1.34x | 6386 | 22.41x | 94 | yes |
+| shop-filter-200 | 10 | plain | 1800 | 1600–2200 | 1.00x | 61 | 1.00x | 0 | yes |
+| shop-filter-200 | 10 | facet | 4503 | 3600–5500 | 2.50x | 1034 | 16.95x | 60 | yes |
+| virtual-scroll-2000 | 15 | plain | 2800 | 2600–3003 | 1.00x | 104 | 1.00x | 0 | yes |
+| virtual-scroll-2000 | 15 | facet | 6800 | 6100–7464 | 2.43x | 762 | 7.33x | 29 | yes |
+| chat-append-250 | 250 | plain | 4000 | 3900–5800 | 1.00x | 40 | 1.00x | 0 | yes |
+| chat-append-250 | 250 | facet | 18500 | 15600–20101 | 4.62x | 1048 | 26.20x | 40 | yes |
+| card-collection-60 | 1 | plain | 11900 | 11400–12299 | 1.00x | 15 | 1.00x | 0 | yes |
+| card-collection-60 | 1 | facet | 37600 | 36300–41603 | 3.16x | 2574 | 171.60x | 40 | yes |
+| mixed-scroll-300 | 50 | plain | 1000 | 800–1100 | 1.00x | 37 | 1.00x | 1 | yes |
+| mixed-scroll-300 | 50 | facet | 8900 | 8000–9300 | 8.90x | 3916 | 105.84x | 75 | yes |
+| settings-17-values | 17 | plain | 9300 | 9300–10800 | 1.00x | 215 | 1.00x | 4 | yes |
+| settings-17-values | 17 | facet | 16601 | 15846–17100 | 1.79x | 976 | 4.54x | 75 | yes |
+| text-input-200 | 200 | plain | 500 | 400–700 | 1.00x | 8 | 1.00x | 0 | yes |
+| text-input-200 | 200 | facet | 1000 | 500–1400 | 2.00x | 165 | 20.62x | 18 | yes |
+| button-feedback-50 | 15 | plain | 6200 | 6200–7300 | 1.00x | 29 | 1.00x | 0 | yes |
+| button-feedback-50 | 15 | facet | 8100 | 6301–8600 | 1.31x | 346 | 11.95x | 34 | yes |
+| stepper-segments-100 | 100 | plain | 21400 | 21158–24001 | 1.00x | 37 | 1.00x | 0 | yes |
+| stepper-segments-100 | 100 | facet | 48900 | 47001–49000 | 2.29x | 400 | 10.81x | 68 | yes |
+| toast-stream-4 | 8 | plain | 5006 | 4900–5700 | 1.00x | 2 | 1.00x | 0 | yes |
+| toast-stream-4 | 8 | facet | 18102 | 17001–19500 | 3.62x | 164 | 82.25x | 28 | yes |
+| tabs-5-5-switches | 5 | plain | 3200 | 2500–3608 | 1.00x | 23 | 1.00x | 1 | yes |
+| tabs-5-5-switches | 5 | facet | 7200 | 7000–8013 | 2.25x | 852 | 37.04x | 59 | yes |
+| radial-8-cycles | 32 | plain | 24100 | 23500–25408 | 1.00x | 62 | 1.00x | 0 | yes |
+| radial-8-cycles | 32 | facet | 106253 | 100434–106531 | 4.41x | 732 | 11.89x | 67 | yes |
+| navigation-5-6-cycles | 60 | plain | 32318 | 30202–32614 | 1.00x | 7 | 1.00x | 0 | yes |
+| navigation-5-6-cycles | 60 | facet | 99127 | 96903–102591 | 3.07x | 299 | 42.71x | 66 | yes |
+| leaderboard-100 | 6 | plain | 12136 | 11708–13200 | 1.00x | 51 | 1.00x | 0 | yes |
+| leaderboard-100 | 6 | facet | 12800 | 12400–13881 | 1.05x | 7298 | 143.10x | 173 | yes |
+| theme-swap-200 | 4 | plain | 400 | 400–400 | 1.00x | 12 | 1.00x | 0 | yes |
+| theme-swap-200 | 4 | facet | 300 | 300–700 | 0.75x | 1636 | 136.33x | 202 | yes |
+| heavy-screen-20-cycles | 20 | plain | 414479 | 411810–418624 | 1.00x | 20 | 1.00x | 0 | yes |
+| heavy-screen-20-cycles | 20 | facet | 709019 | 687470–711246 | 1.71x | 2447 | 125.49x | 358 | yes |
+| tile-transfer-10 | 21 | plain | 24705 | 22702–25235 | 1.00x | 52 | 1.00x | 0 | yes |
+| tile-transfer-10 | 21 | facet | 47603 | 45103–47800 | 1.93x | 434 | 8.35x | 37 | yes |
+| input-type-switch-20 | 20 | plain | 6900 | 6700–7100 | 1.00x | 68 | 1.00x | 0 | yes |
+| input-type-switch-20 | 20 | facet | 12202 | 11304–12902 | 1.77x | 782 | 11.50x | 13 | yes |
+| localized-text-swap-50 | 10 | plain | 4200 | 3800–4500 | 1.00x | 176 | 1.00x | 0 | yes |
+| localized-text-swap-50 | 10 | facet | 6400 | 5800–7500 | 1.52x | 936 | 5.32x | 23 | yes |
+| text-size-preference-50 | 8 | plain | 1500 | 1200–1600 | 1.00x | 8 | 1.00x | 1 | yes |
+| text-size-preference-50 | 8 | facet | 11604 | 10800–12300 | 7.74x | 983 | 122.88x | 9 | yes |
 | phone-rotation-hub | 20 | plain | failed | — | — | — | — | — | — |
 | phone-rotation-hub | 20 | facet | failed | — | — | — | — | — | — |
-| hud-composition-step-down | 10 | plain | 3200 | 2900–3400 | 1.00x | 8 | 1.00x | 0 | yes |
+| hud-composition-step-down | 10 | plain | 4000 | 3600–5500 | 1.00x | 9 | 1.00x | 0 | yes |
 | hud-composition-step-down | 10 | facet | failed | — | — | — | — | — | — |
 | gamepad-grid-6x6 | 35 | plain | failed | — | — | — | — | — | — |
 | gamepad-grid-6x6 | 35 | facet | failed | — | — | — | — | — | — |
-| drag-reorder-100 | 20 | plain | 37541 | 36602–37801 | 1.00x | 172 | 1.00x | 0 | yes |
-| drag-reorder-100 | 20 | facet | 67148 | 63009–67910 | 1.79x | 2041 | 11.87x | 36 | yes |
-| modal-on-modal | 12 | plain | 11533 | 10700–12514 | 1.00x | 11 | 1.00x | 6 | yes |
-| modal-on-modal | 12 | facet | 42804 | 40101–43130 | 3.71x | 564 | 51.27x | 34 | yes |
-| button-native-scale-50 | 6 | plain | 1400 | 1400–1700 | 1.00x | 34 | 1.00x | 0 | yes |
-| button-native-scale-50 | 6 | facet | 17400 | 16702–17700 | 12.43x | 624 | 18.37x | 42 | yes |
+| drag-reorder-100 | 20 | plain | 47503 | 47002–49800 | 1.00x | 173 | 1.00x | 0 | yes |
+| drag-reorder-100 | 20 | facet | 101308 | 97598–101645 | 2.13x | 1866 | 10.78x | 48 | yes |
+| modal-on-modal | 12 | plain | 13100 | 12200–13700 | 1.00x | 10 | 1.00x | 1 | yes |
+| modal-on-modal | 12 | facet | 47834 | 47539–48402 | 3.65x | 564 | 56.35x | 34 | yes |
+| button-native-scale-50 | 6 | plain | 1500 | 1300–2000 | 1.00x | 35 | 1.00x | 0 | yes |
+| button-native-scale-50 | 6 | facet | 25800 | 22700–26505 | 17.20x | 630 | 18.01x | 45 | yes |
 
 ## Summary
 
@@ -93,4 +93,4 @@ The summary treats Luau time and retained heap alike. Each geometric mean divide
 | Lane | Measured time | Geometric mean time / plain | Measured heap | Geometric mean heap / plain |
 | --- | ---: | ---: | ---: | ---: |
 | plain | 27 | 1.00x | 27 | 1.00x |
-| facet | 27 | 2.48x | 27 | 24.37x |
+| facet | 27 | 2.51x | 27 | 26.36x |

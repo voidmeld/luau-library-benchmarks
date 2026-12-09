@@ -257,9 +257,8 @@ local function widen(world: Types.Engine, held: Hold, length: number, revision: 
 	end
 	if width > held.widest then
 		held.widest = width
-	elseif width < held.widest then
-		floorTo(world, held, held.widest)
 	end
+	floorTo(world, held, held.widest)
 end
 
 local function reserve(world: Types.Engine, held: Hold, node: Node, value: string, length: number, revision: number)
@@ -671,11 +670,22 @@ local function focus(world: Types.Engine, target: Node): () -> ()
 	end
 end
 
+local function rootsOf(world: Types.Engine): { Roblox.Instance }
+	return if world.inputRoots then world.inputRoots() else { world.target }
+end
+
 local function sinks(world: Types.Engine): number
 	local count = 0
-	for _, node in world.target:GetDescendants() do
-		if node:IsA "InputContext" and node.Sink == true and node.Enabled == true then
-			count += 1
+	for _, root in rootsOf(world) do
+		for _, node in root:GetDescendants() do
+			if
+				node:IsA "InputContext"
+				and node.Sink == true
+				and node.Enabled == true
+				and node.Name ~= "FacetTraversal"
+			then
+				count += 1
+			end
 		end
 	end
 	return count
@@ -831,24 +841,31 @@ end
 
 local function contexts(world: Types.Engine): string
 	local found: { { priority: number, keys: string } } = {}
-	for _, node in world.target:GetDescendants() do
-		if node:IsA "InputContext" and node.Enabled == true then
-			local keys: { string } = {}
-			for _, action in node:GetChildren() do
-				if action:IsA "InputAction" and action.Enabled ~= false then
-					for _, binding in action:GetChildren() do
-						if binding:IsA "InputBinding" then
-							table.insert(keys, (string.match(tostring(binding.KeyCode), "[^.]+$") or "?"))
+	for _, root in rootsOf(world) do
+		for _, node in root:GetDescendants() do
+			if
+				node:IsA "InputContext"
+				and node.Enabled == true
+				and node.Sink == true
+				and node.Name ~= "FacetTraversal"
+			then
+				local keys: { string } = {}
+				for _, action in node:GetChildren() do
+					if action:IsA "InputAction" and action.Enabled ~= false then
+						for _, binding in action:GetChildren() do
+							if binding:IsA "InputBinding" then
+								table.insert(keys, (string.match(tostring(binding.KeyCode), "[^.]+$") or "?"))
+							end
 						end
 					end
 				end
+				table.sort(keys)
+				local priority = node.Priority
+				table.insert(found, {
+					priority = if type(priority) == "number" then priority else 0,
+					keys = table.concat(keys, "+"),
+				})
 			end
-			table.sort(keys)
-			local priority = node.Priority
-			table.insert(found, {
-				priority = if type(priority) == "number" then priority else 0,
-				keys = table.concat(keys, "+"),
-			})
 		end
 	end
 	table.sort(

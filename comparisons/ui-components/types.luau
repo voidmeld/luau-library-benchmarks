@@ -148,6 +148,7 @@ export type Engine = {
 	toastDuration: number?,
 	layout: boolean?,
 	target: Node,
+	inputRoots: (() -> { Roblox.Instance })?,
 	textService: Node?,
 	guiService: Node?,
 	inputService: Node?,

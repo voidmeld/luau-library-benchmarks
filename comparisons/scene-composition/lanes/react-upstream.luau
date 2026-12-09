@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 local React = require "./react"
 local Environment = require "../cost-model"

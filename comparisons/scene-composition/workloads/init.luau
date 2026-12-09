@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 local Types = require "@self/types"
 local scenes = require "@self/scenes"

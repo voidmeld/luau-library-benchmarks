@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 export type Cell<T> = { read: () -> T, write: (T) -> (), release: () -> () }
 export type State = {

@@ -44,15 +44,19 @@ local function skipped(path: string): boolean
 	return false
 end
 
-local function mount(verbatim: { [string]: string }, path: string)
+local function mount(verbatim: { [string]: string }, path: string, native: boolean?)
 	if fs.type(path) == "file" then
 		if path:match "%.luau?$" and not skipped(path) then
-			verbatim[logical(path)] = fs.readFileToString(path)
+			local source = fs.readFileToString(path)
+			if native then
+				source = (string.gsub(source, "\n%-%-!optimize 2\r?\n", "\n--!native\n", 1))
+			end
+			verbatim[logical(path)] = source
 		end
 		return
 	end
 	for _, entry in fs.listDirectory(path) do
-		mount(verbatim, path .. "/" .. entry.name)
+		mount(verbatim, path .. "/" .. entry.name, native)
 	end
 end
 
@@ -93,7 +97,7 @@ end
 
 local function verbatimModules(): { [string]: string }
 	local verbatim: { [string]: string } = {}
-	mount(verbatim, HARNESS)
+	mount(verbatim, HARNESS, true)
 	mount(verbatim, "comparisons/memory-settings.luau")
 	verbatim[logical(ENTRY)] = nil
 	verbatim["dependencies.lock"] = fs.readFileToString "dependencies.lock.luau"

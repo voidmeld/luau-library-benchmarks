@@ -1,5 +1,5 @@
 --!strict
---!native
+--!optimize 2
 
 local ComposeEngine = require "../harness/compose-engine"
 local Environment = require "../cost-model"

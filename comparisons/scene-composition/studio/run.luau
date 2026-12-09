@@ -103,7 +103,7 @@ local function verbatimModules(): { [string]: string }
 	verbatim[MEMORY] = fs.readFileToString(MEMORY .. ".luau")
 	for _, source in Sources.measured do
 		for _, surface in source.surfaces do
-			mount(verbatim, source.root .. "/" .. surface)
+			mount(verbatim, Sources.surfacePath(source, surface))
 		end
 	end
 	release(verbatim)

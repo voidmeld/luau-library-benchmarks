@@ -25,7 +25,7 @@ local SHARED = {
 	"comparisons/studio-verify.luau",
 	Sources.root "verify" .. "/src/lute/memory.luau",
 }
-local FACET = Sources.root "facet" .. "/src"
+local FACET = Sources.root "facet"
 
 local function logical(path: string): string
 	return (path:gsub("%.luau?$", ""):gsub("/init$", ""))

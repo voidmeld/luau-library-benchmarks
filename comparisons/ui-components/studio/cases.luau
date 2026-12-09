@@ -28,7 +28,7 @@ export type Case = {
 }
 
 local HARNESS = "ReplicatedStorage.VerifyModules.comparisons."
-local FACET = Sources.root "facet" .. "/src"
+local FACET = Sources.root "facet"
 local LANES: { Types.Lane } = { "plain", "facet" }
 local SETTLE_FRAMES = 30
 local WINDOW_MINIMUM = 5000

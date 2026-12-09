@@ -17,7 +17,7 @@ type Fields = Types.Engine & {
 }
 export type Headless = Fields & Types.Library
 
-local FACET = Sources.root "facet" .. "/src"
+local FACET = Sources.root "facet"
 
 local snapshot = Lute.fixture.load()
 local library = Roblox.reflectionSnapshot.library(snapshot)

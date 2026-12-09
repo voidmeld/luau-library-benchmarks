@@ -28,7 +28,7 @@ Each timing collection measures a CPU yardstick before and after its lanes: 16 w
 
 ## Dependencies
 
-Compose, Facet and Verify are `lute pkg` packages. `pkg.luau` names each one at a GitHub commit, `pkg.lock.luau` locks it, and `lute pkg install --vendor` copies it to the ignored `.lpm` directory. The `.config.luau` aliases `@compose`, `@facet` and `@verify` name those copies. `tools/check-packages.luau` checks that the lock, the aliases and the copies agree. `comparisons/sources.luau` gives the loader the measured roots of each package: Compose uses only `src/core` and `src/roblox`, and Facet uses `src`.
+Compose, Facet and Verify are `lute pkg` packages. `pkg.luau` names each one at a GitHub commit, `pkg.lock.luau` locks it, and `lute pkg install --vendor` copies it to the ignored `.lpm` directory. The `.config.luau` aliases `@compose`, `@facet` and `@verify` name those copies. `tools/check-packages.luau` checks that the lock, the aliases and the copies agree. `comparisons/sources.luau` gives the loader the measured roots of each package: Compose uses only `src/core` and `src/roblox`, and Facet uses its package root.
 The other libraries have no `pkg.luau`, and `lute pkg` cannot install a GitHub dependency without one. The lock file `dependencies.lock.luau` holds their exact versions, commits, trees, license status, notice paths and measured roots. `tools/sync-dependencies.luau` checks each commit, tree, remote, clean checkout and license notice, and uses sparse checkouts of the measured roots and the notices. Blend uses only its 29 listed modules and its license notice.
 These sources stay in the ignored `.lute/dependencies` directory, so no library source enters this repository.
 

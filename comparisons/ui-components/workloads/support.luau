@@ -781,8 +781,11 @@ local function mount(
 	end
 end
 
-local function progress(world: Types.Engine, parent: Node, name: string, value: number): Node
+local function progress(world: Types.Engine, parent: Node, name: string, value: number, flex: boolean?): Node
 	local root = stack(world, parent, name, false, { fill = true })
+	if flex then
+		create(world, "UIFlexItem", "RowFill", root, { FlexMode = world.types.Enum.UIFlexMode.Fill })
+	end
 	local track = create(world, "Frame", "Track", root, { Size = world.types.UDim2.new(1, 0, 0, 6) })
 	track:AddTag(Theme.tags.track)
 	local clip = create(world, "Frame", "FillClip", track, {

@@ -83,7 +83,7 @@ table.insert(workloads, {
 			}
 		end, function(screen)
 			local root = S.stack(world, screen, "HUD", true, { width = 640, gap = 8 })
-			plainFill = S.progress(world, root, "Health", 1)
+			plainFill = S.progress(world, root, "Health", 1, true)
 			plainAmmo = S.text(world, root, "Ammo", "30", true)
 			plainCoins = S.text(world, root, "Coins", "0", true)
 			plainTimer = S.text(world, root, "Timer", "0:00", true)

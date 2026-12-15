@@ -47,7 +47,7 @@ type Package = {
 
 local PACKAGES: { Package } = {
 	{ name = "verify", notices = { "LICENSE" }, surfaces = {} },
-	{ name = "compose", notices = { "LICENSE" }, surfaces = { "src/core", "src/roblox" } },
+	{ name = "compose", notices = { "LICENSE" }, surfaces = { "src/core", "src/roblox", "src/design" } },
 	{ name = "facet", notices = { "LICENSE" }, surfaces = { "." } },
 }
 

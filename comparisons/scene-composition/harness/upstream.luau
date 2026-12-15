@@ -266,9 +266,14 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 	for _, root in allowed do
 		prefetch(root)
 	end
+	local facetMount = normal(Sources.root "facet") .. "/vendor/compose"
+	local composeRoot = normal(Sources.root "compose")
 	local function resolve(path: string): string
 		path = normal(path)
 		local requested = path
+		if path == facetMount or path:sub(1, #facetMount + 1) == facetMount .. "/" then
+			path = composeRoot .. path:sub(#facetMount + 1)
+		end
 		local present = false
 		for _, suffix in { "", ".luau", ".lua", "/init.luau", "/init.lua" } do
 			if sources[path .. suffix] ~= nil then

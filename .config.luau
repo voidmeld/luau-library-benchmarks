@@ -10,8 +10,8 @@ return {
 			std = "~/.lute/typedefs/1.0.1/std",
 			execute = "./.lpm/execute@cebdffa21029a2b452b30c5d95391028150e491d",
 			verify = "./.lpm/verify@2e8cedeb260dd61d29b6f4be51a5fc250254e80b",
-			compose = "./.lpm/compose@3747c897ca82b1a744e0b5f8e384fc8dce0f52ad",
-			facet = "./.lpm/facet@dd4309df7aed142f5dc7c90332c365e0512c585c",
+			compose = "./.lpm/compose@2d6ccc441145b7a5fb5e5f9664b980c94236b17e",
+			facet = "./.lpm/facet@e685e5b2d7da80192899fdffd6603002cf31c1a7",
 		},
 	},
 }

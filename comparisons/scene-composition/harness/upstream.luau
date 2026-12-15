@@ -271,15 +271,15 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 	local function resolve(path: string): string
 		path = normal(path)
 		local requested = path
-		if path == facetMount or path:sub(1, #facetMount + 1) == facetMount .. "/" then
-			path = composeRoot .. path:sub(#facetMount + 1)
-		end
 		local present = false
 		for _, suffix in { "", ".luau", ".lua", "/init.luau", "/init.lua" } do
 			if sources[path .. suffix] ~= nil then
 				present = true
 				break
 			end
+		end
+		if not present and (path == facetMount or path:sub(1, #facetMount + 1) == facetMount .. "/") then
+			path = composeRoot .. path:sub(#facetMount + 1)
 		end
 		local package = path:match "/([^/]+)$"
 		local mapped = if package then PACKAGES[package] else nil

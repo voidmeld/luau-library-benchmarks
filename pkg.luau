@@ -16,7 +16,7 @@ return {
 			compose = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/compose",
-				rev = "ae4cc45f865d8026f4e0c4ccf0177c184b2bc13a",
+				rev = "2d6ccc441145b7a5fb5e5f9664b980c94236b17e",
 			},
 			facet = {
 				sourceKind = "github",

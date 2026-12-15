@@ -1,16 +1,16 @@
 return {
   version = 5,
   dependencies = {
-    compose = "compose@ae4cc45f865d8026f4e0c4ccf0177c184b2bc13a",
+    compose = "compose@2d6ccc441145b7a5fb5e5f9664b980c94236b17e",
     execute = "execute@cebdffa21029a2b452b30c5d95391028150e491d",
     facet = "facet@e685e5b2d7da80192899fdffd6603002cf31c1a7",
     verify = "verify@2e8cedeb260dd61d29b6f4be51a5fc250254e80b",
   },
   packages = {
-    ["compose@ae4cc45f865d8026f4e0c4ccf0177c184b2bc13a"] = {
-      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@b731f8519e1b7d042673d52773fa3ec8ed7a7c02599fef95fdde3f5925cb91af/.",
+    ["compose@2d6ccc441145b7a5fb5e5f9664b980c94236b17e"] = {
+      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@33f35c068d5b9e2fa778c5608d31701733ac93aa53e7418397a4b6f4e8e1c1ac/.",
       name = "compose",
-      rev = "ae4cc45f865d8026f4e0c4ccf0177c184b2bc13a",
+      rev = "2d6ccc441145b7a5fb5e5f9664b980c94236b17e",
       source = "https://github.com/voidmeld/compose",
       sourceKind = "github",
       dependencies = {},

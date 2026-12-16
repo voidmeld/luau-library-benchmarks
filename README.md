@@ -146,8 +146,8 @@ The other libraries have no `pkg.luau`, and `lute pkg` does not install a GitHub
 | signals | [Roblox/signals](https://github.com/Roblox/signals) | 0.9.1 | LICENSE (MIT) |
 | reflex | [littensy/reflex](https://github.com/littensy/reflex) | v4.3.1 | LICENSE.md (MIT) |
 | charm | [littensy/charm](https://github.com/littensy/charm) | charm-v0.11.1 | LICENSE (MIT) |
-| react-upstream | [Roblox/react-lua](https://github.com/Roblox/react-lua) | v17.1.3 | LICENSE (MIT) |
-| polyfill-upstream | [Roblox/luau-polyfill](https://github.com/Roblox/luau-polyfill) | v1.2.3 | LICENSE (MIT) |
+| react-upstream | [Roblox/react-luau](https://github.com/Roblox/react-luau) | 17.3.14 | LICENSE (MIT) |
+| polyfill-upstream | [Roblox/luau-polyfill](https://github.com/Roblox/luau-polyfill) | 1.2.5 | LICENSE (MIT) |
 | promise-upstream | [Roblox/roblox-lua-promise](https://github.com/Roblox/roblox-lua-promise) | v3.5.0 | LICENSE (MIT) |
 | symbol-upstream | [Roblox/symbol-luau](https://github.com/Roblox/symbol-luau) | v1.0.0 | LICENSE.txt (MIT) |
 | reflex-promise | [evaera/roblox-lua-promise](https://github.com/evaera/roblox-lua-promise) | v4.0.0 | LICENSE (MIT) |

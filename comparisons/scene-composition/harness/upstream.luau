@@ -4,6 +4,7 @@ local fs = require "@std/fs"
 local parser = require "@std/syntax/parser"
 local luau = require "@lute/luau"
 local Environment = require "../cost-model"
+local ReactFlags = require "./react-flags"
 local Sources = require "../../sources"
 local ComposeCore = require "@compose/src/core"
 local ComposeRoblox = require "@compose/src/roblox"
@@ -18,6 +19,7 @@ local boundary = luau.load(luau.compile "return ...", "benchmark-boundary")
 local currentMode: Mode = "as-shipped"
 local PACKAGES: { [string]: string } = {
 	React = "react-upstream/modules/react/src",
+	ReactGlobals = "react-upstream/modules/react-globals/src",
 	ReactRoblox = "react-upstream/modules/react-roblox/src",
 	ReactReconciler = "react-upstream/modules/react-reconciler/src",
 	Scheduler = "react-upstream/modules/scheduler/src",
@@ -192,6 +194,7 @@ end
 local bytecode: { [string]: { [string]: Loaded } } = {}
 local redirected: { [string]: string } = {}
 local loaderLinks: { [string]: true } = {}
+local safeFlagLinks: { [string]: true } = {}
 local nevermore: { [string]: string } = {}
 
 local function normal(path: string): string
@@ -363,6 +366,9 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 							end
 						end,
 					}
+				elseif target.path:match "/SafeFlags$" then
+					safeFlagLinks[target.path] = true
+					return ReactFlags.safeFlags
 				end
 				return load(target.path)
 			end
@@ -443,13 +449,18 @@ local function packageNames(): { string }
 	return names
 end
 
-local function links(): ({ [string]: string }, { string }, { [string]: string })
+local function links(): ({ [string]: string }, { string }, { [string]: string }, { string })
 	local loaders: { string } = {}
 	for path in loaderLinks do
 		table.insert(loaders, path)
 	end
 	table.sort(loaders)
-	return table.clone(redirected), loaders, nevermore
+	local safeFlags: { string } = {}
+	for path in safeFlagLinks do
+		table.insert(safeFlags, path)
+	end
+	table.sort(safeFlags)
+	return table.clone(redirected), loaders, nevermore, safeFlags
 end
 
 local function fallbacks(): { string }

@@ -105,8 +105,8 @@ local function create(environment: Environment.Environment): Types.Driver
 			return nodeIn(native, states, class, properties, children)
 		end, seam.OnEvent)
 	end
-	local scopeFor: (NativeScope) -> Types.Scope
-	function scopeFor(native: NativeScope): Types.Scope
+	local scopeFor: (NativeScope, () -> ()) -> Types.Scope
+	function scopeFor(native: NativeScope, onSpring: () -> ()): Types.Scope
 		local states: States = {}
 		local function computed(callback: (Use) -> unknown): unknown
 			return computedIn(native, states, callback)
@@ -134,6 +134,7 @@ local function create(environment: Environment.Environment): Types.Driver
 				}
 			end,
 			spring = function(target: Types.Source<number>, offset: number): unknown
+				onSpring()
 				local spring = native:AddObject(seam.Spring(
 					target.bind(function(n: number): unknown
 						return n + offset
@@ -160,7 +161,7 @@ local function create(environment: Environment.Environment): Types.Driver
 					end
 					local inner = native:InnerScope()
 					current = inner
-					return build(scopeFor(inner))
+					return build(scopeFor(inner, onSpring))
 				end)
 			end,
 			keyed = function(list: Types.Source<{ Types.Row }>): unknown
@@ -245,17 +246,26 @@ local function create(environment: Environment.Environment): Types.Driver
 	return {
 		mount = function(container: Environment.Instance, build: (Types.Scope) -> unknown): () -> ()
 			local native = seam.Scope()
+			local animated = false
 			local ok, detail = pcall(function()
-				local root = build(scopeFor(native))
+				local root = build(scopeFor(native, function()
+					animated = true
+				end))
 				seam.New(container, { [seam.Children] = { root } })
 				environment.drain()
 			end)
 			if not ok then
 				native:Destroy()
+				if animated then
+					environment.step(0)
+				end
 				error(detail, 0)
 			end
 			return function()
 				native:Destroy()
+				if animated then
+					environment.step(0)
+				end
 			end
 		end,
 		batch = function(run: () -> ())

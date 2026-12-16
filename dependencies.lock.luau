@@ -45,10 +45,10 @@ return table.freeze {
 		},
 		table.freeze {
 			name = "luau-polyfill",
-			version = "1.2.6",
+			version = "1.2.7",
 			repository = "https://github.com/jsdotlua/luau-polyfill.git",
-			commit = "cff549d58f24c25f47188459cb24b545cc804830",
-			tree = "a460ce6c6d9ed0a1ead2100ef8a8f4918df9b2b3",
+			commit = "d73d091f0bd1fa75fe10660cf6e64e70706e7895",
+			tree = "a8a39f35fd7ab85603d7d2d15f7aabe62f4e79a4",
 			rights = "MIT",
 			notices = { "LICENSE" },
 			surfaces = {
@@ -90,10 +90,10 @@ return table.freeze {
 		},
 		table.freeze {
 			name = "blend",
-			version = "12.51.1",
+			version = "12.55.0",
 			repository = "https://github.com/Quenty/NevermoreEngine.git",
-			commit = "75c7ed8f4f6a1b04c6885b7980451153b17222b4",
-			tree = "2009d55e28e2b20153bba3d986db4d8e7eb5df18",
+			commit = "2dd139bcbc103a771e66e4a4d2bf8de7a678da03",
+			tree = "0881ea3bc32f84d469b3aece166d9e736066a795",
 			rights = "MIT",
 			notices = { "LICENSE.md" },
 			surfaces = {
@@ -142,10 +142,10 @@ return table.freeze {
 		},
 		table.freeze {
 			name = "seam",
-			version = "v1.1.0",
+			version = "v2.0",
 			repository = "https://github.com/MiaGobble/Seam.git",
-			commit = "bc45faa36e2f059ca6fe25f7f7896c16a163abf6",
-			tree = "44606c00e1f0301f9574b437c322d12042aa9b33",
+			commit = "1975a9076654ac928d3b07e55b97eeaa0734b883",
+			tree = "af79891cc91c922ad6fc5049efdaf7dca7394a45",
 			rights = "MIT",
 			notices = { "LICENSE" },
 			surfaces = {
@@ -154,10 +154,10 @@ return table.freeze {
 		},
 		table.freeze {
 			name = "signals",
-			version = "0.9.0-unreleased",
+			version = "0.9.1",
 			repository = "https://github.com/Roblox/signals.git",
-			commit = "25b9a8335e1d5da7b917576356b9ae4c890bcb17",
-			tree = "2b883aca6fac60b2af44c5deffd739e510e9619a",
+			commit = "2acb310643c3d695a7f78218901231bada4c2047",
+			tree = "6d94743590ffb5003e9510974eaa381a83b2cc26",
 			rights = "MIT",
 			notices = { "LICENSE" },
 			surfaces = {
@@ -232,10 +232,10 @@ return table.freeze {
 		},
 		table.freeze {
 			name = "promise-upstream",
-			version = "v3.3.0",
+			version = "v3.5.0",
 			repository = "https://github.com/Roblox/roblox-lua-promise.git",
-			commit = "4508fc738f73c555ceebeb89e7dff1427b8f1e8b",
-			tree = "427bec669c31bb81aae57dea74d7d9d30308901a",
+			commit = "8b4d7d7520fe3bc584479945faa3428e6f7c2f6a",
+			tree = "b0620e3cb47ca61b001b6271fe5e51d5502b869c",
 			rights = "MIT",
 			notices = { "LICENSE" },
 			surfaces = {

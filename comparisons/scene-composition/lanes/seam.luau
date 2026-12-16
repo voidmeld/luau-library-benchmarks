@@ -6,7 +6,13 @@ local Types = require "./types"
 local Derived = require "./derived"
 local Rows = require "./rows"
 
-type Value<T> = { Value: T }
+type Readable<T> = {
+	Get: (Readable<T>) -> T,
+}
+type Value<T> = {
+	Get: (Value<T>) -> T,
+	Set: (Value<T>, T) -> (),
+}
 type NativeScope = {
 	AddObject: <T>(NativeScope, T) -> T,
 	InnerScope: (NativeScope) -> NativeScope,
@@ -15,16 +21,15 @@ type NativeScope = {
 type States = { [unknown]: boolean }
 type Use = (unknown) -> unknown
 type Seam = {
-	Rendered: ((number) -> unknown) -> unknown,
 	Scope: () -> NativeScope,
 	Value: <T>(T) -> Value<T>,
-	Computed: ((Use) -> unknown) -> unknown,
-	ForPairs: <T>(unknown, (Use, T, boolean) -> unknown) -> unknown,
+	Computed: ((Use) -> unknown) -> Readable<unknown>,
+	ForPairs: <T>(unknown, (Use, T, boolean, NativeScope) -> unknown, unknown?, NativeScope?) -> Readable<unknown>,
 	New: (unknown, Types.Properties) -> unknown,
 	Children: unknown,
 	OnEvent: (string) -> unknown,
 	Batch: (() -> ()) -> (),
-	Spring: (unknown, number, number) -> unknown,
+	Spring: (unknown, number, number) -> Readable<unknown>,
 }
 
 local function create(environment: Environment.Environment): Types.Driver
@@ -41,15 +46,15 @@ local function create(environment: Environment.Environment): Types.Driver
 		return {
 			binding = state,
 			read = function(): T
-				return state.Value
+				return state:Get()
 			end,
 			write = function(next: T)
-				state.Value = next
+				state:Set(next)
 			end,
 			bind = function(map: (T) -> unknown): unknown
 				return computedIn(native, states, function(use: Use): unknown
 					use(state)
-					return map(state.Value)
+					return map(state:Get())
 				end)
 			end,
 		}
@@ -100,8 +105,8 @@ local function create(environment: Environment.Environment): Types.Driver
 			return nodeIn(native, states, class, properties, children)
 		end, seam.OnEvent)
 	end
-	local scopeFor: (NativeScope) -> Types.Scope
-	function scopeFor(native: NativeScope): Types.Scope
+	local scopeFor: (NativeScope, () -> ()) -> Types.Scope
+	function scopeFor(native: NativeScope, onSpring: () -> ()): Types.Scope
 		local states: States = {}
 		local function computed(callback: (Use) -> unknown): unknown
 			return computedIn(native, states, callback)
@@ -129,6 +134,7 @@ local function create(environment: Environment.Environment): Types.Driver
 				}
 			end,
 			spring = function(target: Types.Source<number>, offset: number): unknown
+				onSpring()
 				local spring = native:AddObject(seam.Spring(
 					target.bind(function(n: number): unknown
 						return n + offset
@@ -155,7 +161,7 @@ local function create(environment: Environment.Environment): Types.Driver
 					end
 					local inner = native:InnerScope()
 					current = inner
-					return build(scopeFor(inner))
+					return build(scopeFor(inner, onSpring))
 				end)
 			end,
 			keyed = function(list: Types.Source<{ Types.Row }>): unknown
@@ -168,34 +174,28 @@ local function create(environment: Environment.Environment): Types.Driver
 					positions = result
 					return result
 				end)
-				local rowReleases: { [Types.Row]: () -> () } = {}
 				local keyed = list.bind(function(rows: { Types.Row }): unknown
 					local result: { [Types.Row]: boolean } = {}
 					for _, row in rows do
 						result[row] = true
 					end
-					for row, release in rowReleases do
-						if not result[row] then
-							rowReleases[row] = nil
-							release()
-						end
-					end
 					return result
 				end)
 				local result = native:AddObject(
-					seam.ForPairs(keyed, function(_use: Use, row: Types.Row, _present: boolean): unknown
-						local rowScope = native:InnerScope()
-						rowReleases[row] = function()
-							rowScope:Destroy()
-						end
-						return nodeIn(rowScope, states, "TextLabel", {
-							Text = tostring(row.id),
-							LayoutOrder = rowScope:AddObject(seam.Computed(function(use: Use): unknown
-								use(order)
-								return positions[row] or 0
-							end)),
-						})
-					end)
+					seam.ForPairs(
+						keyed,
+						function(_use: Use, row: Types.Row, _present: boolean, rowScope: NativeScope): unknown
+							return nodeIn(rowScope, states, "TextLabel", {
+								Text = tostring(row.id),
+								LayoutOrder = rowScope:AddObject(seam.Computed(function(use: Use): unknown
+									use(order)
+									return positions[row] or 0
+								end)),
+							})
+						end,
+						nil,
+						native
+					)
 				)
 				states[result] = true
 				return result
@@ -208,34 +208,28 @@ local function create(environment: Environment.Environment): Types.Driver
 					end
 					return result
 				end)
-				local releases: { [Types.ModelRow]: () -> () } = {}
 				local keyed = list.bind(function(rows: { Types.ModelRow }): unknown
 					local result: { [Types.ModelRow]: boolean } = {}
 					for _, row in rows do
 						result[row] = true
 					end
-					for row, release in releases do
-						if not result[row] then
-							releases[row] = nil
-							release()
-						end
-					end
 					return result
 				end)
 				local result = native:AddObject(
-					seam.ForPairs(keyed, function(_use: Use, row: Types.ModelRow, _present: boolean): unknown
-						local inner = native:InnerScope()
-						releases[row] = function()
-							inner:Destroy()
-						end
-						local previous = 0
-						local position = inner:AddObject(seam.Computed(function(use: Use): unknown
-							local order = use(positions) :: { [number]: number }
-							previous = order[row.id] or previous
-							return previous
-						end))
-						return Rows.node(rowApi(inner), row, position)
-					end)
+					seam.ForPairs(
+						keyed,
+						function(_use: Use, row: Types.ModelRow, _present: boolean, inner: NativeScope): unknown
+							local previous = 0
+							local position = inner:AddObject(seam.Computed(function(use: Use): unknown
+								local order = use(positions) :: { [number]: number }
+								previous = order[row.id] or previous
+								return previous
+							end))
+							return Rows.node(rowApi(inner), row, position)
+						end,
+						nil,
+						native
+					)
 				)
 				states[result] = true
 				return result
@@ -245,40 +239,37 @@ local function create(environment: Environment.Environment): Types.Driver
 			return Rows.state(api, initial)
 		end
 		Derived.extend(api, computed, function(binding)
-			return (binding :: Value<unknown>).Value
+			return (binding :: Readable<unknown>):Get()
 		end)
-		local frame = table.clone(api)
-		Derived.extend(frame, function(body)
-			return native:AddObject(seam.Rendered(function(_delta: number): unknown
-				return body(function(binding)
-					return (binding :: Value<unknown>).Value
-				end)
-			end))
-		end, function(binding)
-			return (binding :: Value<unknown>).Value
-		end)
-		api.coherentComputed = frame.computed
 		return api
 	end
 	return {
 		mount = function(container: Environment.Instance, build: (Types.Scope) -> unknown): () -> ()
 			local native = seam.Scope()
+			local animated = false
 			local ok, detail = pcall(function()
-				local root = build(scopeFor(native))
+				local root = build(scopeFor(native, function()
+					animated = true
+				end))
 				seam.New(container, { [seam.Children] = { root } })
 				environment.drain()
 			end)
 			if not ok then
 				native:Destroy()
+				if animated then
+					environment.step(0)
+				end
 				error(detail, 0)
 			end
 			return function()
 				native:Destroy()
+				if animated then
+					environment.step(0)
+				end
 			end
 		end,
 		batch = function(run: () -> ())
 			seam.Batch(run)
-			environment.step(0)
 			environment.drain()
 		end,
 	}

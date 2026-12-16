@@ -16,12 +16,12 @@ return {
 			compose = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/compose",
-				rev = "2d6ccc441145b7a5fb5e5f9664b980c94236b17e",
+				rev = "9080ca951e0e0fe73a7e5f2b94934f369dee8640",
 			},
 			facet = {
 				sourceKind = "github",
 				source = "https://github.com/josha/Facet",
-				rev = "e685e5b2d7da80192899fdffd6603002cf31c1a7",
+				rev = "11faa4374b0e17e6c103801538f1781cae0168d3",
 			},
 		},
 	},

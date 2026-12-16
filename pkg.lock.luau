@@ -1,24 +1,24 @@
 return {
   version = 5,
   dependencies = {
-    compose = "compose@2d6ccc441145b7a5fb5e5f9664b980c94236b17e",
+    compose = "compose@9080ca951e0e0fe73a7e5f2b94934f369dee8640",
     execute = "execute@cebdffa21029a2b452b30c5d95391028150e491d",
-    facet = "facet@e685e5b2d7da80192899fdffd6603002cf31c1a7",
+    facet = "facet@11faa4374b0e17e6c103801538f1781cae0168d3",
     verify = "verify@2e8cedeb260dd61d29b6f4be51a5fc250254e80b",
   },
   packages = {
-    ["compose@2d6ccc441145b7a5fb5e5f9664b980c94236b17e"] = {
-      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@33f35c068d5b9e2fa778c5608d31701733ac93aa53e7418397a4b6f4e8e1c1ac/.",
+    ["compose@9080ca951e0e0fe73a7e5f2b94934f369dee8640"] = {
+      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@379cb43d23241b647b2ae7e3934c8e6cc252eaeae8f0ff3e4e0c35c8d3ea0b66/.",
       name = "compose",
-      rev = "2d6ccc441145b7a5fb5e5f9664b980c94236b17e",
+      rev = "9080ca951e0e0fe73a7e5f2b94934f369dee8640",
       source = "https://github.com/voidmeld/compose",
       sourceKind = "github",
       dependencies = {},
     },
-    ["compose@v0.8.2"] = {
-      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@2defcc273beed55146eaef12dd9eaf8b76e8fb459870a6a02e267bd2acebcf47/.",
+    ["compose@v0.8.5"] = {
+      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@a745848b4ee5624eb29fdb8b8e0917802e2769884a7276940cc23f9155442ad0/.",
       name = "compose",
-      rev = "v0.8.2",
+      rev = "v0.8.5",
       source = "https://github.com/voidmeld/compose",
       sourceKind = "github",
       dependencies = {},
@@ -33,14 +33,14 @@ return {
         verify = "verify@df26a386e0f40501dd030821542486537af9ac94",
       },
     },
-    ["facet@e685e5b2d7da80192899fdffd6603002cf31c1a7"] = {
-      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@4644c212c83e8f727a5cc3c46a55a52435c3d7c27137108210d2160f821aef32/src",
+    ["facet@11faa4374b0e17e6c103801538f1781cae0168d3"] = {
+      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@0cdcf618400895b3eaa4dd0516d85d094ee42b2924148e4e30a4d1186f5d99f5/src",
       name = "facet",
-      rev = "e685e5b2d7da80192899fdffd6603002cf31c1a7",
+      rev = "11faa4374b0e17e6c103801538f1781cae0168d3",
       source = "https://github.com/josha/Facet",
       sourceKind = "github",
       dependencies = {
-        compose = "compose@v0.8.2",
+        compose = "compose@v0.8.5",
       },
     },
     ["verify@2e8cedeb260dd61d29b6f4be51a5fc250254e80b"] = {

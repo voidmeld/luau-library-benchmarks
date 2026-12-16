@@ -6,6 +6,7 @@ local Lute = require "@verify/src/lute"
 local Verify = require "@verify/src/core"
 local sha256 = require "@verify/src/lute/hash"
 local Frameworks = require "../harness/frameworks"
+local ReactFlags = require "../harness/react-flags"
 local Upstream = require "../harness/upstream"
 local Environment = require "../cost-model"
 local Sources = require "../../sources"
@@ -136,7 +137,14 @@ local function verbatimModules(): { [string]: string }
 			probe(directory .. "/" .. name)
 		end
 	end
-	local redirected, loaders, names = Upstream.links()
+	local redirected, loaders, names, safeFlags = Upstream.links()
+	local SAFE_FLAGS = ".lute/dependencies/react-upstream/SafeFlags"
+	if #safeFlags > 0 then
+		verbatim[SAFE_FLAGS] = ReactFlags.studioSource()
+		for _, target in safeFlags do
+			verbatim[target] = "return require(" .. relative(target, SAFE_FLAGS) .. ")\n"
+		end
+	end
 	for requested, target in redirected do
 		verbatim[requested] = "return require(" .. relative(requested, logical(target)) .. ")\n"
 	end

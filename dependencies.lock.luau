@@ -195,14 +195,15 @@ return table.freeze {
 		},
 		table.freeze {
 			name = "react-upstream",
-			version = "v17.1.3",
-			repository = "https://github.com/Roblox/react-lua.git",
-			commit = "7455fb005c68ec63326fcfb6b311da99800980b6",
-			tree = "096ed4ad4c787f62fa5044ecfb41ed1008619619",
+			version = "17.3.14",
+			repository = "https://github.com/Roblox/react-luau.git",
+			commit = "5756ac5e2d5a74c309110b0988e13d6d8cbfbd5f",
+			tree = "2af883d7f58b72c094c9b94ffd7e3b4ef6323872",
 			rights = "MIT",
 			notices = { "LICENSE" },
 			surfaces = {
 				"modules/react/src",
+				"modules/react-globals/src",
 				"modules/react-roblox/src",
 				"modules/react-reconciler/src",
 				"modules/scheduler/src",
@@ -211,10 +212,10 @@ return table.freeze {
 		},
 		table.freeze {
 			name = "polyfill-upstream",
-			version = "v1.2.3",
+			version = "1.2.5",
 			repository = "https://github.com/Roblox/luau-polyfill.git",
-			commit = "8100f5c609c78d8e0876e502aa3e1f59472b00b7",
-			tree = "ac7e8886467f0b316614c2c839c883566bec8ad3",
+			commit = "eb40fc95132f08555e5ce4539a8e2bd2f24678b9",
+			tree = "1491ab4132ffedadb384b4bd7b3fd12515a8f1d7",
 			rights = "MIT",
 			notices = { "LICENSE" },
 			surfaces = {

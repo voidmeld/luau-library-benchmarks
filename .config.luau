@@ -9,9 +9,9 @@ return {
 			lute = "~/.lute/typedefs/1.0.1/lute",
 			std = "~/.lute/typedefs/1.0.1/std",
 			execute = "./.lpm/execute@cebdffa21029a2b452b30c5d95391028150e491d",
-			verify = "./.lpm/verify@2e8cedeb260dd61d29b6f4be51a5fc250254e80b",
-			compose = "./.lpm/compose@6ebd2c27f249c8d4d50604ee48119ef405361cb6",
-			facet = "./.lpm/facet@5a7a5469e32259459829a41aadd509d1c46e2069",
+			verify = "./.lpm/verify@db6eab2a92ee20f5ecd9c33d9dc84e8a8795e131",
+			compose = "./.lpm/compose@4271ca1849835d7e6d6909da11b5d8f270637c33",
+			facet = "./.lpm/facet@2c0ebbadc3865a3ced24bd9473302e8c225e0261",
 		},
 	},
 }

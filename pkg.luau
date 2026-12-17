@@ -11,17 +11,17 @@ return {
 			verify = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/verify",
-				rev = "2e8cedeb260dd61d29b6f4be51a5fc250254e80b",
+				rev = "db6eab2a92ee20f5ecd9c33d9dc84e8a8795e131",
 			},
 			compose = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/compose",
-				rev = "6ebd2c27f249c8d4d50604ee48119ef405361cb6",
+				rev = "4271ca1849835d7e6d6909da11b5d8f270637c33",
 			},
 			facet = {
 				sourceKind = "github",
 				source = "https://github.com/josha/Facet",
-				rev = "5a7a5469e32259459829a41aadd509d1c46e2069",
+				rev = "2c0ebbadc3865a3ced24bd9473302e8c225e0261",
 			},
 		},
 	},

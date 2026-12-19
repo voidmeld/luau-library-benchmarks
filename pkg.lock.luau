@@ -3,7 +3,7 @@ return {
   dependencies = {
     compose = "compose@1621d12813d6f78ab6d1e483099d14a3523e513d",
     execute = "execute@cebdffa21029a2b452b30c5d95391028150e491d",
-    facet = "facet@84742b81f2378c8211599377128537bfd6ea4e41",
+    facet = "facet@e3d2ea29a10c99e6c6a52a3df9d31dc93e7f7690",
     verify = "verify@db6eab2a92ee20f5ecd9c33d9dc84e8a8795e131",
   },
   packages = {
@@ -33,10 +33,10 @@ return {
         verify = "verify@df26a386e0f40501dd030821542486537af9ac94",
       },
     },
-    ["facet@84742b81f2378c8211599377128537bfd6ea4e41"] = {
-      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@58993a10aa7ba8cf960482830adccbca32476925c104db19aa9a31f79609976d/src",
+    ["facet@e3d2ea29a10c99e6c6a52a3df9d31dc93e7f7690"] = {
+      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@ab257c5cce0a2c999bbf1348c1683d7bf5031a92ab89b7fbf0d9a902c8d46096/src",
       name = "facet",
-      rev = "84742b81f2378c8211599377128537bfd6ea4e41",
+      rev = "e3d2ea29a10c99e6c6a52a3df9d31dc93e7f7690",
       source = "https://github.com/josha/Facet",
       sourceKind = "github",
       dependencies = {

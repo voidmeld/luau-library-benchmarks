@@ -21,7 +21,7 @@ return {
 			facet = {
 				sourceKind = "github",
 				source = "https://github.com/josha/Facet",
-				rev = "34db1acfbfd854d7f046bb98be114e65876de055",
+				rev = "c301cf8dfd75994dded8d33dff6bdde0646513a9",
 			},
 		},
 	},

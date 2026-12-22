@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: measure-facet.sh minutes machine
-work=$RUNNER_TEMP/work; end=$(( $(date +%s) + $1 * 60 )); round=0; all=(old cpy facet demand)
+work=$RUNNER_TEMP/work; end=$(( $(date +%s) + $1 * 60 )); round=0; all=(old cpy latest demand)
 echo "MACHINE $(lscpu | sed -n 's/^Model name: *//p')"
 turned() { local s=$(( (round + $1) % 4 )) back=$(( round / 4 % 2 )) i; for i in 0 1 2 3; do if ((back)); then echo "${all[$(( (s + 4 - i) % 4 ))]}"; else echo "${all[$(( (s + i) % 4 ))]}"; fi; done; }
 while [ "$(date +%s)" -lt "$end" ]; do

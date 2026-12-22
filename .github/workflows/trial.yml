@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [ui, compose]
+        kind: [compose]
         machine: [0, 1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -33,6 +33,6 @@ jobs:
           rokit authenticate github --token "$GH_TOKEN" --skip-verify
           trap 'rokit authenticate github --remove' EXIT
           rokit install --no-trust-check
-          trial/setup.sh 38e0ac85bc046ab0d89eaaf4670ca63e884aa4d1 08fcd28e5ed01944a8b70d713f0bccc0ff167a59
+          trial/setup.sh ${{ matrix.kind }} 38e0ac85bc046ab0d89eaaf4670ca63e884aa4d1 08fcd28e5ed01944a8b70d713f0bccc0ff167a59 9c7c55d4285187782d5d6f32445000bc06f80f9a 05613de1f158d048e509db3be843457f8e02f5ab BRANCH
       - name: Measure
-        run: trial/measure.sh ${{ matrix.kind }} 22 ${{ matrix.machine }}
+        run: trial/measure.sh ${{ matrix.kind }} 18 ${{ matrix.machine }}

@@ -1,18 +1,27 @@
 #!/bin/bash
-# usage: setup.sh old-commit new-commit
+# usage: setup.sh ui|compose old-commit new-commit compose-fix facet-head facet-branch
 set -euo pipefail
-repo=$PWD; work=$RUNNER_TEMP/work; mkdir -p "$work"
-pin() {
+repo=$PWD; work=$RUNNER_TEMP/work; mkdir -p "$work"; kind=$1; old=$2; new=$3; fix=$4; head=$5; branch=$6
+git clone --quiet https://github.com/voidmeld/compose "$work/compose"; git -C "$work/compose" checkout --quiet "$fix"
+grep -o '"[0-9.]*"' "$work/compose/src/core/version.luau"
+pin() { # variant benchmark-commit [facet-commit]
   git clone --quiet https://github.com/voidmeld/luau-library-benchmarks "$work/$1"; cd "$work/$1"
   git fetch --quiet origin "$2"; git checkout --quiet "$2"; rokit install --no-trust-check; lute setup
-  lute pkg install --vendor --locked; lute run tools/sync-dependencies.luau > /dev/null
+  if [ -n "${3:-}" ]; then
+    was=$(sed -n 's|.*\.lpm/facet@\([0-9a-f]*\)".*|\1|p' .config.luau); sed -i "s|$was|$3|g" pkg.luau .config.luau; lute pkg install --vendor
+    for d in .lpm/compose@*; do rm -rf "${d:?}/src"; cp -r "$work/compose/src" "$d/src"; done
+  else lute pkg install --vendor --locked; fi
+  lute run tools/sync-dependencies.luau > /dev/null; lute run tools/check-packages.luau
   cp "$repo/trial/ui.luau" comparisons/ui-components/ui-probe.luau; grep 'compose = \|facet = ' .config.luau
 }
-pin old "$1"; pin new "$2"
-cp -r "$work/old" "$work/cpy"; cp -r "$work/old" "$work/pad"
 key() { sed -n "s|.*compose = \"\./\(.*\)\",|\1|p" "$1/.config.luau"; }
-python3 "$repo/trial/pad.py" "$work/pad/$(key "$work/pad")/src/core/init.luau" 100
-cp -r "$work/new" "$work/direct"; cd "$work/direct"; rm comparisons/ui-components/ui-probe.luau
-cp "$repo/trial/sources.luau" comparisons/; cp "$repo/trial/upstream.luau" comparisons/scene-composition/harness/; cp "$repo/trial/direct.luau" comparisons/scene-composition/
-for v in old cpy new; do cp -r "$work/$v/$(key "$work/$v")" ".lpm/compose@$v"; done; cp -r "$work/pad/$(key "$work/pad")" .lpm/compose@fix
-diff -rq "$work/old" "$work/cpy" && echo "control is identical"
+pin old "$old"; cp -r "$work/old" "$work/cpy"; diff -rq "$work/old" "$work/cpy" && echo "control is identical"
+if [ "$kind" = ui ]; then
+  pin head "$new" "$head"; pin demand "$new" "$branch"
+else
+  pin new "$new"; cp -r "$work/new" "$work/direct"; cd "$work/direct"; rm comparisons/ui-components/ui-probe.luau
+  cp "$repo/trial/sources.luau" comparisons/; cp "$repo/trial/upstream.luau" comparisons/scene-composition/harness/; cp "$repo/trial/direct.luau" comparisons/scene-composition/
+  for v in old cpy new; do cp -r "$work/$v/$(key "$work/$v")" ".lpm/compose@$v"; done
+  cp -r .lpm/compose@new .lpm/compose@fix; rm -rf .lpm/compose@fix/src; cp -r "$work/compose/src" .lpm/compose@fix/src
+  diff -rq .lpm/compose@new/src .lpm/compose@fix/src || true
+fi

@@ -2,10 +2,10 @@
 # usage: measure.sh ui|compose minutes machine
 work=$RUNNER_TEMP/work; end=$(( $(date +%s) + $2 * 60 )); machine=$3; round=0
 echo "MACHINE $(lscpu | sed -n 's/^Model name: *//p')"
-all=(old cpy new pad)
+all=(old cpy head demand)
 turned() { local s=$(( (round + machine) % 4 )) back=$(( round / 4 % 2 )) i; for i in 0 1 2 3; do if ((back)); then echo "${all[$(( (s + 4 - i) % 4 ))]}"; else echo "${all[$(( (s + i) % 4 ))]}"; fi; done; }
-ui="hud-60-frames phone-rotation-hub hud-composition-step-down inventory-500 stepper-segments-100 settings-17-values"
-scene="rows-swap rows-clear derived-fan-in-1000"
+ui="stepper-segments-100 settings-17-values virtual-scroll-2000 leaderboard-100"
+scene="derived-fan-in-1000 derived-chain-100 update-batched form-validation rows-update-every-10th"
 while [ "$(date +%s)" -lt "$end" ]; do
   echo "ROUND $round"
   if [ "$1" = ui ]; then

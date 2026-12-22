@@ -11,11 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { kind: count, machine: 0 }
           - { kind: ui, machine: 0 }
-          - { kind: ui, machine: 1 }
-          - { kind: ui, machine: 2 }
-          - { kind: ui, machine: 3 }
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -37,6 +33,6 @@ jobs:
           rokit authenticate github --token "$GH_TOKEN" --skip-verify
           trap 'rokit authenticate github --remove' EXIT
           rokit install --no-trust-check
-          trial/setup-head.sh 7feebe138d7878dd2c59bb2e1f590f05e1839c1b ${{ matrix.kind }}
+          trial/setup-head.sh 7feebe138d7878dd2c59bb2e1f590f05e1839c1b ${{ matrix.kind }} c301cf8dfd75994dded8d33dff6bdde0646513a9
       - name: Measure
-        run: trial/head.sh ${{ matrix.kind }} 45 ${{ matrix.machine }}
+        run: trial/head.sh ${{ matrix.kind }} 0 ${{ matrix.machine }}

@@ -128,12 +128,63 @@ table.insert(workloads, {
 			step = function()
 				world.guiService.SelectedObject = S.find(world, "Level")
 				world.frame()
-				world.key(world.types.Enum.KeyCode.Right)
-				world.key(world.types.Enum.KeyCode.Right)
+				world.key(world.types.Enum.KeyCode.DPadRight)
+				world.key(world.types.Enum.KeyCode.DPadRight)
 				expected += 2
 				assert(value:peek() == expected, `the slider reads {value:peek()} instead of {expected}`)
 				world.guiService.SelectedObject = S.find(world, "Above")
 				world.frame()
+			end,
+			stop = stop,
+		}
+	end,
+})
+
+table.insert(workloads, {
+	id = "trial-slider-range",
+	iterations = 40,
+	prepare = function(world: any): any
+		local value = world.Compose.cell { lower = 0, upper = 100 }
+		local stop = shell(world, function()
+			return world.UI.VStack "Panel" {
+				width = 320,
+				world.UI.Slider "Range" { value = value, range = true, min = 0, max = 100, step = 1, label = "Range" },
+			}
+		end)
+		return {
+			step = function(index: number)
+				value:set { lower = index % 40, upper = 100 - index % 45 }
+				world.frame()
+			end,
+			stop = stop,
+		}
+	end,
+})
+
+table.insert(workloads, {
+	id = "trial-pager",
+	iterations = 24,
+	prepare = function(world: any): any
+		local selection = world.Compose.cell "page1"
+		local stop = shell(world, function()
+			local pages: { any } = {}
+			for index = 1, 6 do
+				table.insert(pages, {
+					id = "page" .. index,
+					label = "Page " .. index,
+					content = function()
+						return world.UI.Text("Body" .. index) { text = LONG }
+					end,
+				})
+			end
+			return world.UI.PageView "Pager" { selection = selection, pages = pages, width = 320, height = 200 }
+		end)
+		return {
+			step = function(index: number)
+				selection:set("page" .. index % 6 + 1)
+				for _ = 1, 6 do
+					world.frame()
+				end
 			end,
 			stop = stop,
 		}

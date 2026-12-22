@@ -11,7 +11,7 @@ return {
 			execute = "./.lpm/execute@11c6fdc11880dd5d3f129154870084c64cc12ec6",
 			verify = "./.lpm/verify@e44ca89910bc03d59805d161654a412d5c555882",
 			compose = "./.lpm/compose@1c81978d288ffecbb4ca1bbfaef31abffc3c0067",
-			facet = "./.lpm/facet@22da055238d55550c0862fb1fac273541a51d7cf",
+			facet = "./.lpm/facet@34db1acfbfd854d7f046bb98be114e65876de055",
 		},
 	},
 }

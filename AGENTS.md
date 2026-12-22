@@ -11,6 +11,7 @@ This repository compares the performance of Luau libraries as they ship. Read th
 | Change a scene composition workload or lane | `rg -n '^## Support' docs/scene-composition/method.md` | [Method](docs/scene-composition/method.md) |
 | Change a UI component workload or lane | `rg -n '^## Workload catalog' docs/ui-components/method.md` | [Method](docs/ui-components/method.md) |
 | Update a pinned library or edit a results file | `rg -n 'Update a pinned library' docs/MAINTAINING.md` | [Maintaining](docs/MAINTAINING.md) |
+| Decide whether a library became slower | `rg -n 'Tell a real difference' docs/MAINTAINING.md` | [Maintaining](docs/MAINTAINING.md#tell-a-real-difference-from-noise) |
 | Change a check or the Gate | `rg -n 'producers' tools/gate.luau` | [Gate](tools/gate.luau), [config](tools/checks-config.luau), [audit policy](tools/agentic.policy) |
 
 ## Rules for code

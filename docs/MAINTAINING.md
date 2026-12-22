@@ -19,3 +19,13 @@ This file owns the maintainer procedures for a comparison. The [README](../READM
 3. Run `lute run comparisons/scene-composition/compare.luau --verify` in both modes.
 4. If a lane now fails parity, fix the adapter or record an unsupported reason. Do not change the library.
 5. Run the full gate.
+
+## Tell a real difference from noise
+
+Two hosted runs can use different processors, and one run of each version cannot show a difference under about 5%. Before you call a library slower or faster:
+
+1. Keep the tools, Verify and the workloads equal on both sides. Change only the library.
+2. Run both versions on one machine. Alternate short processes and rotate their order in each round.
+3. Put several copies of each version in folders whose names have the same length. The folder path changes the memory layout, so identical copies differ by up to 5% at the median and more than 10% at p95. More rounds do not remove this difference.
+4. Compare the mean of the copies. Use the spread between the copies of one version as the error.
+5. Count the executed blocks and the allocated memory of both versions. A block with more instructions still counts as one block, so equal counts do not prove equal time.

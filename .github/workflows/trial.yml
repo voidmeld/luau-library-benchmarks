@@ -1,7 +1,7 @@
 name: Trial timing
 on:
   push:
-    branches: [trial/counts]
+    branches: [trial/rest]
 permissions:
   contents: read
 jobs:
@@ -11,14 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { kind: count, machine: 0 }
           - { kind: ui, machine: 0 }
           - { kind: ui, machine: 1 }
           - { kind: ui, machine: 2 }
           - { kind: ui, machine: 3 }
-          - { kind: facet, machine: 0 }
-          - { kind: facet, machine: 1 }
-          - { kind: facet, machine: 2 }
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:

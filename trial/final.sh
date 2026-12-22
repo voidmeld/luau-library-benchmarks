@@ -15,8 +15,8 @@ fi
 turned() { local s=$(( (round + $1) % 6 )) back=$(( round / 6 % 2 )) i; for i in 0 1 2 3 4 5; do if ((back)); then echo "${all[$(( (s + 6 - i) % 6 ))]}"; else echo "${all[$(( (s + i) % 6 ))]}"; fi; done; }
 while [ "$(date +%s)" -lt "$end" ]; do
   echo "ROUND $round"
-  for w in button-feedback-50 button-native-scale-50 gamepad-grid-6x6 main-menu-cold tabs-5-5-switches toast-stream-4 stepper-segments-100 settings-17-values hud-60-frames inventory-500 mixed-scroll-300; do for v in $(turned "$3"); do
-    cd "$work/$v"; timeout -k 5 200 lute run comparisons/ui-components/ui-probe.luau "$v" "$w" time 15 "$round" || echo "FAILED $v $w"
+  for w in localized-text-swap-50 text-size-preference-50 theme-swap-200 hud-composition-step-down phone-rotation-hub shop-filter-200 text-input-200 virtual-scroll-2000 leaderboard-100 world-markers-50 chat-append-250 card-collection-60 radial-8-cycles navigation-5-6-cycles tile-transfer-10 input-type-switch-20 drag-reorder-100 modal-on-modal heavy-screen-20-cycles; do for v in $(turned "$3"); do
+    cd "$work/$v"; timeout -k 5 200 lute run comparisons/ui-components/ui-probe.luau "$v" "$w" time 9 "$round" || echo "FAILED $v $w"
   done; done
   round=$((round + 1))
 done

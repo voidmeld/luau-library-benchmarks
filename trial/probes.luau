@@ -164,6 +164,7 @@ table.insert(workloads, {
 table.insert(workloads, {
 	id = "trial-pager",
 	iterations = 24,
+	nativeSelection = true,
 	prepare = function(world: any): any
 		local selection = world.Compose.cell "page1"
 		local stop = shell(world, function()
@@ -177,7 +178,7 @@ table.insert(workloads, {
 					end,
 				})
 			end
-			return world.UI.PageView "Pager" { selection = selection, pages = pages, width = 320, height = 200 }
+			return world.UI.PageView "Pager" { selection = selection, pages = pages, Size = world.types.UDim2.fromOffset(320, 200) }
 		end)
 		return {
 			step = function(index: number)

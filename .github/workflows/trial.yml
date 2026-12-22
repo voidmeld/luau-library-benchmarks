@@ -15,6 +15,10 @@ jobs:
           - { kind: ui, machine: 0 }
           - { kind: ui, machine: 1 }
           - { kind: ui, machine: 2 }
+          - { kind: ui, machine: 3 }
+          - { kind: facet, machine: 0 }
+          - { kind: facet, machine: 1 }
+          - { kind: facet, machine: 2 }
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -36,6 +40,15 @@ jobs:
           rokit authenticate github --token "$GH_TOKEN" --skip-verify
           trap 'rokit authenticate github --remove' EXIT
           rokit install --no-trust-check
-          trial/setup-final.sh 38e0ac85bc046ab0d89eaaf4670ca63e884aa4d1 1001699f24ae86a9fcb6c951e5c96162a5dff6a5
+          if [ "${{ matrix.kind }}" = facet ]; then
+            trial/setup-facet.sh e3d2ea29a10c99e6c6a52a3df9d31dc93e7f7690 c301cf8dfd75994dded8d33dff6bdde0646513a9 313557ba9c0b4f7a655fcd8de43480cb56d12467 v0.9.2
+          else
+            trial/setup-final.sh 38e0ac85bc046ab0d89eaaf4670ca63e884aa4d1 656eb4b13e8a579d506439103d5fb1260c229992
+          fi
       - name: Measure
-        run: trial/final.sh ${{ matrix.kind }} 25 ${{ matrix.machine }}
+        run: |
+          if [ "${{ matrix.kind }}" = facet ]; then
+            trial/measure-facet.sh 35 ${{ matrix.machine }}
+          else
+            trial/final.sh ${{ matrix.kind }} 45 ${{ matrix.machine }}
+          fi

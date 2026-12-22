@@ -45,7 +45,7 @@ local order: { any } = if (tonumber(process.args[6]) or 0) % 2 == 0 then { "plai
 sample "plain"
 sample "facet"
 if mode == "alloc" then
-	for index = 1, 40 do
+	for index = 1, 80 do
 		ballast[index] = buffer.create(16 * 1024 * 1024)
 	end
 end

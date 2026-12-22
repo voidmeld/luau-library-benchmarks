@@ -14,5 +14,5 @@ arm() { # label facet-commit compose-commit
   for d in src/vendor/compose .lpm/compose@*; do rm -rf "${d:?}/src"; git -C "$work/compose" archive "$3" src | tar -x -C "$d"; done
   echo "$1: Facet $(grep -o 'VERSION = "0[0-9.]*"' src/init.luau | head -1), Compose $(git -C "$work/compose" show "$3:pkg.luau" | grep -o 'version = "[0-9.]*"')"
 }
-arm old "$1" v0.8.12; cp -r "$work/old" "$work/cpy"; arm latest "$2" "$4"; arm demand "$3" "$4"
-for v in old cpy latest demand; do cd "$work/$v"; lute run bench/trial_scene.luau settings-churn "$v" | tail -1; done
+arm a1 "$1" v0.8.12; arm b1 "$2" "$4"; for i in 2 3 4 5; do cp -r "$work/a1" "$work/a$i"; cp -r "$work/b1" "$work/b$i"; done
+for v in a1 b1; do cd "$work/$v"; lute run bench/trial_scene.luau textinput-typing-storm "$v" | tail -1; done

@@ -8,4 +8,4 @@ pin() {
   lute pkg install --vendor --locked; lute run tools/sync-dependencies.luau > /dev/null
   cp "$repo/trial/ui.luau" comparisons/ui-components/ui-probe.luau; grep 'compose = \|facet = ' .config.luau
 }
-pin old "$1"; pin latest "$2"; cp -r "$work/old" "$work/cpy"
+pin old "$1"; pin latest "$2"; for i in 1 2 3; do cp -r "$work/old" "$work/a$i"; cp -r "$work/latest" "$work/b$i"; done

@@ -1,7 +1,7 @@
 name: Trial timing
 on:
   push:
-    branches: [trial/rest]
+    branches: [trial/final-head]
 permissions:
   contents: read
 jobs:
@@ -11,6 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { kind: count, machine: 0 }
           - { kind: ui, machine: 0 }
           - { kind: ui, machine: 1 }
           - { kind: ui, machine: 2 }
@@ -36,15 +37,6 @@ jobs:
           rokit authenticate github --token "$GH_TOKEN" --skip-verify
           trap 'rokit authenticate github --remove' EXIT
           rokit install --no-trust-check
-          if [ "${{ matrix.kind }}" = facet ]; then
-            trial/setup-facet.sh e3d2ea29a10c99e6c6a52a3df9d31dc93e7f7690 c301cf8dfd75994dded8d33dff6bdde0646513a9 313557ba9c0b4f7a655fcd8de43480cb56d12467 v0.9.2
-          else
-            trial/setup-final.sh 38e0ac85bc046ab0d89eaaf4670ca63e884aa4d1 656eb4b13e8a579d506439103d5fb1260c229992
-          fi
+          trial/setup-head.sh 7feebe138d7878dd2c59bb2e1f590f05e1839c1b ${{ matrix.kind }}
       - name: Measure
-        run: |
-          if [ "${{ matrix.kind }}" = facet ]; then
-            trial/measure-facet.sh 35 ${{ matrix.machine }}
-          else
-            trial/final.sh ${{ matrix.kind }} 45 ${{ matrix.machine }}
-          fi
+        run: trial/head.sh ${{ matrix.kind }} 45 ${{ matrix.machine }}

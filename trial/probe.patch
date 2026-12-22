@@ -1,0 +1,81 @@
+diff --git a/comparisons/scene-composition/harness/upstream.luau b/comparisons/scene-composition/harness/upstream.luau
+index 6e30c57..655f855 100644
+--- a/comparisons/scene-composition/harness/upstream.luau
++++ b/comparisons/scene-composition/harness/upstream.luau
+@@ -142,6 +142,47 @@ local function luteEnvironment(): { [string]: unknown }
+ 	return globals
+ end
+ 
++local counting = false
++local counts: { number } = {}
++local labels: { string } = {}
++local function instrument(source: string, path: string): string
++	local parsed: any = parser.parse(source)
++	local starts: { number } = { 1 }
++	for at in source:gmatch "()\n" do
++		table.insert(starts, (at :: any) + 1)
++	end
++	local points: { { at: number, id: number } } = {}
++	local seen: { [unknown]: true } = {}
++	local ordinal = 0
++	local function visit(node: any)
++		if type(node) ~= "table" or seen[node] then
++			return
++		end
++		seen[node] = true
++		if node.tag == "block" and type(node.statements) == "table" and node.statements[1] ~= nil then
++			local where = node.statements[1].location
++			ordinal += 1
++			local id = #counts + 1
++			counts[id] = 0
++			labels[id] = path .. ":" .. where.beginLine .. "." .. where.beginColumn
++			table.insert(points, { at = starts[where.beginLine] + where.beginColumn - 1, id = id })
++		end
++		for key, child in node do
++			if type(child) == "table" and not (type(key) == "string" and SKIPPED_SYNTAX[key]) then
++				visit(child)
++			end
++		end
++	end
++	visit(parsed.root)
++	table.sort(points, function(a, b)
++		return a.at > b.at
++	end)
++	for _, point in points do
++		source = source:sub(1, point.at - 1) .. "__c[" .. point.id .. "] += 1; " .. source:sub(point.at)
++	end
++	return source
++end
++
+ export type Loaded = { bytecode: luau.Bytecode, bound: { string }?, chunk: string }
+ 
+ local function bindingFor(source: string, globals: { [string]: unknown }): { string }
+@@ -392,6 +433,10 @@ local function build(cloneGlobals: () -> { [string]: unknown })
+ 			end
+ 			return load(relative .. "/" .. target)
+ 		end
++		local counted = path:find("/compose@", 1, true) ~= nil or path:find("/facet@", 1, true) ~= nil
++		if counted then
++			globals.__c = counts
++		end
+ 		local compiledForMode = bytecode[currentMode]
+ 		if compiledForMode == nil then
+ 			compiledForMode = {}
+@@ -400,7 +445,7 @@ local function build(cloneGlobals: () -> { [string]: unknown })
+ 		local named = globals
+ 		local prepared = compiledForMode[path]
+ 		if prepared == nil then
+-			prepared = prepare(sources[path] or fs.readFileToString(path), named, "@" .. path)
++			prepared = prepare(if counted then instrument(sources[path] or fs.readFileToString(path), path) else sources[path] or fs.readFileToString(path), named, "@" .. path)
+ 			compiledForMode[path] = prepared
+ 		end
+ 		local result: unknown = run(prepared, named)
+@@ -478,6 +523,8 @@ local function fallbacks(): { string }
+ end
+ 
+ return {
++	counts = counts,
++	labels = labels,
+ 	create = create,
+ 	isolated = isolated,
+ 	luteEnvironment = luteEnvironment,

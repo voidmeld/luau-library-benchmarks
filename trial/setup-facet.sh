@@ -3,6 +3,7 @@
 set -euo pipefail
 repo=$PWD; work=$RUNNER_TEMP/work; mkdir -p "$work"
 git clone --quiet https://github.com/josha/Facet "$work/facet"; git clone --quiet https://github.com/voidmeld/compose "$work/compose"
+git -C "$work/compose" fetch --quiet origin "$4"
 cd "$work/facet"; git fetch --quiet origin "$2" "$3"; git worktree add --quiet --detach "$work/head" "$2"; cd "$work/head"
 rokit install --no-trust-check; lute setup; lute pkg install --vendor --locked; lute run tools/facet sync compose
 cp "$repo/trial/scene.luau" bench/trial_scene.luau; cp "$repo/trial/scene_workload.luau" bench/trial_workload.luau; rm -f .git

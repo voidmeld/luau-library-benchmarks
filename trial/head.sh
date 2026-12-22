@@ -2,7 +2,7 @@
 # usage: head.sh count|ui minutes machine
 repo=$PWD; work=$RUNNER_TEMP/work; end=$(( $(date +%s) + $2 * 60 )); round=0; all=(a1 b1 a2 b2 a3 b3)
 echo "MACHINE $(lscpu | sed -n 's/^Model name: *//p')"
-mine="trial-text-lines-mount trial-text-lines-write trial-text-lines-resize trial-press-pop trial-slider-arrows button-feedback-50 button-native-scale-50 stepper-segments-100 settings-17-values gamepad-grid-6x6 main-menu-cold navigation-5-6-cycles card-collection-60 mixed-scroll-300 phone-rotation-hub virtual-scroll-2000"
+mine="trial-text-lines-mount trial-text-lines-write trial-text-lines-resize trial-press-pop trial-slider-arrows button-feedback-50 button-native-scale-50 stepper-segments-100 settings-17-values gamepad-grid-6x6 main-menu-cold navigation-5-6-cycles card-collection-60 mixed-scroll-300 phone-rotation-hub virtual-scroll-2000 theme-swap-200 hud-composition-step-down toast-stream-4 leaderboard-100 localized-text-swap-50 drag-reorder-100"
 if [ "$1" = count ]; then
   cd "$work/old"; ids=$(grep -rho '^	*id = "[a-z0-9-]*"' comparisons/ui-components/workloads | sed 's/.*"\(.*\)"/\1/' | grep -v '^name$\|^score$\|^wins$\|-$' | sort -u; echo inventory-500)
   for v in old latest; do cd "$work/$v"

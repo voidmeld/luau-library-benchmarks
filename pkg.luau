@@ -6,22 +6,22 @@ return {
 			execute = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/execute",
-				rev = "63a03a9ce6b78fdd0bf05e90ea3679a17de442c3",
+				rev = "87447adfccb6c47d75445e5b93c3adcaea4e081f",
 			},
 			verify = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/verify",
-				rev = "c038bb16d5cb24c69f630a7fa8c5834802fb7bcc",
+				rev = "abb049b88f749aa4374045233cc0715fa70b243e",
 			},
 			compose = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/compose",
-				rev = "514fe5f76ba9e3133707976071f31a6dd8be5c8d",
+				rev = "92884bcc3ccb9aa2ac170207664956acebc91e5b",
 			},
 			facet = {
 				sourceKind = "github",
 				source = "https://github.com/josha/Facet",
-				rev = "da40f6ab4c96ec7bc98150797572fb679577849b",
+				rev = "25155e5d27433cab8f70c46baf510dd514512033",
 			},
 		},
 	},

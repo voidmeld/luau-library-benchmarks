@@ -1,4 +1,5 @@
 --!strict
+--!native
 local fs = require "@std/fs"
 local process = require "@std/process"
 local Finish = require "./lib/check-result"

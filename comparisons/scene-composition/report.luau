@@ -1,4 +1,5 @@
 --!strict
+--!native
 
 local Benchmark = require "@verify/src/benchmark"
 local Verify = require "@verify/src/core"

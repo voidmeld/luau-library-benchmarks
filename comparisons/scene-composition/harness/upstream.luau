@@ -1,4 +1,5 @@
 --!strict
+--!native
 
 local fs = require "@std/fs"
 local parser = require "@std/syntax/parser"

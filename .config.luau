@@ -8,10 +8,10 @@ return {
 		aliases = {
 			lute = "~/.lute/typedefs/1.0.1/lute",
 			std = "~/.lute/typedefs/1.0.1/std",
-			execute = "./.lpm/execute@11c6fdc11880dd5d3f129154870084c64cc12ec6",
-			verify = "./.lpm/verify@e44ca89910bc03d59805d161654a412d5c555882",
-			compose = "./.lpm/compose@1c81978d288ffecbb4ca1bbfaef31abffc3c0067",
-			facet = "./.lpm/facet@8d6f87d8530f5525272996e3c80bdcf40a170de7",
+			execute = "./.lpm/execute@63a03a9ce6b78fdd0bf05e90ea3679a17de442c3",
+			verify = "./.lpm/verify@c038bb16d5cb24c69f630a7fa8c5834802fb7bcc",
+			compose = "./.lpm/compose@514fe5f76ba9e3133707976071f31a6dd8be5c8d",
+			facet = "./.lpm/facet@da40f6ab4c96ec7bc98150797572fb679577849b",
 		},
 	},
 }

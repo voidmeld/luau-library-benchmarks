@@ -58,6 +58,8 @@ lute run comparisons/ui-components/compare.luau --verify
 lute run comparisons/ui-components/compare.luau --out build/ui-components-comparison
 ```
 
+Flags: `--filter text` selects workload ids, `--out dir` sets the output directory, and `--verify` runs parity only. `--shard i/n` runs one share of the workloads, `--weights path` balances the shares by recorded workload times, and `--record-weights path` records the workload times. `--merge dir...` merges shard outputs into one `comparison.md` and `report.json`. The manual **Library comparison** workflow runs 6 `ubuntu-latest` shards using `comparisons/ui-components/ci-weights.json`, merges them, and checks floor and regression.
+
 ## Results
 
 - [Headless results](headless-results.md)

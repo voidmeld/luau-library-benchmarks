@@ -246,4 +246,4 @@ local function run(options: Options): Verify.Report
 	return report
 end
 
-return { plan = plan, run = run }
+return { plan = plan, run = run, readWeights = readWeights }

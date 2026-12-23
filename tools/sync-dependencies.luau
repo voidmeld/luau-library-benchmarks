@@ -1,4 +1,5 @@
 --!strict
+--!native
 
 local fs = require "@std/fs"
 local process = require "@lute/process"

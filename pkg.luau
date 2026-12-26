@@ -6,7 +6,7 @@ return {
 			execute = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/execute",
-				rev = "357684d2ab8a7e32faa0fe5203a33c05360cd7ff",
+				rev = "264410e2c45a83b0046bdf519a328cfb2441032e",
 			},
 			verify = {
 				sourceKind = "github",
@@ -21,7 +21,7 @@ return {
 			facet = {
 				sourceKind = "github",
 				source = "https://github.com/josha/Facet",
-				rev = "bfd8e447e99a01632029076f0b13c1d19fa79a02",
+				rev = "35de254f639d5885cf13363c2cc771d9d882e76c",
 			},
 		},
 	},

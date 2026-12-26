@@ -2,8 +2,8 @@ return {
   version = 5,
   dependencies = {
     compose = "compose@92884bcc3ccb9aa2ac170207664956acebc91e5b",
-    execute = "execute@357684d2ab8a7e32faa0fe5203a33c05360cd7ff",
-    facet = "facet@bfd8e447e99a01632029076f0b13c1d19fa79a02",
+    execute = "execute@264410e2c45a83b0046bdf519a328cfb2441032e",
+    facet = "facet@35de254f639d5885cf13363c2cc771d9d882e76c",
     verify = "verify@a9e3aeb90be52aef29b3656957bd19b8778b7539",
   },
   packages = {
@@ -23,20 +23,20 @@ return {
       sourceKind = "github",
       dependencies = {},
     },
-    ["execute@357684d2ab8a7e32faa0fe5203a33c05360cd7ff"] = {
-      installPath = "@pkg/execute--github-8b3d9d9d4ed386a6a60b9efe7dc80eb794accd6cb4f595d8754b6931cb6efe64@a88e164a3a60b3043258fe26bd65f824b23bf6204edeb6bd04b336fc034232a0/.",
+    ["execute@264410e2c45a83b0046bdf519a328cfb2441032e"] = {
+      installPath = "@pkg/execute--github-8b3d9d9d4ed386a6a60b9efe7dc80eb794accd6cb4f595d8754b6931cb6efe64@359afc0525797ab0dc053be72289bc6677f2ef8ad8746a21d38c2e480c69db85/.",
       name = "execute",
-      rev = "357684d2ab8a7e32faa0fe5203a33c05360cd7ff",
+      rev = "264410e2c45a83b0046bdf519a328cfb2441032e",
       source = "https://github.com/voidmeld/execute",
       sourceKind = "github",
       dependencies = {
         verify = "verify@v0.25.0",
       },
     },
-    ["facet@bfd8e447e99a01632029076f0b13c1d19fa79a02"] = {
-      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@2a8193a070e8de838745bac700dee341a35913fbf9e97ae2b5636f739fcd9a02/src",
+    ["facet@35de254f639d5885cf13363c2cc771d9d882e76c"] = {
+      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@f9f577f7dc5021112c0a774eca3fd30fd7496c71b8e6dd6acd871402f969c6d8/src",
       name = "facet",
-      rev = "bfd8e447e99a01632029076f0b13c1d19fa79a02",
+      rev = "35de254f639d5885cf13363c2cc771d9d882e76c",
       source = "https://github.com/josha/Facet",
       sourceKind = "github",
       dependencies = {

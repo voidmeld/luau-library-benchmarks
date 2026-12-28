@@ -108,6 +108,12 @@ local draft: Gate.Draft = {
 			"tools/agentic.policy"
 		),
 		script(
+			"bloat",
+			"files and directory trees stay within the line ceilings in tools/bloat.policy",
+			".lpm/" .. executeKey .. "/tools/check-bloat.luau",
+			"tools/bloat.policy"
+		),
+		script(
 			"dependencies",
 			"every third-party library resolves at its exact committed identity with its license notices",
 			"tools/sync-dependencies.luau"

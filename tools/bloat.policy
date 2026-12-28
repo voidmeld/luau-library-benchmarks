@@ -1,0 +1,35 @@
+return {
+	exclude = {
+		"LICENSE",
+		"pkg.lock.luau",
+		"**/ci-weights.json",
+		"docs/scene-composition/headless-results.md",
+		"docs/ui-components/headless-results.md",
+	},
+	files = {
+		{ match = "**/*.md", lines = 250 },
+		{ match = "**/*.luau", lines = 500 },
+		{ match = "**", lines = 250 },
+	},
+	ratchets = {
+		["comparisons/scene-composition/cost-model/init.luau"] = 1487,
+		["comparisons/scene-composition/harness/upstream.luau"] = 501,
+		["comparisons/scene-composition/workloads/game-ui.luau"] = 1129,
+		["comparisons/ui-components/workloads/collections.luau"] = 982,
+		["comparisons/ui-components/workloads/inputs.luau"] = 1173,
+		["comparisons/ui-components/workloads/screens.luau"] = 1402,
+		["comparisons/ui-components/workloads/support.luau"] = 988,
+		["comparisons/ui-components/workloads/surfaces.luau"] = 1355,
+		["comparisons/ui-components/workloads/traversal.luau"] = 709,
+		["tests/tools/framework-comparison.lute.verify.luau"] = 526,
+		["tests/tools/ui-components.lute.verify.luau"] = 677,
+	},
+	trees = { ["."] = 28000, comparisons = 23500, docs = 300, tests = 2500, tools = 1250 },
+	literals = {
+		match = { "**/*.luau" },
+		minLines = 250,
+		share = 0.45,
+		exempt = { "dependencies.lock.luau" },
+	},
+	dates = { match = { "docs/", ".github/", "README.md", "AGENTS.md", "CONTRIBUTING.md" } },
+}

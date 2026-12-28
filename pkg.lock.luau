@@ -1,60 +1,60 @@
 return {
   version = 5,
   dependencies = {
-    compose = "compose@92884bcc3ccb9aa2ac170207664956acebc91e5b",
-    execute = "execute@264410e2c45a83b0046bdf519a328cfb2441032e",
-    facet = "facet@35de254f639d5885cf13363c2cc771d9d882e76c",
-    verify = "verify@a9e3aeb90be52aef29b3656957bd19b8778b7539",
+    compose = "compose@38c25d65a58f8894d571236a457efcaee6f2419f",
+    execute = "execute@df15557918e481345081e90ac2dc64dfd2877413",
+    facet = "facet@466879adf05b943fa15e183b12721f3758cf3e9a",
+    verify = "verify@d391cef5bc6d25c9f5300708bb7f8b15ae869f3c",
   },
   packages = {
-    ["compose@92884bcc3ccb9aa2ac170207664956acebc91e5b"] = {
-      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@eab52ba6af2ba034b3e274d5bf8bd2c17e3cb4ca4dfb0c6ec458fa3505214df0/.",
+    ["compose@38c25d65a58f8894d571236a457efcaee6f2419f"] = {
+      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@a03901f45096af290b89c68face5e0c9e8c1670a77601c820693fa29dff08e91/.",
       name = "compose",
-      rev = "92884bcc3ccb9aa2ac170207664956acebc91e5b",
+      rev = "38c25d65a58f8894d571236a457efcaee6f2419f",
       source = "https://github.com/voidmeld/compose",
       sourceKind = "github",
       dependencies = {},
     },
-    ["compose@v0.11.0"] = {
-      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@51ac5f9fbf92fc2403bc0d5676c92b5999c2920cd521c818cd5f56c3e8cfe940/.",
+    ["compose@v0.12.3"] = {
+      installPath = "@pkg/compose--github-a04f32d297dd9cf9c6e1182bab94cee63dc6e2138951f625c4f86ec371008fee@546604bc8ab2ee14189d03a9d2cda321b90d814d7b1016134a37b83f29b85534/.",
       name = "compose",
-      rev = "v0.11.0",
+      rev = "v0.12.3",
       source = "https://github.com/voidmeld/compose",
       sourceKind = "github",
       dependencies = {},
     },
-    ["execute@264410e2c45a83b0046bdf519a328cfb2441032e"] = {
-      installPath = "@pkg/execute--github-8b3d9d9d4ed386a6a60b9efe7dc80eb794accd6cb4f595d8754b6931cb6efe64@359afc0525797ab0dc053be72289bc6677f2ef8ad8746a21d38c2e480c69db85/.",
+    ["execute@df15557918e481345081e90ac2dc64dfd2877413"] = {
+      installPath = "@pkg/execute--github-8b3d9d9d4ed386a6a60b9efe7dc80eb794accd6cb4f595d8754b6931cb6efe64@d81427b299f9246b108e277eaf271f73a5340ecd3ef2b6256907aa7d7e183256/.",
       name = "execute",
-      rev = "264410e2c45a83b0046bdf519a328cfb2441032e",
+      rev = "df15557918e481345081e90ac2dc64dfd2877413",
       source = "https://github.com/voidmeld/execute",
       sourceKind = "github",
       dependencies = {
-        verify = "verify@v0.25.0",
+        verify = "verify@v0.25.4",
       },
     },
-    ["facet@35de254f639d5885cf13363c2cc771d9d882e76c"] = {
-      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@f9f577f7dc5021112c0a774eca3fd30fd7496c71b8e6dd6acd871402f969c6d8/src",
+    ["facet@466879adf05b943fa15e183b12721f3758cf3e9a"] = {
+      installPath = "@pkg/Facet--github-e319eee60319a6717fd1d8179458ec97261488d70312903242dd6c00c98bf719@ecd8b1c6b493301e9633f872ff4e70b26d6e48c840d8a82d721a531efa3215d1/src",
       name = "facet",
-      rev = "35de254f639d5885cf13363c2cc771d9d882e76c",
+      rev = "466879adf05b943fa15e183b12721f3758cf3e9a",
       source = "https://github.com/josha/Facet",
       sourceKind = "github",
       dependencies = {
-        compose = "compose@v0.11.0",
+        compose = "compose@v0.12.3",
       },
     },
-    ["verify@a9e3aeb90be52aef29b3656957bd19b8778b7539"] = {
-      installPath = "@pkg/verify--github-9b95307317cbb8ffea90a54d89adef426bcfff213e68a31456b46de292b7e2b6@8a456bf8daa6981a02b6736088188b54d2b8549a58539cde0cf9c3753b991417/.",
+    ["verify@d391cef5bc6d25c9f5300708bb7f8b15ae869f3c"] = {
+      installPath = "@pkg/verify--github-9b95307317cbb8ffea90a54d89adef426bcfff213e68a31456b46de292b7e2b6@ea36e5aaee4211cd3e8a6f670b0796ccd53406c790bb250b334213547d2bf9d4/.",
       name = "verify",
-      rev = "a9e3aeb90be52aef29b3656957bd19b8778b7539",
+      rev = "d391cef5bc6d25c9f5300708bb7f8b15ae869f3c",
       source = "https://github.com/voidmeld/verify",
       sourceKind = "github",
       dependencies = {},
     },
-    ["verify@v0.25.0"] = {
-      installPath = "@pkg/verify--github-9b95307317cbb8ffea90a54d89adef426bcfff213e68a31456b46de292b7e2b6@ba1d14912f54674c8558db9a31c6e701dd52ae156cd58af79fc9ba6b15df83cd/.",
+    ["verify@v0.25.4"] = {
+      installPath = "@pkg/verify--github-9b95307317cbb8ffea90a54d89adef426bcfff213e68a31456b46de292b7e2b6@ce1e35998049ce20a228d4fda124ebbde164442c8cc1eb82edaaf55c2b3a9dd5/.",
       name = "verify",
-      rev = "v0.25.0",
+      rev = "v0.25.4",
       source = "https://github.com/voidmeld/verify",
       sourceKind = "github",
       dependencies = {},

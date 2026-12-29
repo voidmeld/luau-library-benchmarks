@@ -8,9 +8,9 @@ return {
 		aliases = {
 			lute = "~/.lute/typedefs/1.0.1/lute",
 			std = "~/.lute/typedefs/1.0.1/std",
-			execute = "./.lpm/execute@df15557918e481345081e90ac2dc64dfd2877413",
-			verify = "./.lpm/verify@d391cef5bc6d25c9f5300708bb7f8b15ae869f3c",
-			compose = "./.lpm/compose@38c25d65a58f8894d571236a457efcaee6f2419f",
+			execute = "./.lpm/execute@ae167919e55dac4373997cc510df924d09bf816a",
+			verify = "./.lpm/verify@bfbf8a45e1b95dc64e4b5585edf3ed377afb6f6f",
+			compose = "./.lpm/compose@06b599f9fe2ae0c5edf18794ea2ef4f7e1a4173f",
 			facet = "./.lpm/facet@466879adf05b943fa15e183b12721f3758cf3e9a",
 		},
 	},

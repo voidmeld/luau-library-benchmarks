@@ -6,17 +6,17 @@ return {
 			execute = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/execute",
-				rev = "df15557918e481345081e90ac2dc64dfd2877413",
+				rev = "ae167919e55dac4373997cc510df924d09bf816a",
 			},
 			verify = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/verify",
-				rev = "d391cef5bc6d25c9f5300708bb7f8b15ae869f3c",
+				rev = "bfbf8a45e1b95dc64e4b5585edf3ed377afb6f6f",
 			},
 			compose = {
 				sourceKind = "github",
 				source = "https://github.com/voidmeld/compose",
-				rev = "38c25d65a58f8894d571236a457efcaee6f2419f",
+				rev = "06b599f9fe2ae0c5edf18794ea2ef4f7e1a4173f",
 			},
 			facet = {
 				sourceKind = "github",

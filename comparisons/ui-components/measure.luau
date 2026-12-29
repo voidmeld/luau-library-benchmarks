@@ -95,9 +95,7 @@ local function timingOf(workload: Types.Workload, position: number): Benchmark.C
 				current = prepare(workload, lane)
 				Lute.memory.settle { cycles = 2 }
 			end,
-			workload = function()
-				exercise(workload, assert(current))
-			end,
+			workload = function() exercise(workload, assert(current)) end,
 			afterSample = function()
 				release(assert(current))
 				current = nil
@@ -152,9 +150,7 @@ return function(workload: Types.Workload, position: number): Evidence
 		assert(lane == "plain" or lane == "facet")
 		local result: Benchmark.Result? = nil
 		for _, candidate in timing.results do
-			if candidate.name == lane then
-				result = candidate
-			end
+			if candidate.name == lane then result = candidate end
 		end
 		if result == nil or result.failure ~= nil or #result.invalid > 0 or #result.samples ~= SAMPLES then
 			return { timing = timing, memory = memory, rows = rows, work = work, problem = Lute.encode(result) }
@@ -170,12 +166,8 @@ return function(workload: Types.Workload, position: number): Evidence
 					settle(world)
 					return { world = world, scene = scene }
 				end,
-				run = function(sample: Sample)
-					exercise(workload, sample)
-				end,
-				teardown = function(sample: Sample)
-					sample.scene.stop()
-				end,
+				run = function(sample: Sample) exercise(workload, sample) end,
+				teardown = function(sample: Sample) sample.scene.stop() end,
 				iterations = 1,
 			}, { cycles = Settings.cycles, maxAllocations = Settings.maxAllocations, deadlineSeconds = 30 })
 			world.dispose()

@@ -43,17 +43,10 @@ local function machine(): Machine
 	}
 end
 
-local function median(samples: { number }): number
-	local sorted = table.clone(samples)
-	table.sort(sorted)
-	local middle = (#sorted + 1) // 2
-	return if #sorted % 2 == 1 then sorted[middle] else (sorted[middle] + sorted[middle + 1]) / 2
-end
-
+local Common = require "../../report-common"
+local median, memoryColumns = Common.median, Common.memoryColumns
 local function ratio(value: number?, reference: number?): string
-	if value == nil or reference == nil or reference < 0 then
-		return "—"
-	end
+	if value == nil or reference == nil or reference < 0 then return "—" end
 	return ("%.2fx"):format(math.max(value, 1) / math.max(reference, 1))
 end
 
@@ -68,21 +61,7 @@ end
 local TIME_FLOOR = 1
 local HEAP_FLOOR = 1
 
-local function floored(value: number, floor: number): number
-	return math.max(value, floor)
-end
-
-local function memoryColumns(luau: { [string]: number }, id: string, plainId: string): string
-	local heap, teardown = luau[id .. "/memory/mounted"], luau[id .. "/memory/teardown"]
-	local plain = luau[plainId .. "/memory/mounted"]
-	if heap == nil or teardown == nil then
-		return "— | — | —"
-	end
-	local heapRatio = if plain == nil
-		then "—"
-		else ("%.2fx"):format(floored(heap, HEAP_FLOOR) / floored(plain, HEAP_FLOOR))
-	return ("%.0f | %s | %.0f"):format(heap, heapRatio, teardown)
-end
+local function floored(value: number, floor: number): number return math.max(value, floor) end
 
 local function markdown(report: Verify.Report, host: Machine): string
 	local luau: { [string]: number } = {}
@@ -103,9 +82,7 @@ local function markdown(report: Verify.Report, host: Machine): string
 		end
 		for _, artifact in result.artifacts do
 			local digest = artifact.sha256 or artifact.content
-			if artifact.name == "snapshot.txt" and digest ~= nil then
-				snapshots[result.id] = digest
-			end
+			if artifact.name == "snapshot.txt" and digest ~= nil then snapshots[result.id] = digest end
 		end
 	end
 	local environment = report.environment
@@ -212,9 +189,7 @@ local function markdown(report: Verify.Report, host: Machine): string
 		table.insert(laneNames, lane.name)
 	end
 	local disclosed = Results.workarounds(Workloads.all, laneNames)
-	if disclosed ~= "" then
-		table.insert(lines, disclosed)
-	end
+	if disclosed ~= "" then table.insert(lines, disclosed) end
 	BelowPlain.report(below)
 	table.insert(lines, "\n## Summary\n")
 	table.insert(
@@ -231,16 +206,12 @@ local function markdown(report: Verify.Report, host: Machine): string
 					break
 				end
 			end
-			if everyLane then
-				table.insert(found, workload.id)
-			end
+			if everyLane then table.insert(found, workload.id) end
 		end
 		return found
 	end
 	local function geometric(values: { [string]: number }?, ids: { string }?): string
-		if values == nil then
-			return "—"
-		end
+		if values == nil then return "—" end
 		local total, count = 0, 0
 		if ids then
 			for _, id in ids do

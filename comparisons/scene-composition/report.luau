@@ -15,30 +15,22 @@ local WORK: { WorkMetric } = {
 	{
 		name = "writes",
 		label = "Writes",
-		read = function(counters: Environment.Counters): number
-			return counters.propertyWrites
-		end,
+		read = function(counters: Environment.Counters): number return counters.propertyWrites end,
 	},
 	{
 		name = "created",
 		label = "Created",
-		read = function(counters: Environment.Counters): number
-			return counters.instancesCreated
-		end,
+		read = function(counters: Environment.Counters): number return counters.instancesCreated end,
 	},
 	{
 		name = "connections",
 		label = "Connections",
-		read = function(counters: Environment.Counters): number
-			return counters.connectionsMade
-		end,
+		read = function(counters: Environment.Counters): number return counters.connectionsMade end,
 	},
 	{
 		name = "deferred",
 		label = "Deferred",
-		read = function(counters: Environment.Counters): number
-			return counters.tasksDeferred
-		end,
+		read = function(counters: Environment.Counters): number return counters.tasksDeferred end,
 	},
 }
 
@@ -51,9 +43,7 @@ end
 local function store(name: string, report: Verify.Report): Benchmark.Stored
 	local measurements: { Benchmark.StoredMeasurement } = {}
 	for _, result in report.results do
-		if result.status ~= "passed" or result.evidence == nil then
-			continue
-		end
+		if result.status ~= "passed" or result.evidence == nil then continue end
 		for _, measurement in result.evidence.measurements do
 			table.insert(measurements, {
 				name = measurement.name,
@@ -78,17 +68,13 @@ local function ratio(value: number, reference: number): string
 	return if reference > 0 then ("%.2fx"):format(value / reference) else "n/a (zero baseline)"
 end
 
-local function escape(value: string): string
-	return (value:gsub("|", "\\|"):gsub("\n", " "))
-end
+local function escape(value: string): string return (value:gsub("|", "\\|"):gsub("\n", " ")) end
 
 local function workOf(byName: { [string]: Benchmark.StoredMeasurement }, prefix: string): string?
 	local cells: { string } = {}
 	for _, metric in WORK do
 		local measurement = byName[prefix .. "/work/" .. metric.name]
-		if measurement == nil then
-			return nil
-		end
+		if measurement == nil then return nil end
 		table.insert(cells, ("%d"):format(median(measurement.samples)))
 	end
 	return table.concat(cells, " | ")
@@ -111,9 +97,7 @@ local function workarounds(workloads: { Workloads.Workload }, lanes: { string })
 		for _, workload in workloads do
 			local notes = workload.workarounds
 			local note = if notes then notes[lane] else nil
-			if note == nil then
-				continue
-			end
+			if note == nil then continue end
 			local ids = byNote[note]
 			if ids == nil then
 				ids = {}
@@ -235,9 +219,7 @@ local function markdown(
 		table.insert(laneNames, framework.name)
 	end
 	local disclosed = workarounds(workloads, laneNames)
-	if disclosed ~= "" then
-		table.insert(lines, disclosed)
-	end
+	if disclosed ~= "" then table.insert(lines, disclosed) end
 	local retentionWorkloads: { Workloads.Workload } = {}
 	for _, workload in workloads do
 		if workload.id == "teardown-under-load" or workload.id == "open-close-retention" then
@@ -256,9 +238,7 @@ local function markdown(
 			for _, framework in frameworks do
 				if workload.cases[framework.name] then
 					local growth = byName[workload.id .. "/" .. framework.name .. "/memory/growth"]
-					if growth == nil then
-						complete = false
-					end
+					if growth == nil then complete = false end
 					table.insert(
 						lines,
 						("| %s | %s | %s |"):format(
@@ -289,9 +269,7 @@ local function markdown(
 					break
 				end
 			end
-			if everyLane then
-				table.insert(found, workload.id)
-			end
+			if everyLane then table.insert(found, workload.id) end
 		end
 		return found
 	end
@@ -377,9 +355,7 @@ local function fallbacks(report: Verify.Report): string
 	for _, result in report.results do
 		for _, artifact in result.artifacts do
 			local content = artifact.content
-			if artifact.name ~= "loader-fallbacks.txt" or content == nil then
-				continue
-			end
+			if artifact.name ~= "loader-fallbacks.txt" or content == nil then continue end
 			for chunk in content:gmatch "[^\n]+" do
 				if not seen[chunk] then
 					seen[chunk] = true
@@ -393,9 +369,7 @@ local function fallbacks(report: Verify.Report): string
 		"\n## Loader fallbacks\n",
 		"The loader binds the cost-model globals of each library file on its first line. These files cannot take that binding. They load with their own copy of the cost-model global table as their environment, so their global reads do not use the Luau fast paths.\n",
 	}
-	if #chunks == 0 then
-		table.insert(lines, "No file used the fallback.")
-	end
+	if #chunks == 0 then table.insert(lines, "No file used the fallback.") end
 	for _, chunk in chunks do
 		table.insert(lines, "- `" .. chunk:gsub("^@", "") .. "`")
 	end

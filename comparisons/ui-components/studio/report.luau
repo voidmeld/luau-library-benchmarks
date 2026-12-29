@@ -10,23 +10,8 @@ export type Machine = { [string]: string }
 
 local LANES = { "plain", "facet" }
 
-local function median(samples: { number }): number
-	local sorted = table.clone(samples)
-	table.sort(sorted)
-	local middle = (#sorted + 1) // 2
-	return if #sorted % 2 == 1 then sorted[middle] else (sorted[middle] + sorted[middle + 1]) / 2
-end
-
-local function memoryColumns(luau: { [string]: number }, id: string, plainId: string): string
-	local heap, teardown = luau[id .. "/memory/mounted"], luau[id .. "/memory/teardown"]
-	local plain = luau[plainId .. "/memory/mounted"]
-	if heap == nil or teardown == nil then
-		return "— | — | —"
-	end
-	local heapRatio = if plain == nil then "—" else ("%.2fx"):format(math.max(heap, 1) / math.max(plain, 1))
-	return ("%.0f | %s | %.0f"):format(heap, heapRatio, teardown)
-end
-
+local Common = require "../../report-common"
+local median, memoryColumns = Common.median, Common.memoryColumns
 local function markdown(report: Verify.Report, host: Machine): string
 	local luau: { [string]: number } = {}
 	local ranges: { [string]: string } = {}
@@ -46,9 +31,7 @@ local function markdown(report: Verify.Report, host: Machine): string
 		end
 		for _, artifact in result.artifacts do
 			local digest = artifact.sha256 or artifact.content
-			if artifact.name == "snapshot.txt" and digest ~= nil then
-				snapshots[result.id] = digest
-			end
+			if artifact.name == "snapshot.txt" and digest ~= nil then snapshots[result.id] = digest end
 		end
 	end
 	local environment = report.environment
@@ -114,9 +97,7 @@ local function markdown(report: Verify.Report, host: Machine): string
 					elseif snapshots[id] == reference then "yes"
 					else "no"
 				local heap, plainHeap = luau[id .. "/memory/mounted"], luau[workload.id .. "/plain/memory/mounted"]
-				if plain ~= nil then
-					BelowPlain.check(below, lane, workload.id, time, plain, heap, plainHeap)
-				end
+				if plain ~= nil then BelowPlain.check(below, lane, workload.id, time, plain, heap, plainHeap) end
 				if lane == "facet" and heap ~= nil and plainHeap ~= nil then
 					heapTotal += math.log(math.max(heap, 1) / math.max(plainHeap, 1))
 					heapMeasured += 1

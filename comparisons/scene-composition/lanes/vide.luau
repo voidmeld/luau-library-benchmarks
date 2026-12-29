@@ -31,25 +31,17 @@ local function create(environment: Environment.Environment): Types.Driver
 	end
 	local scope: Types.Scope
 	scope = {
-		rowState = function(initial: string): Types.RowState
-			return Rows.state(scope, initial)
-		end,
+		rowState = function(initial: string): Types.RowState return Rows.state(scope, initial) end,
 		spring = function(target: Types.Source<number>, offset: number): unknown
-			local moved = vide.spring(function(): number
-				return target.read() + offset
-			end, 0.3, 1)
-			return function(): number
-				return math.round(moved())
-			end
+			local moved = vide.spring(function(): number return target.read() + offset end, 0.3, 1)
+			return function(): number return math.round(moved()) end
 		end,
 		counterState = function(initial: number): Types.CounterState
 			local text = scope.value(initial)
 			return {
 				node = scope.node(
 					"TextLabel",
-					{ Text = text.bind(function(current: number): unknown
-						return tostring(current)
-					end) }
+					{ Text = text.bind(function(current: number): unknown return tostring(current) end) }
 				),
 				write = text.write,
 			}
@@ -58,24 +50,16 @@ local function create(environment: Environment.Environment): Types.Driver
 			local source = vide.source(initial)
 			return {
 				binding = source,
-				read = function(): T
-					return source()
-				end,
-				write = function(next: T)
-					source(next)
-				end,
+				read = function(): T return source() end,
+				write = function(next: T) source(next) end,
 				bind = function(map: (T) -> unknown): unknown
-					return function(): unknown
-						return map(source())
-					end
+					return function(): unknown return map(source()) end
 				end,
 			}
 		end,
 		node = function(class: string, properties: Types.Properties, children: { unknown }?): unknown
 			local props = table.clone(properties)
-			if children then
-				props[1] = children
-			end
+			if children then props[1] = children end
 			return vide.create(class)(props)
 		end,
 		keyed = function(list: Types.Source<{ Types.Row }>): unknown
@@ -86,44 +70,29 @@ local function create(environment: Environment.Environment): Types.Driver
 			end)
 		end,
 		rows = function(list: Types.Source<{ Types.ModelRow }>): unknown
-			return vide.values(list.read, function(row: Types.ModelRow, index: () -> number): unknown
-				return owned(Rows.node(scope, row, index))
-			end)
+			return vide.values(
+				list.read,
+				function(row: Types.ModelRow, index: () -> number): unknown return owned(Rows.node(scope, row, index)) end
+			)
 		end,
 		branch = function(open: Types.Source<boolean>, build: (Types.Scope) -> unknown): unknown
-			return vide.show(open.read, function(): unknown
-				return owned(build(scope))
-			end)
+			return vide.show(open.read, function(): unknown return owned(build(scope)) end)
 		end,
-		event = function(name: string): unknown
-			return name
-		end,
+		event = function(name: string): unknown return name end,
 	} :: Types.Scope
 	Derived.extend(scope, function(body)
 		return vide.derive(function()
-			return body(function(binding)
-				return (binding :: () -> unknown)()
-			end)
+			return body(function(binding) return (binding :: () -> unknown)() end)
 		end)
-	end, function(binding)
-		return (binding :: () -> unknown)()
-	end, function(binding, transform)
+	end, function(binding) return (binding :: () -> unknown)() end, function(binding, transform)
 		local read = binding :: () -> unknown
-		return function(): unknown
-			return transform(read())
-		end
+		return function(): unknown return transform(read()) end
 	end)
-	scope.provideTheme = function(value: Types.Source<string>, build: () -> unknown): unknown
-		return theme(value, build)
-	end
-	scope.themeText = function(): unknown
-		return (theme() :: Types.Source<string>).binding
-	end
+	scope.provideTheme = function(value: Types.Source<string>, build: () -> unknown): unknown return theme(value, build) end
+	scope.themeText = function(): unknown return (theme() :: Types.Source<string>).binding end
 	return {
 		mount = function(container: Environment.Instance, build: (Types.Scope) -> unknown): () -> ()
-			return vide.mount(function(): unknown
-				return owned(build(scope))
-			end, container)
+			return vide.mount(function(): unknown return owned(build(scope)) end, container)
 		end,
 		batch = function(run: () -> ())
 			vide.batch(run)

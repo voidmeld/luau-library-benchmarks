@@ -10,9 +10,7 @@ local STAGE = "build/dependency-source-spec"
 local NAME = "fixture"
 local REPOSITORY = "https://github.com/example/fixture.git"
 
-local function trim(value: string): string
-	return string.match(value, "^%s*(.-)%s*$") or ""
-end
+local function trim(value: string): string return string.match(value, "^%s*(.-)%s*$") or "" end
 
 local function isolatedEnvironment(): { [string]: string }
 	local out: { [string]: string } = {}
@@ -41,15 +39,11 @@ local function gitWithEnvironment(path: string, environment: { [string]: string 
 		table.insert(argv, (select(index, ...)))
 	end
 	local ok, output = run(argv, process.cwd(), environment)
-	if not ok then
-		error("dependency source fixture: git failed: " .. output, 0)
-	end
+	if not ok then error("dependency source fixture: git failed: " .. output, 0) end
 	return trim(output)
 end
 
-local function git(path: string, ...: string): string
-	return gitWithEnvironment(path, isolatedEnvironment(), ...)
-end
+local function git(path: string, ...: string): string return gitWithEnvironment(path, isolatedEnvironment(), ...) end
 
 local function writeLock(commit: string, tree: string, notices: string?)
 	local source = ([=[--!strict
@@ -84,9 +78,7 @@ local function fixture(): (string, string, string)
 	fs.writeStringToFile(source .. "/src/init.luau", "return table.freeze {}\n")
 	fs.writeStringToFile(source .. "/LICENSE", "MIT fixture notice\n")
 	local initialized = process.run { "git", "init", "--quiet", source }
-	if not initialized.ok then
-		error("dependency source fixture: git init failed", 0)
-	end
+	if not initialized.ok then error("dependency source fixture: git init failed", 0) end
 	git(source, "config", "user.name", "Fixture")
 	git(source, "config", "user.email", "fixture@users.noreply.github.com")
 	git(source, "add", "src/init.luau", "LICENSE")
@@ -130,9 +122,7 @@ local function syncThroughRewrite(source: string): (boolean, string, { [string]:
 end
 
 describe("configured dependency source", function()
-	Test.afterEach(function()
-		process.run { "rm", "-rf", STAGE }
-	end)
+	Test.afterEach(function() process.run { "rm", "-rf", STAGE } end)
 
 	it("clones an exact verified local checkout without reaching its remote", function()
 		local _, commit, tree = fixture()
@@ -150,9 +140,7 @@ describe("configured dependency source", function()
 	it("keeps canonical repository identity while Git rewrites only the clone transport", function()
 		local source, commit, tree = fixture()
 		local ok, output, rewriteEnvironment = syncThroughRewrite(source)
-		if not ok then
-			error(output, 0)
-		end
+		if not ok then error(output, 0) end
 		expect(ok):toBe(true)
 		expect(output):toContain(NAME .. " at " .. commit)
 
@@ -212,9 +200,7 @@ describe("configured dependency source", function()
 		git(source, "commit", "--quiet", "-m", "Outside fixture")
 		writeLock(git(source, "rev-parse", "HEAD"), git(source, "rev-parse", "HEAD^{tree}"))
 		local ok, output = sync(STAGE .. "/sources")
-		if not ok then
-			error(output, 0)
-		end
+		if not ok then error(output, 0) end
 		local cached = STAGE .. "/harness/.lute/dependencies/" .. NAME
 		expect(fs.exists(cached .. "/src/init.luau")):toBe(true)
 		expect(fs.exists(cached .. "/LICENSE")):toBe(true)

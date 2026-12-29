@@ -150,12 +150,8 @@ local function workloadMember(
 				case.run(sample.state, sample.context)
 			end
 		end,
-		finalize = function(state: unknown)
-			samples[state].environment.drain()
-		end,
-		teardown = function()
-			Frameworks.close(framework)
-		end,
+		finalize = function(state: unknown) samples[state].environment.drain() end,
+		teardown = function() Frameworks.close(framework) end,
 		afterSample = function(state: unknown, sampler: Benchmark.Sampler)
 			local sample = samples[state]
 			local counters = sample.environment.counters()

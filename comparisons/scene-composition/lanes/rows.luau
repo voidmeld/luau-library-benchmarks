@@ -5,9 +5,7 @@ local Types = require "./types"
 
 type Node = (string, Types.Properties, { unknown }?) -> unknown
 
-local function unavailable(): never
-	error("A row scope supplies only value, node and event", 0)
-end
+local function unavailable(): never error("A row scope supplies only value, node and event", 0) end
 
 local function rowScope(value: <T>(T) -> Types.Source<T>, node: Node, event: (string) -> unknown): Types.Scope
 	return {
@@ -26,9 +24,7 @@ local function state(scope: Types.Scope, initial: string): Types.RowState
 	return {
 		label = scope.value(initial),
 		selected = selected,
-		highlight = selected.bind(function(current: boolean): unknown
-			return if current then 0 else 1
-		end),
+		highlight = selected.bind(function(current: boolean): unknown return if current then 0 else 1 end),
 	}
 end
 

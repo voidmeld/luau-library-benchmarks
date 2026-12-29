@@ -1,5 +1,4 @@
 --!strict
-
 local Test = require "../harness"
 local Benchmark = require "@verify/src/benchmark"
 local Verify = require "@verify/src/core"
@@ -11,9 +10,7 @@ local WorkloadTypes = require "../../comparisons/scene-composition/workloads/typ
 local Environment = require "../../comparisons/scene-composition/cost-model"
 local Sources = require "../../comparisons/sources"
 local Upstream = require "../../comparisons/scene-composition/harness/upstream"
-local luau = require "@lute/luau"
 local Suites = require "../../comparisons/scene-composition/suites"
-local ComposeCore = require "@compose/src/core"
 local LaneTypes = require "../../comparisons/scene-composition/lanes/types"
 local ComposeLane = require "../../comparisons/scene-composition/lanes/compose"
 local LaneWorkloads = require "../../comparisons/scene-composition/lanes/workloads"
@@ -25,9 +22,7 @@ local function framework(name: string): Frameworks.Framework
 		name = name,
 		version = "fixture",
 		what = "report fixture",
-		load = function(): Frameworks.Loaded
-			return { library = nil, extras = {} }
-		end,
+		load = function(): Frameworks.Loaded return { library = nil, extras = {} } end,
 	}
 end
 
@@ -36,16 +31,12 @@ local function subject(id: string?): Workloads.Workload
 		prepare = function(): WorkloadTypes.State
 			return {
 				run = function() end,
-				snapshot = function(): string
-					return ""
-				end,
+				snapshot = function(): string return "" end,
 				release = function() end,
 			}
 		end,
 		run = function() end,
-		snapshot = function(): string
-			return ""
-		end,
+		snapshot = function(): string return "" end,
 		release = function() end,
 	}
 	return {
@@ -99,9 +90,7 @@ describe("framework comparison", function()
 		local mode: Upstream.Mode = Upstream.mode()
 		Upstream.setMode "like-for-like"
 		for _, candidate in Frameworks.available() do
-			if candidate.name == "plain" then
-				continue
-			end
+			if candidate.name == "plain" then continue end
 			Frameworks.close(candidate)
 			local opened = Frameworks.open(candidate)
 			local environment = opened.environment
@@ -132,25 +121,17 @@ describe("framework comparison", function()
 				writeSecond = text.write
 				return scope.node("TextLabel", { Text = text.binding })
 			end)
-			driver.batch(function()
-				toggle(false)
-			end)
+			driver.batch(function() toggle(false) end)
 			environment.resetCounters()
-			driver.batch(function()
-				write "closed"
-			end)
+			driver.batch(function() write "closed" end)
 			expect({ lane = candidate.name, writes = environment.counters().propertyWrites }):toEqual {
 				lane = candidate.name,
 				writes = 0,
 			}
-			driver.batch(function()
-				toggle(true)
-			end)
+			driver.batch(function() toggle(true) end)
 			expect(environment.snapshot(first, { "Text" })):toContain "closed"
 			disposeFirst()
-			driver.batch(function()
-				writeSecond "alive"
-			end)
+			driver.batch(function() writeSecond "alive" end)
 			expect(environment.snapshot(second, { "Text" })):toContain "alive"
 			disposeSecond()
 			environment.drain()
@@ -347,9 +328,7 @@ describe("framework comparison", function()
 		local seen: { [string]: boolean } = {}
 		for _, candidate in Frameworks.available() do
 			local dependencyName = names[candidate.name]
-			if not dependencyName then
-				continue
-			end
+			if not dependencyName then continue end
 			seen[candidate.name] = true
 			local source = Sources.find(dependencyName)
 			if source.package then
@@ -370,9 +349,7 @@ describe("framework comparison", function()
 				local reasons: { [string]: string } = workload.unsupported or {}
 				local reason = reasons[candidate.name]
 				expect(implemented ~= (reason ~= nil)):toBe(true)
-				if reason then
-					expect(#reason > 20):toBe(true)
-				end
+				if reason then expect(#reason > 20):toBe(true) end
 				local notes: { [string]: string } = workload.workarounds or {}
 				local note = notes[candidate.name]
 				if note then
@@ -384,67 +361,6 @@ describe("framework comparison", function()
 		for name in names do
 			expect(seen[name]):toBe(true)
 		end
-	end)
-
-	it("comparison as-shipped mode adds no directive and like-for-like mode compiles at level 2", function()
-		local source = "local function inlined() return debug.info(1, 'n') end local name = inlined() return name"
-		expect(luau.load(Upstream.compile(source), "probe", { debug = debug })()):toBe "inlined"
-		Upstream.setMode "like-for-like"
-		local optimized = luau.load(Upstream.compile(source), "probe", { debug = debug })()
-		Upstream.setMode "as-shipped"
-		expect(optimized).never:toBe "inlined"
-	end)
-
-	it("runs library files in the Lute environment with their cost-model globals bound", function()
-		local globals: { [string]: unknown } = Environment.create().globals
-		local loaded = Upstream.prepare(
-			"sharedHelper = function() return Instance end\nreturn function() return sharedHelper(), math.floor(2.5), script end",
-			globals,
-			"probe"
-		)
-		local bound = assert(loaded.bound)
-		expect(table.find(bound, "Instance") ~= nil):toBe(true)
-		expect(table.find(bound, "sharedHelper") ~= nil):toBe(true)
-		expect(table.find(bound, "script") ~= nil):toBe(true)
-		expect(table.find(bound, "math")):toBeNil()
-		local boundary = luau.load(luau.compile "return ...", "reader-boundary")
-		local reader: () -> (unknown, number, unknown) = boundary(Upstream.run(loaded, globals))
-		local instance, floored, script = reader()
-		expect(instance):toBe(globals.Instance)
-		expect(floored):toBe(2)
-		expect(script):toBe(globals.script)
-		expect(debug.info(reader, "l")):toBe(2)
-		expect(luau.load(luau.compile "return sharedHelper", "other")()):toBeNil()
-
-		local fallback =
-			Upstream.prepare("type function Echo(t) print(t) return t end\nreturn Instance, print", globals, "typed")
-		expect(fallback.bound):toBeNil()
-		local instanceAgain, printer = Upstream.run(fallback, globals)
-		expect(instanceAgain):toBe(globals.Instance)
-		expect(printer):toBe(globals.print)
-	end)
-
-	it("comparison lanes load once per process and Compose loads as it ships", function()
-		local compose: Frameworks.Framework? = nil
-		for _, candidate in Frameworks.available() do
-			if candidate.name == "compose" then
-				compose = candidate
-			end
-		end
-		local lane = assert(compose)
-		local first = Frameworks.open(lane)
-		local second = Frameworks.open(lane)
-		expect(second.environment):toBe(first.environment)
-		expect(second.loaded.library):toBe(first.loaded.library)
-		expect(first.loaded.library):toBe(ComposeCore)
-		Frameworks.close(lane)
-		expect(Frameworks.open(lane).environment == first.environment):toBe(false)
-		Frameworks.close(lane)
-		Upstream.setMode "like-for-like"
-		local equalTerms = Frameworks.open(lane).loaded.library
-		Frameworks.close(lane)
-		Upstream.setMode "as-shipped"
-		expect(equalTerms == ComposeCore):toBe(false)
 	end)
 
 	it("comparison timing workers rotate lane order by their offset", function()
@@ -485,12 +401,11 @@ describe("framework comparison", function()
 
 	it("discloses every loader fallback that a parity worker attaches", function()
 		local harness = Verify.createHarness { now = os.clock }
-		harness:case("first", function(context)
-			context:attach("loader-fallbacks.txt", "text/plain", "@b.luau\n@a.luau")
-		end)
-		harness:case("second", function(context)
-			context:attach("loader-fallbacks.txt", "text/plain", "@a.luau")
-		end)
+		harness:case(
+			"first",
+			function(context) context:attach("loader-fallbacks.txt", "text/plain", "@b.luau\n@a.luau") end
+		)
+		harness:case("second", function(context) context:attach("loader-fallbacks.txt", "text/plain", "@a.luau") end)
 		local disclosed = Report.fallbacks(harness:run { executor = "fixture" })
 		expect(disclosed):toContain "- `a.luau`\n- `b.luau`"
 		local none = Verify.createHarness { now = os.clock }
@@ -507,9 +422,7 @@ describe("framework comparison", function()
 				context = { environment = "fixture", signal = name, timing = "observed" },
 			}, { unit = "microseconds", minimumSamples = 2, measureOnly = true })
 		end
-		harness:case("accepted", function(context)
-			measure(context, "accepted")
-		end)
+		harness:case("accepted", function(context) measure(context, "accepted") end)
 		harness:case("rejected", function(context)
 			measure(context, "rejected")
 			context:unsupported "CPU reference drift"

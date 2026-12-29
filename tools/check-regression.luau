@@ -45,9 +45,7 @@ local function median(values: { number }): number
 	return if #sorted % 2 == 1 then sorted[middle + 1] else (sorted[middle] + sorted[middle + 1]) / 2
 end
 
-local function highest(values: { number }): number
-	return math.max(table.unpack(values))
-end
+local function highest(values: { number }): number return math.max(table.unpack(values)) end
 
 local function gather(list: string, lanes: { [string]: true }): ({ [string]: Samples }, number)
 	local samples: { [string]: Samples } = {}

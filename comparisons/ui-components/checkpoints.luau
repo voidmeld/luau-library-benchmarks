@@ -8,9 +8,7 @@ local STUDIO_CHECKPOINTS = 10
 local PREPARE_SECONDS = 0.25
 local FRAME_SECONDS = 1 / 60
 
-local function lines(text: string): { string }
-	return string.split(text, "\n")
-end
+local function lines(text: string): { string } return string.split(text, "\n") end
 
 local function differences(before: string, after: string, first: string, second: string): string
 	local left, right = lines(before), lines(after)
@@ -19,9 +17,7 @@ local function differences(before: string, after: string, first: string, second:
 		local a, b = left[index], right[index]
 		if a ~= b then
 			table.insert(rows, `line {index}\n{first}: {a or "(none)"}\n{second}: {b or "(none)"}`)
-			if #rows == 4 then
-				break
-			end
+			if #rows == 4 then break end
 		end
 	end
 	return table.concat(rows, "\n")
@@ -37,17 +33,13 @@ local function settled(world: Types.World, scene: Types.Scene): string
 		local good, current = pcall(scene.snapshot)
 		if good and ok and current == previous then
 			stable += 1
-			if stable >= STABLE_FRAMES then
-				return current
-			end
+			if stable >= STABLE_FRAMES then return current end
 		else
 			stable = 0
 			changed, previous, ok = previous, current, good
 		end
 	end
-	if not ok then
-		error(tostring(previous), 0)
-	end
+	if not ok then error(tostring(previous), 0) end
 	error(`the snapshot did not settle\n{differences(tostring(changed), tostring(previous), "BEFORE", "AFTER")}`, 0)
 end
 
@@ -56,9 +48,7 @@ local function collect(workload: Types.Workload, world: Types.World, lane: Types
 	local snapshots: { string } = {}
 	local iterations = workload.iterations
 	local function observe(index: number): string
-		if not settle then
-			return scene.snapshot()
-		end
+		if not settle then return scene.snapshot() end
 		local sampled = iterations <= STUDIO_CHECKPOINTS
 			or index == 0
 			or index == iterations

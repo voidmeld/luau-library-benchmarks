@@ -48,19 +48,13 @@ local function create(environment: Environment.Environment, game: boolean?): Typ
 			nextKey += 1
 			local key = nextKey
 			pending[key] = initial
-			local function select(cells: Cells): unknown
-				return if cells[key] == nil then initial else cells[key]
-			end
-			local disconnect = producer:subscribe(select, function(current: unknown)
-				emit(current :: T)
-			end)
+			local function select(cells: Cells): unknown return if cells[key] == nil then initial else cells[key] end
+			local disconnect = producer:subscribe(select, function(current: unknown) emit(current :: T) end)
 			return {
 				read = function(): T
 					return (if pending[key] ~= nil then pending[key] else select(producer:getState())) :: T
 				end,
-				write = function(current: T)
-					pending[key] = current
-				end,
+				write = function(current: T) pending[key] = current end,
 				release = function()
 					disconnect()
 					pending[key] = nil

@@ -3,22 +3,16 @@
 local Lock = require "../dependencies.lock"
 
 local function record(value: unknown, label: string): { [string]: unknown }
-	if type(value) ~= "table" then
-		error(label .. " must be a table", 0)
-	end
+	if type(value) ~= "table" then error(label .. " must be a table", 0) end
 	local result: { [string]: unknown } = {}
 	for key, entry in value do
-		if type(key) == "string" then
-			result[key] = entry
-		end
+		if type(key) == "string" then result[key] = entry end
 	end
 	return result
 end
 
 local function text(value: unknown, label: string): string
-	if type(value) ~= "string" then
-		error(label .. " must be a string", 0)
-	end
+	if type(value) ~= "string" then error(label .. " must be a string", 0) end
 	return value
 end
 
@@ -52,9 +46,7 @@ local PACKAGES: { Package } = {
 }
 
 local function version(rev: string): string
-	if string.match(rev, "^%x+$") ~= nil and #rev == 40 then
-		return string.sub(rev, 1, 7)
-	end
+	if string.match(rev, "^%x+$") ~= nil and #rev == 40 then return string.sub(rev, 1, 7) end
 	return rev
 end
 
@@ -103,16 +95,12 @@ end
 
 local measured: { Source } = {}
 for _, source in all do
-	if #source.surfaces > 0 then
-		table.insert(measured, source)
-	end
+	if #source.surfaces > 0 then table.insert(measured, source) end
 end
 
 local function find(name: string): Source
 	local source = byName[name]
-	if source == nil then
-		error("benchmark source is not locked: " .. name, 0)
-	end
+	if source == nil then error("benchmark source is not locked: " .. name, 0) end
 	return source
 end
 
@@ -127,7 +115,5 @@ return table.freeze {
 	measured = table.freeze(measured),
 	find = find,
 	surfacePath = surfacePath,
-	root = function(name: string): string
-		return find(name).root
-	end,
+	root = function(name: string): string return find(name).root end,
 }

@@ -55,9 +55,7 @@ local function keyedWorkload(id: string, title: string, what: string): Workload
 				snapshot = function(_state: KeyedPlain, context: PlainContext): string
 					return context.env.snapshot(context.container, { "Text", "LayoutOrder" }, "LayoutOrder")
 				end,
-				release = function(state: KeyedPlain, _context: PlainContext)
-					Shared.releaseLabels(state.labels)
-				end,
+				release = function(state: KeyedPlain, _context: PlainContext) Shared.releaseLabels(state.labels) end,
 			},
 		},
 		unsupported = {},
@@ -128,9 +126,7 @@ local branchSwap: Workload = {
 				return context.env.snapshot(context.container, { "Text" })
 			end,
 			release = function(state: BranchPlain, _context: PlainContext)
-				if state.panel ~= nil then
-					state.panel:Destroy()
-				end
+				if state.panel ~= nil then state.panel:Destroy() end
 				state.footer:Destroy()
 				state.header:Destroy()
 				state.frame:Destroy()

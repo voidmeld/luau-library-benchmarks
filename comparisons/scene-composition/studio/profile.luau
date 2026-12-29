@@ -31,41 +31,27 @@ local function profiler(): Broker
 	return assert(broker, "the profiler plugin is not installed; run the Studio comparison through its run.luau")
 end
 
-local function start()
-	profiler():Invoke("start", FREQUENCY)
-end
+local function start() profiler():Invoke("start", FREQUENCY) end
 
 local function measured(source: string?, prefixes: { string }): boolean
-	if source == nil then
-		return false
-	end
+	if source == nil then return false end
 	for _, prefix in prefixes do
-		if source:sub(1, #prefix) == prefix then
-			return true
-		end
+		if source:sub(1, #prefix) == prefix then return true end
 	end
 	return false
 end
 
-local function runner(entry: Function): boolean
-	return entry.Source == nil and entry.Name == RUNNER
-end
+local function runner(entry: Function): boolean return entry.Source == nil and entry.Name == RUNNER end
 
-local function spawned(entry: Function, underRunner: boolean): boolean
-	return underRunner and entry.Source == "[C]"
-end
+local function spawned(entry: Function, underRunner: boolean): boolean return underRunner and entry.Source == "[C]" end
 
 local function library(source: string?): string?
-	if source == nil then
-		return nil
-	end
+	if source == nil then return nil end
 	return source:match "%.%.lute%.dependencies%.([^%.]+)" or source:match "%.%.lute%.releases%.([^%.]+)"
 end
 
 local function excluded(source: string?, foreign: { [string]: boolean }?): boolean
-	if source ~= nil and source:sub(1, #SELF) == SELF then
-		return true
-	end
+	if source ~= nil and source:sub(1, #SELF) == SELF then return true end
 	local root = library(source)
 	return foreign ~= nil and root ~= nil and foreign[root] == true
 end
@@ -90,9 +76,7 @@ local function total(data: Data, prefixes: { string }, foreign: { [string]: bool
 	end
 	for _, category in data.Categories do
 		local root = data.Nodes[category.NodeId]
-		if root ~= nil then
-			visit(root, false)
-		end
+		if root ~= nil then visit(root, false) end
 	end
 	return sum
 end
@@ -108,15 +92,11 @@ end
 
 local function breakdown(prefixes: { string }, foreign: { [string]: boolean }?): string
 	local data = last
-	if data == nil then
-		return "no profile"
-	end
+	if data == nil then return "no profile" end
 	local lines: { string } = { ("counted %.0f us"):format(total(data, prefixes, foreign)) }
 	for _, category in data.Categories do
 		local root = data.Nodes[category.NodeId]
-		if root == nil then
-			continue
-		end
+		if root == nil then continue end
 		table.insert(lines, ("category %s total %.0f us"):format(category.Name, root.TotalDuration or 0))
 		type Entry = { source: string, duration: number }
 		local entries: { Entry } = {}
@@ -132,9 +112,7 @@ local function breakdown(prefixes: { string }, foreign: { [string]: boolean }?):
 				})
 			end
 		end
-		table.sort(entries, function(left: Entry, right: Entry): boolean
-			return left.duration > right.duration
-		end)
+		table.sort(entries, function(left: Entry, right: Entry): boolean return left.duration > right.duration end)
 		for index = 1, math.min(#entries, 12) do
 			table.insert(lines, ("  %.0f us %s"):format(entries[index].duration, entries[index].source))
 		end
@@ -148,9 +126,7 @@ local function breakdown(prefixes: { string }, foreign: { [string]: boolean }?):
 		for index, functionId in functions do
 			local child = data.Nodes[children[index]]
 			local entry = data.Functions[functionId]
-			if child == nil or seen[children[index]] or excluded(entry.Source, foreign) then
-				continue
-			end
+			if child == nil or seen[children[index]] or excluded(entry.Source, foreign) then continue end
 			seen[children[index]] = true
 			local counted = inside or measured(entry.Source, prefixes) or spawned(entry, underRunner)
 			if counted then
@@ -177,18 +153,14 @@ local function breakdown(prefixes: { string }, foreign: { [string]: boolean }?):
 	end
 	for _, category in data.Categories do
 		local root = data.Nodes[category.NodeId]
-		if root ~= nil then
-			visit(root, false, category.Name, false)
-		end
+		if root ~= nil then visit(root, false, category.Name, false) end
 	end
 	type Own = { source: string, duration: number }
 	local ranked: { Own } = {}
 	for source, duration in own do
 		table.insert(ranked, { source = source, duration = duration })
 	end
-	table.sort(ranked, function(left: Own, right: Own): boolean
-		return left.duration > right.duration
-	end)
+	table.sort(ranked, function(left: Own, right: Own): boolean return left.duration > right.duration end)
 	table.insert(lines, "self time")
 	for index = 1, math.min(#ranked, 30) do
 		table.insert(lines, ("  %.0f us %s"):format(ranked[index].duration, ranked[index].source))
@@ -197,20 +169,14 @@ local function breakdown(prefixes: { string }, foreign: { [string]: boolean }?):
 	local shown = 0
 	for _, entry in ranked do
 		local from = callers[entry.source]
-		if from == nil then
-			continue
-		end
+		if from == nil then continue end
 		shown += 1
-		if shown > 5 then
-			break
-		end
+		if shown > 5 then break end
 		local sites: { Own } = {}
 		for source, duration in from do
 			table.insert(sites, { source = source, duration = duration })
 		end
-		table.sort(sites, function(left: Own, right: Own): boolean
-			return left.duration > right.duration
-		end)
+		table.sort(sites, function(left: Own, right: Own): boolean return left.duration > right.duration end)
 		table.insert(lines, "  " .. entry.source)
 		for index = 1, math.min(#sites, 5) do
 			table.insert(lines, ("    %.0f us from %s"):format(sites[index].duration, sites[index].source))

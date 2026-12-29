@@ -64,9 +64,7 @@ assert(executeKey ~= nil, "pkg.lock.luau does not lock execute; run lute pkg ins
 
 local function check(id: string, why: string, argv: { string }, targets: { string }?, tier: string?): Gate.ProducerDraft
 	local full = table.clone(argv)
-	if targets ~= nil then
-		table.move(targets, 1, #targets, #full + 1, full)
-	end
+	if targets ~= nil then table.move(targets, 1, #targets, #full + 1, full) end
 	return { id = id, kind = "command", argv = full, why = why, tier = tier or "fast" }
 end
 
@@ -234,6 +232,4 @@ local exitCode = Lute.gate.cli(draft, flags, {
 		capabilities = {},
 	},
 })
-if exitCode ~= 0 then
-	process.exit(exitCode)
-end
+if exitCode ~= 0 then process.exit(exitCode) end

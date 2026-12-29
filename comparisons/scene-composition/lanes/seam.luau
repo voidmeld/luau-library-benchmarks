@@ -45,12 +45,8 @@ local function create(environment: Environment.Environment): Types.Driver
 		states[state] = true
 		return {
 			binding = state,
-			read = function(): T
-				return state:Get()
-			end,
-			write = function(next: T)
-				state:Set(next)
-			end,
+			read = function(): T return state:Get() end,
+			write = function(next: T) state:Set(next) end,
 			bind = function(map: (T) -> unknown): unknown
 				return computedIn(native, states, function(use: Use): unknown
 					use(state)
@@ -99,21 +95,19 @@ local function create(environment: Environment.Environment): Types.Driver
 	end
 	local function rowApi(native: NativeScope): Types.Scope
 		local states: States = {}
-		return Rows.scope(function<T>(initial: T): Types.Source<T>
-			return valueIn(native, states, initial)
-		end, function(class: string, properties: Types.Properties, children: { unknown }?): unknown
-			return nodeIn(native, states, class, properties, children)
-		end, seam.OnEvent)
+		return Rows.scope(
+			function<T>(initial: T): Types.Source<T> return valueIn(native, states, initial) end,
+			function(class: string, properties: Types.Properties, children: { unknown }?): unknown
+				return nodeIn(native, states, class, properties, children)
+			end,
+			seam.OnEvent
+		)
 	end
 	local scopeFor: (NativeScope, () -> ()) -> Types.Scope
 	function scopeFor(native: NativeScope, onSpring: () -> ()): Types.Scope
 		local states: States = {}
-		local function computed(callback: (Use) -> unknown): unknown
-			return computedIn(native, states, callback)
-		end
-		local function value<T>(initial: T): Types.Source<T>
-			return valueIn(native, states, initial)
-		end
+		local function computed(callback: (Use) -> unknown): unknown return computedIn(native, states, callback) end
+		local function value<T>(initial: T): Types.Source<T> return valueIn(native, states, initial) end
 		local function node(class: string, properties: Types.Properties, children: { unknown }?): unknown
 			return nodeIn(native, states, class, properties, children)
 		end
@@ -126,22 +120,16 @@ local function create(environment: Environment.Environment): Types.Driver
 				return {
 					node = node(
 						"TextLabel",
-						{ Text = source.bind(function(n: number): unknown
-							return tostring(n)
-						end) }
+						{ Text = source.bind(function(n: number): unknown return tostring(n) end) }
 					),
 					write = source.write,
 				}
 			end,
 			spring = function(target: Types.Source<number>, offset: number): unknown
 				onSpring()
-				local spring = native:AddObject(seam.Spring(
-					target.bind(function(n: number): unknown
-						return n + offset
-					end),
-					2 * math.pi / 0.3,
-					1
-				))
+				local spring = native:AddObject(
+					seam.Spring(target.bind(function(n: number): unknown return n + offset end), 2 * math.pi / 0.3, 1)
+				)
 				return computed(function(use: Use): unknown
 					local current = use(spring)
 					assert(type(current) == "number")
@@ -156,9 +144,7 @@ local function create(environment: Environment.Environment): Types.Driver
 						current:Destroy()
 						current = nil
 					end
-					if not open.read() then
-						return {}
-					end
+					if not open.read() then return {} end
 					local inner = native:InnerScope()
 					current = inner
 					return build(scopeFor(inner, onSpring))
@@ -235,12 +221,8 @@ local function create(environment: Environment.Environment): Types.Driver
 				return result
 			end,
 		}
-		api.rowState = function(initial: string): Types.RowState
-			return Rows.state(api, initial)
-		end
-		Derived.extend(api, computed, function(binding)
-			return (binding :: Readable<unknown>):Get()
-		end)
+		api.rowState = function(initial: string): Types.RowState return Rows.state(api, initial) end
+		Derived.extend(api, computed, function(binding) return (binding :: Readable<unknown>):Get() end)
 		return api
 	end
 	return {
@@ -248,24 +230,18 @@ local function create(environment: Environment.Environment): Types.Driver
 			local native = seam.Scope()
 			local animated = false
 			local ok, detail = pcall(function()
-				local root = build(scopeFor(native, function()
-					animated = true
-				end))
+				local root = build(scopeFor(native, function() animated = true end))
 				seam.New(container, { [seam.Children] = { root } })
 				environment.drain()
 			end)
 			if not ok then
 				native:Destroy()
-				if animated then
-					environment.step(0)
-				end
+				if animated then environment.step(0) end
 				error(detail, 0)
 			end
 			return function()
 				native:Destroy()
-				if animated then
-					environment.step(0)
-				end
+				if animated then environment.step(0) end
 			end
 		end,
 		batch = function(run: () -> ())

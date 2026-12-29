@@ -152,9 +152,7 @@ local function merge(saved: { Saved }, order: { string }): Saved
 		local shard = saved[owner]
 		table.insert(measurements, shard.measurements[table.find(shard.workloads, id) or 0])
 		for _, row in shard.rows do
-			if row.workload == id then
-				table.insert(rows, row)
-			end
+			if row.workload == id then table.insert(rows, row) end
 		end
 	end
 	local extra = next(owners)

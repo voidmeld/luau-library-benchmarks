@@ -27,32 +27,24 @@ local PLAIN: Framework = {
 	name = "plain",
 	version = "n/a",
 	what = "no framework: plain imperative Luau against the same cost-model environment",
-	load = function(environment: Environment.Environment): Loaded
-		return { library = environment.globals, extras = {} }
-	end,
+	load = function(environment: Environment.Environment): Loaded return { library = environment.globals, extras = {} } end,
 }
 
 local sessions: { [string]: Opened } = {}
 
 local function open(framework: Framework, cold: boolean?): Opened
 	local existing = sessions[framework.name]
-	if existing ~= nil and not cold then
-		return existing
-	end
+	if existing ~= nil and not cold then return existing end
 	local environment = Environment.create()
 	local loader = Upstream.create(environment)
-	environment.load = function<T>(path: string): T
-		return loader.load(path)
-	end
+	environment.load = function<T>(path: string): T return loader.load(path) end
 	environment.callback = Upstream.callback
 	environment.entries = Upstream.entries
 	local opened: Opened = {
 		environment = environment,
 		loaded = if cold then { library = nil, extras = {} } else framework.load(environment),
 	}
-	if not cold then
-		sessions[framework.name] = opened
-	end
+	if not cold then sessions[framework.name] = opened end
 	environment.drain()
 	return opened
 end

@@ -47,9 +47,7 @@ Lute.worker {
 				elseif lane == "timing" then
 					local offset = tonumber(name) or 0
 					for _, entry in Suites.entries { filter = id, offset = offset } do
-						if entry.id ~= id then
-							continue
-						end
+						if entry.id ~= id then continue end
 						local collection = entry.collection
 						collection.calibrationAttempts = 4
 						local definition = Benchmark.collection(collection)
@@ -62,9 +60,7 @@ Lute.worker {
 					end
 				elseif lane == "memory" then
 					for _, framework in frameworks do
-						if framework.name ~= name then
-							continue
-						end
+						if framework.name ~= name then continue end
 						harness:case("retained Luau heap", function(context)
 							Lifecycle.memory(subject, framework)
 							local mounted: { number }, teardown: { number } = {}, {}
@@ -78,9 +74,7 @@ Lute.worker {
 								)
 								table.insert(mounted, result.mountedKb)
 								table.insert(teardown, result.teardownRetainedKb)
-								if result.retainedGrowthKb then
-									table.insert(growth, result.retainedGrowthKb)
-								end
+								if result.retainedGrowthKb then table.insert(growth, result.retainedGrowthKb) end
 							end
 							local counters = Lifecycle.work(subject, framework)
 							for _, metric in Report.WORK do
@@ -93,9 +87,7 @@ Lute.worker {
 							end
 							local memoryMetrics =
 								{ { name = "mounted", samples = mounted }, { name = "teardown", samples = teardown } }
-							if #growth > 0 then
-								table.insert(memoryMetrics, { name = "growth", samples = growth })
-							end
+							if #growth > 0 then table.insert(memoryMetrics, { name = "growth", samples = growth }) end
 							for _, metric in memoryMetrics do
 								context:measure(name, id .. "/" .. name .. "/memory/" .. metric.name, {
 									samples = metric.samples,

@@ -31,9 +31,7 @@ end
 local function geometric(rows: { Row }, lane: string, value: (Row) -> number, floor: number): (string, number)
 	local base: { [string]: number } = {}
 	for _, row in rows do
-		if row.lane == "plain" then
-			base[row.workload] = value(row)
-		end
+		if row.lane == "plain" then base[row.workload] = value(row) end
 	end
 	local total, count = 0, 0
 	for _, row in rows do
@@ -67,9 +65,7 @@ local function markdown(
 	}
 	local baselines: { [string]: Row } = {}
 	for _, row in rows do
-		if row.lane == "plain" then
-			baselines[row.workload] = row
-		end
+		if row.lane == "plain" then baselines[row.workload] = row end
 	end
 	local below = BelowPlain.create()
 	for _, row in rows do
@@ -106,12 +102,8 @@ local function markdown(
 	table.insert(lines, "| Lane | Workloads | Geometric mean time / plain | Geometric mean heap / plain |")
 	table.insert(lines, "| --- | ---: | ---: | ---: |")
 	for _, lane in { "plain", "facet" } do
-		local time, count = geometric(rows, lane, function(row: Row): number
-			return row.microseconds
-		end, 0)
-		local heap = geometric(rows, lane, function(row: Row): number
-			return row.mountedKb
-		end, HEAP_FLOOR_KB)
+		local time, count = geometric(rows, lane, function(row: Row): number return row.microseconds end, 0)
+		local heap = geometric(rows, lane, function(row: Row): number return row.mountedKb end, HEAP_FLOOR_KB)
 		table.insert(lines, ("| %s | %d | %s | %s |"):format(lane, count, time, heap))
 	end
 	table.insert(lines, "\n## Workloads\n")

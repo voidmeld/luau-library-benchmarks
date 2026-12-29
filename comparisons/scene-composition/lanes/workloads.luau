@@ -6,8 +6,8 @@ local Workloads = require "../workloads"
 local WorkloadTypes = require "../workloads/types"
 local Types = require "./types"
 local GameUI = require "../workloads/game-ui"
-local GameReact = require "./game-react"
-local GameRoact = require "./game-roact"
+local React = require "./react"
+local Roact = require "./roact"
 local ReactReflex = require "./react-reflex"
 local Lists = require "../workloads/large-lists"
 local Shared = require "../workloads/shared"
@@ -39,9 +39,7 @@ local function configure(mode: string)
 		if workload.id == "library-load" then
 			local cases: { [string]: Workloads.Case } = {}
 			for name, case in workload.cases do
-				if name ~= "compose" then
-					cases[name] = case
-				end
+				if name ~= "compose" then cases[name] = case end
 			end
 			local reasons: { [string]: string } = {}
 			if mode == "as-shipped" then
@@ -87,9 +85,7 @@ local function prepare(id: string, context: Workloads.Context, driver: Types.Dri
 			end)
 			environment.drain()
 			local observe = context.observe
-			if observe ~= nil then
-				observe(environment.snapshot(container, state.keys))
-			end
+			if observe ~= nil then observe(environment.snapshot(container, state.keys)) end
 			local before = fired
 			for _, button in environment.children(environment.children(container)[1]) do
 				environment.fire(button, "Activated")
@@ -106,9 +102,7 @@ local function prepare(id: string, context: Workloads.Context, driver: Types.Dri
 			state.keys = { "LayoutOrder" }
 			state.settle = true
 			state.run = function()
-				driver.batch(function()
-					target.write(Shared.ANIMATE_TARGET)
-				end)
+				driver.batch(function() target.write(Shared.ANIMATE_TARGET) end)
 				for frame = 1, Shared.ANIMATE_FRAMES do
 					environment.step(1 / 60)
 					if frame == Shared.ANIMATE_CHECK and context.observe ~= nil then
@@ -167,25 +161,19 @@ local function prepare(id: string, context: Workloads.Context, driver: Types.Dri
 			state.sortBy = "LayoutOrder"
 			state.run = function()
 				tick += 1
-				driver.batch(function()
-					list.write(if tick % 2 == 1 then alternate else initial)
-				end)
+				driver.batch(function() list.write(if tick % 2 == 1 then alternate else initial) end)
 			end
 			return scope.node("Frame", {}, { scope.keyed(list) })
 		elseif id == "branch-swap" then
 			local open = scope.value(false)
 			state.run = function()
 				tick += 1
-				driver.batch(function()
-					open.write(tick % 2 == 1)
-				end)
+				driver.batch(function() open.write(tick % 2 == 1) end)
 			end
 			return scope.node("Frame", {}, {
 				scope.node("TextLabel", { Text = "header" }),
 				scope.branch(open, function(inner: Types.Scope): unknown
-					return labels(inner, 50, function(index: number): unknown
-						return "panel " .. tostring(index)
-					end)
+					return labels(inner, 50, function(index: number): unknown return "panel " .. tostring(index) end)
 				end),
 				scope.node("TextLabel", { Text = "footer" }),
 			})
@@ -206,15 +194,11 @@ local function prepare(id: string, context: Workloads.Context, driver: Types.Dri
 			return scope.node("Frame", {}, {
 				scope.node(
 					"TextLabel",
-					{ Text = hp.bind(function(value: number): unknown
-						return "hp " .. tostring(value)
-					end) }
+					{ Text = hp.bind(function(value: number): unknown return "hp " .. tostring(value) end) }
 				),
 				scope.node(
 					"TextLabel",
-					{ Text = mp.bind(function(value: number): unknown
-						return "mp " .. tostring(value)
-					end) }
+					{ Text = mp.bind(function(value: number): unknown return "mp " .. tostring(value) end) }
 				),
 				scope.keyed(badges),
 			})
@@ -232,12 +216,10 @@ local function prepare(id: string, context: Workloads.Context, driver: Types.Dri
 			for index = 1, 150 do
 				children[index] = scope.node("Part", {
 					Name = "prop" .. tostring(index),
-					Position = tide.bind(function(value: number): unknown
-						return environment.globals.Vector3.new(index, value, 0)
-					end),
-					Transparency = daylight.bind(function(value: boolean): unknown
-						return if value then 0 else 0.5
-					end),
+					Position = tide.bind(
+						function(value: number): unknown return environment.globals.Vector3.new(index, value, 0) end
+					),
+					Transparency = daylight.bind(function(value: boolean): unknown return if value then 0 else 0.5 end),
 				})
 			end
 			return scope.node("Model", {}, children)
@@ -255,9 +237,7 @@ local function caseFor(id: string, factory: Factory): Workloads.Case
 		return {
 			run = state.run,
 			snapshot = function(): string
-				if state.settle then
-					Shared.settle(context.env)
-				end
+				if state.settle then Shared.settle(context.env) end
 				return context.env.snapshot(context.container, state.keys, state.sortBy)
 			end,
 			release = state.release,
@@ -276,9 +256,7 @@ local BINDING_WORKLOADS: { [string]: boolean } = {
 local function cached(make: Factory): Factory
 	local made: { [Environment.Environment]: Types.Driver } = {}
 	setmetatable(made, { __mode = "k" })
-	table.insert(releases, function(environment: Environment.Environment)
-		made[environment] = nil
-	end)
+	table.insert(releases, function(environment: Environment.Environment) made[environment] = nil end)
 	return function(environment: Environment.Environment): Types.Driver
 		local driver = made[environment]
 		if driver == nil then
@@ -293,24 +271,24 @@ local function include(name: string, factory: Factory, unsupported: ((string) ->
 	local react = name == "react" or name == "react-upstream" or name == "react-reflex"
 	local drivers: { [Environment.Environment]: Types.Driver } = {}
 	setmetatable(drivers, { __mode = "k" })
-	table.insert(releases, function(environment: Environment.Environment)
-		drivers[environment] = nil
-	end)
+	table.insert(releases, function(environment: Environment.Environment) drivers[environment] = nil end)
 	local function take(environment: Environment.Environment): Types.Driver
 		return assert(drivers[environment], "framework must be loaded before preparation")
 	end
 	local takeWorkaround = if workaround then cached(workaround.factory) else take
 	local takeGame = take
 	if name == "react-reflex" then
-		takeGame = cached(function(environment: Environment.Environment): Types.Driver
-			return ReactReflex.create(environment, true)
-		end)
+		takeGame = cached(
+			function(environment: Environment.Environment): Types.Driver return ReactReflex.create(environment, true) end
+		)
 	elseif react then
-		takeGame = cached(function(environment: Environment.Environment): Types.Driver
-			return GameReact.create(environment, nil, name)
-		end)
+		takeGame = cached(
+			function(environment: Environment.Environment): Types.Driver
+				return React.create(environment, nil, name, true)
+			end
+		)
 	elseif name == "roact" then
-		takeGame = cached(GameRoact.create)
+		takeGame = cached(Roact.game)
 	end
 	for _, workload in Workloads.all do
 		local id = workload.id
@@ -332,9 +310,7 @@ local function include(name: string, factory: Factory, unsupported: ((string) ->
 			end
 			if id == "library-load" then
 				workload.cases[name] = Lists.caseFor(id, factory)
-				if name == "compose" then
-					coldCompose = workload.cases[name]
-				end
+				if name == "compose" then coldCompose = workload.cases[name] end
 			elseif id:match "^rows%-" then
 				workload.cases[name] = Lists.caseFor(id, own)
 			elseif GameUI.contains(id) then
@@ -359,8 +335,6 @@ local function include(name: string, factory: Factory, unsupported: ((string) ->
 	end
 end
 
-local function loadedDriver(environment: Environment.Environment): Types.Driver?
-	return loadedDrivers[environment]
-end
+local function loadedDriver(environment: Environment.Environment): Types.Driver? return loadedDrivers[environment] end
 
 return { include = include, configure = configure, close = close, loadedDriver = loadedDriver }

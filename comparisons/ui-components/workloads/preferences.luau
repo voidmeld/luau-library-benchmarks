@@ -63,17 +63,13 @@ table.insert(workloads, {
 							S.targetFloor(world, controls[i])
 						else
 							local floor = controls[i]:FindFirstChild "TargetFloor"
-							if floor then
-								floor:Destroy()
-							end
+							if floor then floor:Destroy() end
 						end
 					end
 				end
 				world.frame()
 			end,
-			snapshot = function()
-				return S.observe(world, observed)
-			end,
+			snapshot = function() return S.observe(world, observed) end,
 			stop = stop,
 		}
 	end,

@@ -15,9 +15,7 @@ local function context(): Types.Context
 		name = "large-lists-fixture",
 		version = "fixture",
 		what = "fresh test host",
-		load = function(): Frameworks.Loaded
-			return { library = nil, extras = {} }
-		end,
+		load = function(): Frameworks.Loaded return { library = nil, extras = {} } end,
 	}, true)
 	return {
 		env = opened.environment,
@@ -39,9 +37,7 @@ describe("Large game list workloads", function()
 			host.env.resetCounters()
 			case.run(state, host)
 			host.env.drain()
-			if state.checkWork then
-				state.checkWork(host.env.counters())
-			end
+			if state.checkWork then state.checkWork(host.env.counters()) end
 			expect(#case.snapshot(state, host) > 0):toBe(true)
 			case.release(state, host)
 			expect(host.env.liveInstances()):toBe(instances)
@@ -59,9 +55,7 @@ describe("Large game list workloads", function()
 		local children = host.env.children(frame)
 		local label = children[1]
 		for _, child in children do
-			if host.env.get(child, "LayoutOrder") == 2 then
-				label = child
-			end
+			if host.env.get(child, "LayoutOrder") == 2 then label = child end
 		end
 		local ok, problem = pcall(function()
 			label.Text = host.env.get(label, "Text")
@@ -79,13 +73,9 @@ describe("Large game list workloads", function()
 		case.run(state, host)
 		local frame = host.env.children(host.env.children(host.container)[1])[1]
 		for _, child in host.env.children(frame) do
-			if host.env.get(child, "LayoutOrder") == 2 then
-				child.Text = host.env.get(child, "Text")
-			end
+			if host.env.get(child, "LayoutOrder") == 2 then child.Text = host.env.get(child, "Text") end
 		end
-		local ok, problem = pcall(function()
-			case.snapshot(state, host)
-		end)
+		local ok, problem = pcall(function() case.snapshot(state, host) end)
 		case.release(state, host)
 		expect(ok):toBe(false)
 		expect(tostring(problem)):toContain "changed property must be written exactly once"

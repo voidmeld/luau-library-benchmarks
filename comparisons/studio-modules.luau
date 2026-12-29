@@ -1,5 +1,6 @@
 --!strict
 
+local fs = require "@std/fs"
 local Sources = require "./sources"
 
 local function segments(path: string): { string }
@@ -23,24 +24,18 @@ local function relative(from: string, to: string): string
 	return expression
 end
 
-local function logical(path: string): string
-	return (path:gsub("%.luau?$", ""):gsub("/init$", ""))
-end
+local function logical(path: string): string return (path:gsub("%.luau?$", ""):gsub("/init$", "")) end
 
 local function resolveAliases(verbatim: { [string]: string })
 	local packages: { [string]: string } = {}
 	for _, source in Sources.all do
-		if source.package then
-			packages[source.name] = source.root
-		end
+		if source.package then packages[source.name] = source.root end
 	end
 	for path, source in verbatim do
 		local function replace(target: string): string
 			local alias, rest = string.match(target, "^([%w_%-]+)/(.+)$")
 			local root = if alias ~= nil then packages[alias] else nil
-			if root == nil or rest == nil then
-				return 'require "@' .. target .. '"'
-			end
+			if root == nil or rest == nil then return 'require "@' .. target .. '"' end
 			return "require(" .. relative(path, logical(root .. "/" .. rest)) .. ")"
 		end
 		local rewritten = source:gsub('require%s*"@([^"]+)"', replace)
@@ -49,7 +44,18 @@ local function resolveAliases(verbatim: { [string]: string })
 	end
 end
 
-return table.freeze {
-	relative = relative,
-	resolveAliases = resolveAliases,
-}
+local function mount(verbatim: { [string]: string }, path: string, native: boolean?, skip: ((string) -> boolean)?)
+	if fs.type(path) == "file" then
+		if path:match "%.luau?$" and not (skip and skip(path)) then
+			local source = fs.readFileToString(path)
+			if native then source = (string.gsub(source, "\n%-%-!optimize 2\r?\n", "\n--!native\n", 1)) end
+			verbatim[logical(path)] = source
+		end
+		return
+	end
+	for _, entry in fs.listDirectory(path) do
+		mount(verbatim, path .. "/" .. entry.name, native, skip)
+	end
+end
+
+return table.freeze { mount = mount, logical = logical, relative = relative, resolveAliases = resolveAliases }

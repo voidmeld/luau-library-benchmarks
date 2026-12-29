@@ -6,28 +6,14 @@ local Lanes = require "../lanes"
 local Loader = require "./loader"
 local Memory = require "./memory"
 local Profile = require "./profile"
-local Settings = require "../../memory-settings"
+local Measure = require "../../studio-measure"
+export type Result = Measure.Result
 local UNSUPPORTED = require "./unsupported"
 local WorkloadTypes = require "../workloads/types"
 local Workloads = require "../workloads"
 
 export type Sample = number
-export type Result = {
-	samples: { Sample },
-	repeats: number,
-	snapshot: string,
-	profile: string,
-	mounted: { number },
-	teardown: { number },
-}
-export type Case = {
-	workload: string,
-	lane: string,
-	iterations: number,
-	unsupported: string?,
-	run: (samples: number) -> Result,
-}
-
+export type Case = Measure.Case<string>
 type Lane = {
 	name: string,
 	load: (Environment.Environment) -> { library: unknown, extras: WorkloadTypes.Extras },
@@ -35,16 +21,14 @@ type Lane = {
 
 local HARNESS = "ReplicatedStorage.VerifyModules.comparisons."
 local MAX_WARMUP = 2
-local WINDOW_MINIMUM = 5000
-local MAX_REPEATS = 50
-local TIMING_MINIMUM = Settings.studioTimingMinimum
-local BUDGET = Settings.studioBudgetSeconds
 
 local function lanes(): { Lane }
 	local result: { Lane } = {
 		{
 			name = "plain",
-			load = function(environment: Environment.Environment): { library: unknown, extras: WorkloadTypes.Extras }
+			load = function(
+				environment: Environment.Environment
+			): { library: unknown, extras: WorkloadTypes.Extras }
 				return { library = environment.globals, extras = {} }
 			end,
 		},
@@ -77,9 +61,7 @@ local function foreignTo(name: string): { [string]: boolean }
 	local foreign: { [string]: boolean } = {}
 	for _, roots in LIBRARIES do
 		for _, root in roots do
-			if not own[root] then
-				foreign[root] = true
-			end
+			if not own[root] then foreign[root] = true end
 		end
 	end
 	return foreign
@@ -97,7 +79,6 @@ local function measure(
 	local loaded = if cold then { library = nil, extras = {} } else lane.load(environment)
 	local prefixes = { HARNESS, loader.prefix }
 	local foreign = foreignTo(lane.name)
-	local samples: { Sample } = {}
 	local snapshot = ""
 	local profile = ""
 	local warmup = math.clamp(workload.warmup, 1, MAX_WARMUP)
@@ -138,40 +119,10 @@ local function measure(
 		case.release(state, context)
 		sampleEnvironment.drain()
 		container:Destroy()
-		if sampleLoader then
-			sampleLoader.release()
-		end
+		if sampleLoader then sampleLoader.release() end
 		return elapsed
 	end
-	local estimate, wall = 0, 0
-	for _ = 1, warmup do
-		local started = os.clock()
-		estimate = math.max(estimate, lifecycle(false))
-		wall = math.max(wall, os.clock() - started)
-		if wall > Settings.studioBudgetSeconds / 2 then
-			break
-		end
-	end
-	local repeats = if cold
-		then 1
-		else math.clamp(
-			math.ceil(WINDOW_MINIMUM / math.max(estimate, Profile.RESOLUTION / 2)),
-			1,
-			math.clamp(math.floor(Settings.studioSampleWallSeconds / math.max(wall, 0.001)), 1, MAX_REPEATS)
-		)
-	local measuring = os.clock()
-	for index = 1, count do
-		local sum = 0
-		for pass = 1, repeats do
-			sum += lifecycle(index == count and pass == repeats)
-		end
-		table.insert(samples, sum / repeats)
-		if index < count and #samples >= TIMING_MINIMUM and os.clock() - measuring > BUDGET then
-			snapshot = ""
-			lifecycle(true)
-			break
-		end
-	end
+	local samples, repeats = Measure.sample(count, warmup, 50, cold, false, lifecycle)
 	type Lifecycle =
 		{ state: WorkloadTypes.State, context: WorkloadTypes.Context, environment: Environment.Environment }
 	local retained = Memory.measure(function(): (Memory.Spec<Lifecycle>, () -> ())
@@ -205,9 +156,7 @@ local function measure(
 			iterations = 1,
 		}
 		return spec, function()
-			if sampleLoader then
-				sampleLoader.release()
-			end
+			if sampleLoader then sampleLoader.release() end
 		end
 	end)
 	return {
@@ -226,9 +175,7 @@ local function run(workload: WorkloadTypes.Workload, lane: Lane, case: WorkloadT
 	local ok, result = pcall(measure, workload, lane, case, count, loader, environment)
 	loader.release()
 	Engine.frame()
-	if not ok then
-		error(result, 0)
-	end
+	if not ok then error(result, 0) end
 	return result
 end
 
@@ -241,17 +188,13 @@ local function cases(): { Case }
 			local case = workload.cases[lane.name]
 			local reasons: { [string]: string } = workload.unsupported or {}
 			local reason: string? = UNSUPPORTED[workload.id]
-			if reason == nil and case == nil then
-				reason = reasons[lane.name] or "no implementation"
-			end
+			if reason == nil and case == nil then reason = reasons[lane.name] or "no implementation" end
 			table.insert(result, {
 				workload = workload.id,
 				lane = lane.name,
 				iterations = workload.iterations,
 				unsupported = reason,
-				run = function(count: number): Result
-					return run(workload, lane, assert(case), count)
-				end,
+				run = function(count: number): Result return run(workload, lane, assert(case), count) end,
 			})
 		end
 	end

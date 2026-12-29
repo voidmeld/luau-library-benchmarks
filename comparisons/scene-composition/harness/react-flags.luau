@@ -25,22 +25,16 @@ local safeFlags = table.freeze {
 	createGetFFlag = function(name: string, defaultValue: boolean?): () -> boolean
 		local value = FFLAGS[name]
 		local resolved = if value ~= nil then value else defaultValue == true
-		return function(): boolean
-			return resolved
-		end
+		return function(): boolean return resolved end
 	end,
 	createGetFInt = function(name: string, defaultValue: number?): () -> number
 		local value = FINTS[name]
 		local resolved = if value ~= nil then value else (defaultValue or 0)
-		return function(): number
-			return resolved
-		end
+		return function(): number return resolved end
 	end,
 	createGetFString = function(_name: string, defaultValue: string?): () -> string
 		local resolved = defaultValue or ""
-		return function(): string
-			return resolved
-		end
+		return function(): string return resolved end
 	end,
 }
 

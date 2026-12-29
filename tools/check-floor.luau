@@ -49,9 +49,7 @@ for _, path in string.split(paths, ",") do
 	for workload, list in rows(path) do
 		local plain: Row? = nil
 		for _, row in list do
-			if row.lane == "plain" then
-				plain = row
-			end
+			if row.lane == "plain" then plain = row end
 		end
 		if plain then
 			for _, row in list do

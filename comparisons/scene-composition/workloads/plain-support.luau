@@ -5,9 +5,7 @@ local Environment = require "../cost-model"
 
 type Context = { env: Environment.Environment, container: Environment.Instance }
 
-local function instances(context: Context): Environment.InstanceFactory
-	return context.env.globals.Instance
-end
+local function instances(context: Context): Environment.InstanceFactory return context.env.globals.Instance end
 
 local function destroyAll(nodes: { Environment.Instance })
 	for index = #nodes, 1, -1 do

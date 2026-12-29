@@ -23,9 +23,7 @@ end
 
 local function plainCase(id: string): Types.Case
 	for _, workload in Workloads.all do
-		if workload.id == id then
-			return assert(workload.cases.plain)
-		end
+		if workload.id == id then return assert(workload.cases.plain) end
 	end
 	error("missing workload " .. id, 0)
 end
@@ -98,15 +96,11 @@ describe("Plain scene workloads", function()
 
 	it("rejects an animated node that has not moved or has reached its target", function()
 		local midway = context()
-		animated(midway, function(index: number): number
-			return index + 50
-		end)
+		animated(midway, function(index: number): number return index + 50 end)
 		Shared.checkMidway(midway.env, midway.container)
 		for _, offset in { 0, Shared.ANIMATE_TARGET } do
 			local host = context()
-			animated(host, function(index: number): number
-				return index + offset
-			end)
+			animated(host, function(index: number): number return index + offset end)
 			local ok, problem = pcall(Shared.checkMidway, host.env, host.container)
 			expect(ok):toBe(false)
 			expect(tostring(problem)):toContain "not between"

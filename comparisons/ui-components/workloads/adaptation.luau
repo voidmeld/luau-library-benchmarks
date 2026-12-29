@@ -63,9 +63,7 @@ table.insert(workloads, {
 				table.insert(actions, UI.Button("HubAction" .. i) { label = `Task {i}`, onActivate = function() end })
 			end
 			local stack = UI.AdaptiveStack "HubLayout" {
-				axis = function(use: Types.Use)
-					return if use(environment.isLandscape) then "x" else "y"
-				end,
+				axis = function(use: Types.Use) return if use(environment.isLandscape) then "x" else "y" end,
 				gap = 8,
 				UI.Card "Subject" {
 					title = "Outpost",
@@ -182,13 +180,9 @@ table.insert(workloads, {
 			end
 			local selected = 1
 			local function popIn()
-				if S.reduced(world) then
-					return
-				end
+				if S.reduced(world) then return end
 				pop:AddTag(REST)
-				if resting then
-					resting:Disconnect()
-				end
+				if resting then resting:Disconnect() end
 				resting = world.heartbeat:Once(function()
 					resting = nil
 					pop:RemoveTag(REST)
@@ -221,32 +215,24 @@ table.insert(workloads, {
 			for index, form in forms do
 				world.pin(form, FORMS[index].width, 64)
 			end
-			if lane == "facet" then
-				zones = world.node(assert(viewport:FindFirstChild("Zones", true)))
-			end
+			if lane == "facet" then zones = world.node(assert(viewport:FindFirstChild("Zones", true))) end
 		end
 		local function resize(width: number)
 			world.pin(viewport, width, 480)
-			if zones then
-				world.pin(zones, width, 480)
-			end
+			if zones then world.pin(zones, width, 480) end
 			S.frames(world, POP_FRAMES, S.FRAME)
 			popping[1], popping[2] = status.AbsolutePosition, status.AbsoluteSize
 			S.frames(world, SETTLE_FRAMES - POP_FRAMES, S.FRAME)
 		end
 		resize(800)
 		return {
-			step = function(index: number)
-				resize(if index % 2 == 1 then 400 else 800)
-			end,
+			step = function(index: number) resize(if index % 2 == 1 then 400 else 800) end,
 			snapshot = function()
 				for _, form in forms do
 					assert(form:IsDescendantOf(assert(region)), "HUD form was replaced")
 				end
 				local settled = S.observe(world, STATUS)
-				if not S.simulated(world) then
-					return settled
-				end
+				if not S.simulated(world) then return settled end
 				local at, size = S.vector2(world, popping[1]), S.vector2(world, popping[2])
 				return `{settled}\npopping={string.format("%.2f,%.2f %.2fx%.2f", at.X, at.Y, size.X, size.Y)}`
 			end,

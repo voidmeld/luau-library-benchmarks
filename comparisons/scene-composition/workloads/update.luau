@@ -35,9 +35,13 @@ local updateLeaf: Workload = {
 	cases = {
 		plain = Types.plain {
 			prepare = function(context: PlainContext): LeafPlain
-				local frame, made = PlainSupport.buildList(context, LEAF_TREE, function(index: number): string
-					return if index == 1 then "value 0" else "static " .. tostring(index)
-				end)
+				local frame, made = PlainSupport.buildList(
+					context,
+					LEAF_TREE,
+					function(index: number): string
+						return if index == 1 then "value 0" else "static " .. tostring(index)
+					end
+				)
 				return { made = made, live = context.env.children(frame)[1], next = 0 }
 			end,
 			run = function(state: LeafPlain, context: PlainContext)
@@ -64,9 +68,7 @@ local updateBatched: Workload = {
 	cases = {
 		plain = Types.plain {
 			prepare = function(context: PlainContext): RowsPlain
-				local frame, made = PlainSupport.buildList(context, SOURCES, function(): string
-					return "0"
-				end)
+				local frame, made = PlainSupport.buildList(context, SOURCES, function(): string return "0" end)
 				return { made = made, rows = context.env.children(frame), next = 0 }
 			end,
 			run = function(state: RowsPlain, context: PlainContext)
@@ -96,9 +98,7 @@ local updateRepeated: Workload = {
 	cases = {
 		plain = Types.plain {
 			prepare = function(context: PlainContext): RepeatPlain
-				local frame, made = PlainSupport.buildList(context, 1, function(): string
-					return "0"
-				end)
+				local frame, made = PlainSupport.buildList(context, 1, function(): string return "0" end)
 				return { made = made, label = context.env.children(frame)[1], base = 0, value = 0 }
 			end,
 			run = function(state: RepeatPlain, context: PlainContext)

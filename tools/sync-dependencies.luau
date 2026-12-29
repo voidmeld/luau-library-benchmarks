@@ -34,15 +34,11 @@ local function sparseCheckout(dependency: Dependency, path: string): string?
 	for _, notice in dependency.notices do
 		table.insert(sparse, "/" .. notice)
 	end
-	if not process.run(sparse).ok then
-		return "benchmark sparse checkout could not be configured"
-	end
+	if not process.run(sparse).ok then return "benchmark sparse checkout could not be configured" end
 	return nil
 end
 
-local function trim(value: string): string
-	return string.match(value, "^%s*(.-)%s*$") or ""
-end
+local function trim(value: string): string return string.match(value, "^%s*(.-)%s*$") or "" end
 
 local function git(path: string, arguments: { string }): (boolean, string)
 	local argv = { "git", "-C", path }
@@ -54,9 +50,7 @@ local function git(path: string, arguments: { string }): (boolean, string)
 end
 
 local function validateDefinition(dependency: Dependency): string?
-	if string.match(dependency.name, "^[a-z][a-z0-9%-]*$") == nil then
-		return "name must match ^[a-z][a-z0-9%-]*$"
-	end
+	if string.match(dependency.name, "^[a-z][a-z0-9%-]*$") == nil then return "name must match ^[a-z][a-z0-9%-]*$" end
 	if string.match(dependency.repository, "^https://github%.com/[%w_%-]+/[%w_%.%-]+%.git$") == nil then
 		return "repository must name an HTTPS GitHub repository without credentials"
 	end
@@ -76,25 +70,17 @@ local function validateDefinition(dependency: Dependency): string?
 	then
 		return "tree must be a full 40-character object id"
 	end
-	if REVIEWED_RIGHTS[dependency.rights] ~= true then
-		return "rights must name a reviewed license status"
-	end
-	if #dependency.surfaces == 0 then
-		return "surfaces must name at least one measured root"
-	end
+	if REVIEWED_RIGHTS[dependency.rights] ~= true then return "rights must name a reviewed license status" end
+	if #dependency.surfaces == 0 then return "surfaces must name at least one measured root" end
 	local seenRoots: { [string]: boolean } = {}
 	for _, root in dependency.surfaces do
 		if root == "" or string.sub(root, 1, 1) == "/" or string.find(root, "..", 1, true) ~= nil then
 			return "surface roots must be repository-relative paths without traversal"
 		end
-		if seenRoots[root] then
-			return "a measured root may be listed only once"
-		end
+		if seenRoots[root] then return "a measured root may be listed only once" end
 		seenRoots[root] = true
 	end
-	if #dependency.notices == 0 then
-		return "notices must name the license notice of the library"
-	end
+	if #dependency.notices == 0 then return "notices must name the license notice of the library" end
 	for _, notice in dependency.notices do
 		if notice == "" or notice:sub(1, 1) == "/" or notice:find("..", 1, true) then
 			return "notice paths must be repository-relative without traversal"
@@ -123,30 +109,20 @@ local function findings(dependency: Dependency, path: string): { string }
 		table.insert(out, "cached checkout is dirty")
 	end
 	for _, root in dependency.surfaces do
-		if not fs.exists(path .. "/" .. root) then
-			table.insert(out, root .. " is absent")
-		end
+		if not fs.exists(path .. "/" .. root) then table.insert(out, root .. " is absent") end
 	end
 	for _, notice in dependency.notices do
-		if not fs.exists(path .. "/" .. notice) then
-			table.insert(out, notice .. " is absent")
-		end
+		if not fs.exists(path .. "/" .. notice) then table.insert(out, notice .. " is absent") end
 	end
 	return out
 end
 
 local function configuredLocalSource(dependency: Dependency): (string?, string?)
 	local root = process.env[LOCAL_SOURCE_ROOT]
-	if root == nil then
-		return nil, nil
-	end
-	if root == "" then
-		return nil, LOCAL_SOURCE_ROOT .. " is empty"
-	end
+	if root == nil then return nil, nil end
+	if root == "" then return nil, LOCAL_SOURCE_ROOT .. " is empty" end
 	local source = root .. "/" .. dependency.name
-	if not fs.exists(source) then
-		return nil, ("configured local source %s is absent"):format(source)
-	end
+	if not fs.exists(source) then return nil, ("configured local source %s is absent"):format(source) end
 	local problems = findings(dependency, source)
 	if #problems > 0 then
 		return nil,
@@ -157,18 +133,12 @@ end
 
 local function clone(dependency: Dependency, destination: string): string?
 	local configuredSource, sourceProblem = configuredLocalSource(dependency)
-	if sourceProblem ~= nil then
-		return sourceProblem
-	end
+	if sourceProblem ~= nil then return sourceProblem end
 	local source: string = configuredSource or dependency.repository
 	local cloned = process.run { "git", "clone", "--quiet", "--no-checkout", "--filter=blob:none", source, destination }
-	if not cloned.ok then
-		return "clone failed; check repository availability and access"
-	end
+	if not cloned.ok then return "clone failed; check repository availability and access" end
 	local sparseProblem = sparseCheckout(dependency, destination)
-	if sparseProblem then
-		return sparseProblem
-	end
+	if sparseProblem then return sparseProblem end
 	local checkedOut = process.run {
 		"git",
 		"-C",
@@ -178,9 +148,7 @@ local function clone(dependency: Dependency, destination: string): string?
 		"--detach",
 		dependency.commit,
 	}
-	if not checkedOut.ok then
-		return "the locked commit is not reachable from the repository"
-	end
+	if not checkedOut.ok then return "the locked commit is not reachable from the repository" end
 	local canonical = process.run {
 		"git",
 		"-C",
@@ -190,38 +158,26 @@ local function clone(dependency: Dependency, destination: string): string?
 		"origin",
 		dependency.repository,
 	}
-	if not canonical.ok then
-		return "the cache remote could not be canonicalized"
-	end
+	if not canonical.ok then return "the cache remote could not be canonicalized" end
 	local problems = findings(dependency, destination)
-	if #problems > 0 then
-		return table.concat(problems, "; ")
-	end
+	if #problems > 0 then return table.concat(problems, "; ") end
 	return nil
 end
 
 local function sync(dependency: Dependency, checkOnly: boolean): string?
 	local target = CACHE_ROOT .. "/" .. dependency.name
 	if fs.exists(target) and #findings(dependency, target) == 0 then
-		if not checkOnly then
-			return sparseCheckout(dependency, target)
-		end
+		if not checkOnly then return sparseCheckout(dependency, target) end
 		return nil
 	end
-	if checkOnly then
-		return "cache is absent or does not match the lock; run lute run tools/sync-dependencies.luau"
-	end
+	if checkOnly then return "cache is absent or does not match the lock; run lute run tools/sync-dependencies.luau" end
 
 	fs.createDirectory(CACHE_ROOT, { makeParents = true })
 	local temporary = CACHE_ROOT .. "/." .. dependency.name .. "-" .. tostring(process.pid())
-	if fs.exists(temporary) then
-		fs.removeDirectory(temporary, { recursive = true })
-	end
+	if fs.exists(temporary) then fs.removeDirectory(temporary, { recursive = true }) end
 	local problem = clone(dependency, temporary)
 	if problem ~= nil then
-		if fs.exists(temporary) then
-			fs.removeDirectory(temporary, { recursive = true })
-		end
+		if fs.exists(temporary) then fs.removeDirectory(temporary, { recursive = true }) end
 		return problem
 	end
 
@@ -240,9 +196,7 @@ local function validateRepositoryShape(seen: { [string]: boolean }): string?
 	if fs.exists "vendor" then
 		return "vendor/ is forbidden; measured libraries belong in the ignored dependency cache"
 	end
-	if not fs.exists(CACHE_ROOT) then
-		return nil
-	end
+	if not fs.exists(CACHE_ROOT) then return nil end
 	for _, entry in fs.listDirectory(CACHE_ROOT) do
 		if string.sub(entry.name, 1, 1) ~= "." and not seen[entry.name] then
 			return CACHE_ROOT .. "/" .. entry.name .. " is not declared by dependencies.lock.luau"
@@ -297,7 +251,5 @@ local function main(): number
 end
 
 local code = main()
-if code ~= 0 then
-	process.exit(code)
-end
+if code ~= 0 then process.exit(code) end
 return nil

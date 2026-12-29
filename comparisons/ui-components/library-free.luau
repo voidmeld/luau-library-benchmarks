@@ -22,9 +22,7 @@ local WITHHELD = { __index = withheld }
 
 local function libraryFree<T>(fields: T): T & Types.Library
 	local value: unknown = fields
-	if type(value) == "table" then
-		setmetatable(value, WITHHELD)
-	end
+	if type(value) == "table" then setmetatable(value, WITHHELD) end
 	return (fields :: unknown) :: T & Types.Library
 end
 

@@ -35,9 +35,7 @@ end
 local function nodes(context: Types.Context): { [number]: RowNodes }
 	local result: { [number]: RowNodes } = {}
 	local root = context.env.children(context.container)[1]
-	if root == nil then
-		return result
-	end
+	if root == nil then return result end
 	for _, frame in context.env.children(root) do
 		assert(frame.ClassName == "Frame", "row must be a Frame")
 		local children = context.env.children(frame)
@@ -64,9 +62,7 @@ type LoadPlain = { frame: Environment.Instance? }
 
 local function plainLoad(): Types.Case
 	return Types.plain {
-		prepare = function(_context: Types.PlainContext): LoadPlain
-			return {}
-		end,
+		prepare = function(_context: Types.PlainContext): LoadPlain return {} end,
 		run = function(state: LoadPlain, context: Types.PlainContext)
 			local frame = context.library.Instance.new "Frame"
 			frame.Parent = context.container
@@ -97,16 +93,13 @@ local function loadState(context: Types.Context, factory: Factory): Types.State
 			local driver = factory(environment)
 			state.moduleInstances = environment.liveInstances() - instances
 			state.moduleConnections = environment.liveConnections() - connections
-			dispose = driver.mount(context.container, function(scope: Lane.Scope): unknown
-				return scope.node("Frame", {})
-			end)
+			dispose = driver.mount(
+				context.container,
+				function(scope: Lane.Scope): unknown return scope.node("Frame", {}) end
+			)
 		end,
-		snapshot = function(): string
-			return environment.snapshot(context.container)
-		end,
-		release = function()
-			dispose()
-		end,
+		snapshot = function(): string return environment.snapshot(context.container) end,
+		release = function() dispose() end,
 	}
 	state = built
 	return state
@@ -137,12 +130,8 @@ local function rowsState(id: string, context: Types.Context, factory: Factory): 
 					remove = function() end,
 				}
 				row.select = function()
-					if selected == row then
-						return
-					end
-					if selected then
-						selected.selected.write(false)
-					end
+					if selected == row then return end
+					if selected then selected.selected.write(false) end
 					row.selected.write(true)
 					selected = row
 				end
@@ -243,9 +232,7 @@ local function rowsState(id: string, context: Types.Context, factory: Factory): 
 				elseif id == "rows-swap" then 2
 				elseif id == "rows-remove-one" then 500
 				else 0
-			if created == 0 then
-				assert(counters.propertyWrites == changed, "wrong number of property writes")
-			end
+			if created == 0 then assert(counters.propertyWrites == changed, "wrong number of property writes") end
 		end,
 		snapshot = function(): string
 			assert(#violations == 0, violations[1])
@@ -280,18 +267,18 @@ local function rowsState(id: string, context: Types.Context, factory: Factory): 
 			)
 		end,
 		release = function()
-			if watch then
-				watch(nil)
-			end
+			if watch then watch(nil) end
 			dispose()
 		end,
 	}
 end
 
 local function caseFor(id: string, factory: Factory): Types.Case
-	return Types.stateful(function(context: Types.Context): Types.State
-		return if id == "library-load" then loadState(context, factory) else rowsState(id, context, factory)
-	end)
+	return Types.stateful(
+		function(context: Types.Context): Types.State
+			return if id == "library-load" then loadState(context, factory) else rowsState(id, context, factory)
+		end
+	)
 end
 
 local all: { Types.Workload } = {}

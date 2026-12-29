@@ -125,13 +125,7 @@ local function create(environment: Environment.Environment): Types.Driver
 					end
 					return result
 				end))
-				local keyed = list.bind(function(rows: { Types.Row }): unknown
-					local result: { [number]: Types.Row } = {}
-					for _, row in rows do
-						result[row.id] = row
-					end
-					return result
-				end)
+				local keyed = list.bind(Rows.byId)
 				return blend.ComputedPairs(keyed, function(_key: number, row: Types.Row): unknown
 					return blend.New "TextLabel" {
 						Text = tostring(row.id),
@@ -145,20 +139,8 @@ local function create(environment: Environment.Environment): Types.Driver
 				end)
 			end,
 			rows = function(list: Types.Source<{ Types.ModelRow }>): unknown
-				local positions = blend.Shared(list.bind(function(rows: { Types.ModelRow }): unknown
-					local result: { [number]: number } = {}
-					for index, row in rows do
-						result[row.id] = index
-					end
-					return result
-				end))
-				local keyed = list.bind(function(rows: { Types.ModelRow }): unknown
-					local result: { [number]: Types.ModelRow } = {}
-					for _, row in rows do
-						result[row.id] = row
-					end
-					return result
-				end)
+				local positions = blend.Shared(list.bind(Rows.positions))
+				local keyed = list.bind(Rows.byId)
 				return blend.ComputedPairs(keyed, function(_key: number, row: Types.ModelRow): unknown
 					local previous = 0
 					local position = blend.Computed(positions, function(order: { [number]: number }): unknown

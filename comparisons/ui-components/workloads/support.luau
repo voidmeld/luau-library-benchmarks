@@ -2,20 +2,19 @@
 --!optimize 2
 local Types = require "../types"
 local Theme = require "./plain-theme"
+local Nodes = require "./plain-nodes"
+local Widgets = require "./plain-widgets"
+local Input = require "./plain-input"
+local Observe = require "./observe"
 local Roblox = require "@verify/src/roblox"
 local Datatypes = require "@verify/src/roblox/datatypes"
 export type Node = Types.Node
 export type Path = { SetControlPoints: (Path, { unknown }) -> () }
-export type StackOptions = { gap: number?, width: number?, height: number?, fill: boolean?, surface: string? }
 type Tweener = { Create: (Tweener, Node, unknown, { [string]: unknown }) -> Node }
 type Playable = { Play: (Playable) -> () }
-type Properties = { [string]: unknown }
-type Vector = { X: number, Y: number, Magnitude: number }
-type Scaled = { Scale: number, Offset: number }
-type Dimensions = { X: Scaled, Y: Scaled }
-type Rgb = { R: number, G: number, B: number }
-type Typeface = { Family: string, Weight: unknown, Style: unknown }
 
+local create, vector2, udim2, selected = Nodes.create, Nodes.vector2, Nodes.udim2, Nodes.selected
+local inputs, rootsOf = Input.inputs, Nodes.rootsOf
 local FRAME = 1 / 60
 local SETTLE_MARGIN = 0.05
 
@@ -25,16 +24,6 @@ local function frames(world: Types.Engine, count: number, seconds: number?)
 	for _ = 1, count do
 		world.frame(seconds)
 	end
-end
-
-local function vector2(world: Types.Engine, value: unknown): Vector
-	assert(world.types.typeof(value) == "Vector2", "expected a Vector2")
-	return value :: Vector
-end
-
-local function udim2(world: Types.Engine, value: unknown): Dimensions
-	assert(world.types.typeof(value) == "UDim2", "expected a UDim2")
-	return value :: Dimensions
 end
 
 local function model<T>(world: Types.World, lane: Types.Lane, value: T): Types.Value<T>?
@@ -59,40 +48,6 @@ end
 
 local function simulated(world: Types.Engine): boolean return world.tweenService == nil end
 
-local ordered: { [Node]: number } = {}
-setmetatable(ordered, { __mode = "ks" })
-
-local function place(node: Node, parent: Roblox.Instance?)
-	if parent ~= nil then
-		local container = parent :: Node
-		local count = ordered[container]
-		if count ~= nil and node:IsA "GuiObject" then
-			count += 1
-			ordered[container] = count
-			node.LayoutOrder = count
-		end
-	end
-	node.Parent = parent
-end
-
-local function create(
-	world: Types.Engine,
-	class: string,
-	name: string,
-	parent: Roblox.Instance?,
-	props: Properties?
-): Node
-	local node: Node = world.new(class)
-	node.Name = name
-	if props then
-		for key, value in props do
-			node[key] = value
-		end
-	end
-	place(node, parent)
-	return node
-end
-
 local function blank(world: Types.Engine, name: string, parent: Roblox.Instance?, size: unknown): Node
 	return create(world, "Frame", name, parent, { BackgroundTransparency = 1, BorderSizePixel = 0, Size = size })
 end
@@ -108,12 +63,32 @@ local function hit(world: Types.Engine, name: string, parent: Node, selectable: 
 	})
 end
 
-local function padding(world: Types.Engine, parent: Node, x: number, y: number, bottom: number?): Node
-	local UDim = world.types.UDim
-	local node = create(world, "UIPadding", "UIPadding", parent)
-	node.PaddingLeft, node.PaddingRight = UDim.new(0, x), UDim.new(0, x)
-	node.PaddingTop, node.PaddingBottom = UDim.new(0, y), UDim.new(0, bottom or y)
-	return node
+local function each<T>(count: number, make: (number) -> T): { T }
+	local made: { T } = {}
+	for index = 1, count do
+		table.insert(made, make(index))
+	end
+	return made
+end
+
+local function list(world: Types.Engine, parent: Node, name: string, gap: number, centred: boolean?): Node
+	local Enum = world.types.Enum
+	local layout = create(world, "UIListLayout", name, parent, {
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = if gap > 0 then world.types.UDim.new(0, gap) else nil,
+	})
+	if centred then layout.VerticalAlignment = Enum.VerticalAlignment.Center end
+	return layout
+end
+
+local function onSelected(world: Types.Engine, changed: () -> ()): () -> ()
+	local gui = world.guiService
+	if gui == nil then
+		return function() end
+	end
+	local connection = gui:GetPropertyChangedSignal("SelectedObject"):Connect(changed)
+	return function() connection:Disconnect() end
 end
 
 local function find(world: Types.Engine, name: string): Node
@@ -126,7 +101,10 @@ local function tag(node: Node, ...: string)
 	end
 end
 
-local Widgets = require "./plain-widgets"(create, place, padding, vector2, ordered)
+local function named(world: Types.Engine, prefix: string, count: number): { Node }
+	return each(count, function(index: number): Node return find(world, prefix .. index) end)
+end
+
 local function fire(world: Types.Engine, name: string, event: string, ...: unknown)
 	world.fire(find(world, name), event, ...)
 end
@@ -209,13 +187,6 @@ local function animate(
 	playable:Play()
 end
 
-local Input = require "./plain-input"(create)
-local inputs = Input.inputs
-local function selected(world: Types.Engine): Node?
-	local gui = world.guiService
-	return if gui then gui.SelectedObject :: Node? else nil
-end
-
 local function reduced(world: Types.Engine): boolean
 	local gui = world.guiService
 	return gui ~= nil and gui.ReducedMotionEnabled == true
@@ -243,10 +214,6 @@ local function focus(world: Types.Engine, target: Node): () -> ()
 	return function()
 		if service.SelectedObject == target then service.SelectedObject = previous end
 	end
-end
-
-local function rootsOf(world: Types.Engine): { Roblox.Instance }
-	return if world.inputRoots then world.inputRoots() else { world.target }
 end
 
 local function sinks(world: Types.Engine): number
@@ -289,9 +256,9 @@ local function keyboard(world: Types.Engine, screen: Node): () -> ()
 		},
 	})
 	local function sync() context.Enabled = activatable() ~= nil and not typing() end
-	local connection = gui:GetPropertyChangedSignal("SelectedObject"):Connect(sync)
+	local stop = onSelected(world, sync)
 	sync()
-	return function() connection:Disconnect() end
+	return stop
 end
 
 local function mount(
@@ -345,27 +312,8 @@ local function fraction(world: Types.Engine, name: string): string
 	return string.format("%.4f", udim2(world, size).X.Scale)
 end
 
-local function rounded(value: number, places: number): string
-	local text = string.format(`%.{places}f`, value)
-	return if tonumber(text) == 0 then string.format(`%.{places}f`, 0) else text
-end
-
-local function rgb(world: Types.Engine, value: unknown): string
-	if world.types.typeof(value) ~= "Color3" then return tostring(value) end
-	local color = value :: Rgb
-	return `{math.round(color.R * 255)},{math.round(color.G * 255)},{math.round(color.B * 255)}`
-end
-
-local function typeface(world: Types.Engine, value: unknown): string
-	if world.types.typeof(value) ~= "Font" then return tostring(value) end
-	local face = value :: Typeface
-	local family = string.match(face.Family, "([^/]+)%.json$") or face.Family
-	return `{family}/{string.match(tostring(face.Weight), "[^.]+$")}/{string.match(tostring(face.Style), "[^.]+$")}`
-end
-
-local Observe = require "./observe"(rootsOf, rounded, selected, rgb, typeface, vector2)
 return {
-	place = place,
+	place = Nodes.place,
 	FRAME = FRAME,
 	settle = settle,
 	frames = frames,
@@ -378,7 +326,7 @@ return {
 	create = create,
 	blank = blank,
 	hit = hit,
-	padding = padding,
+	padding = Nodes.padding,
 	find = find,
 	text = Widgets.text,
 	fill = Widgets.fill,
@@ -391,15 +339,21 @@ return {
 	observe = Observe.observe,
 	facts = Observe.facts,
 	shown = Observe.shown,
-	rgb = rgb,
-	rounded = rounded,
+	rgb = Nodes.rgb,
+	rounded = Observe.rounded,
 	number = Observe.number,
+	extent = Observe.extent,
+	plate = Observe.plate,
 	mount = mount,
+	each = each,
+	named = named,
+	list = list,
+	onSelected = onSelected,
 	grid = Widgets.grid,
 	progress = Widgets.progress,
 	fraction = fraction,
 	animate = animate,
-	inputs = inputs,
+	inputs = Input.inputs,
 	TARGET = Widgets.TARGET,
 	DRAG_THRESHOLD = Widgets.DRAG_THRESHOLD,
 	easing = easing,

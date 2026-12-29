@@ -29,6 +29,25 @@ type ReactRoblox = {
 	unstable_batchedUpdates: (() -> ()) -> (),
 }
 
+local function batching(
+	environment: Environment.Environment,
+	stateDriver: State.State?,
+	renderer: ReactRoblox
+): (() -> ()) -> ()
+	return function(run: () -> ())
+		renderer.flushSync(function()
+			renderer.unstable_batchedUpdates(function()
+				if stateDriver then
+					stateDriver.batch(run)
+				else
+					run()
+				end
+			end)
+		end)
+		environment.drain()
+	end
+end
+
 type Render = { count: number, positions: { [unknown]: number }, values: { [number]: unknown } }
 type GameRowProps = { row: Types.Row, index: number }
 local function gameDriver(
@@ -153,18 +172,7 @@ local function gameDriver(
 			end
 			return release
 		end,
-		batch = function(run)
-			renderer.flushSync(function()
-				renderer.unstable_batchedUpdates(function()
-					if stateDriver then
-						stateDriver.batch(run)
-					else
-						run()
-					end
-				end)
-			end)
-			environment.drain()
-		end,
+		batch = batching(environment, stateDriver, renderer),
 	}
 end
 
@@ -269,15 +277,7 @@ local function create(
 			end,
 			event = function(name: string): unknown return react.Event[name] end,
 			counterState = function(initial: number): Types.CounterState
-				if stateDriver ~= nil then
-					local source = scope.value(initial)
-					return {
-						node = scope.node("TextLabel", {
-							Text = source.bind(function(value: number): unknown return tostring(value) end),
-						}),
-						write = source.write,
-					}
-				end
+				if stateDriver ~= nil then return Rows.counter(scope.node, scope.value(initial)) end
 				local write: (number) -> () = function() error("text state is not mounted", 0) end
 				local node = react.createElement(function(): unknown
 					local text, update = react.useState(initial)
@@ -302,40 +302,25 @@ local function create(
 		mount = function(container: Environment.Instance, build: (Types.Scope) -> unknown): () -> ()
 			local owned: { () -> () } = {}
 			local root = roblox.createRoot(container)
+			local function dispose()
+				root:unmount()
+				environment.drain()
+				for _, release in owned do
+					release()
+				end
+				table.clear(owned)
+			end
 			local ok, detail = pcall(function()
 				roblox.flushSync(function() root:render(build(scopeFor(owned))) end)
 				environment.drain()
 			end)
 			if not ok then
-				root:unmount()
-				environment.drain()
-				for _, release in owned do
-					release()
-				end
-				table.clear(owned)
+				dispose()
 				error(detail, 0)
 			end
-			return function()
-				root:unmount()
-				environment.drain()
-				for _, release in owned do
-					release()
-				end
-				table.clear(owned)
-			end
+			return dispose
 		end,
-		batch = function(run: () -> ())
-			roblox.flushSync(function()
-				roblox.unstable_batchedUpdates(function()
-					if stateDriver then
-						stateDriver.batch(run)
-					else
-						run()
-					end
-				end)
-			end)
-			environment.drain()
-		end,
+		batch = batching(environment, stateDriver, roblox),
 	}
 end
 

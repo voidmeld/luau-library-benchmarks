@@ -32,17 +32,18 @@ type Effective = "Touch" | "Gamepad" | "KeyboardAndMouse"
 
 local function dragRules(world: Types.Engine, sheet: S.Node)
 	local Enum = world.types.Enum
-	Theme.rule(world, sheet, "." .. DRAG.held, { TextTransparency = 1 })
-	Theme.rule(world, sheet, "." .. DRAG.tooltip, Theme.plate "surfaceStrong")
-	Theme.rule(world, sheet, `.{DRAG.tooltip}::UICorner`, Theme.corner(world, DRAG.radius))
-	Theme.rule(world, sheet, `.{DRAG.tooltip}::UIStroke`, {
+	local rule = Theme.ruler(world, sheet)
+	rule("." .. DRAG.held, { TextTransparency = 1 })
+	rule("." .. DRAG.tooltip, Theme.plate "surfaceStrong")
+	rule(`.{DRAG.tooltip}::UICorner`, Theme.corner(world, DRAG.radius))
+	rule(`.{DRAG.tooltip}::UIStroke`, {
 		Color = Theme.token "hairline",
 		Transparency = DRAG.stroke,
 		Thickness = 1,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		BorderStrokePosition = Enum.BorderStrokePosition.Inner,
 	})
-	Theme.rule(world, sheet, "." .. DRAG.accepted, { Color = Theme.token "accent" })
+	rule("." .. DRAG.accepted, { Color = Theme.token "accent" })
 end
 
 return function(

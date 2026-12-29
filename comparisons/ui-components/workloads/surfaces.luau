@@ -54,20 +54,8 @@ local function facts(world: Types.World, label: string, node: Node?): string
 			table.insert(rows, "align=" .. tostring(node:GetStyled "TextXAlignment"))
 		end
 	end
-	if node:IsA "GuiObject" then
-		local transparency = node:GetStyled "BackgroundTransparency"
-		table.insert(rows, "bgAlpha=" .. S.number(transparency, 3))
-		if type(transparency) == "number" and transparency < 1 then
-			table.insert(rows, "bg=" .. S.rgb(world, node:GetStyled "BackgroundColor3"))
-		end
-	end
-	if world.layout and node:IsA "GuiBase2d" then
-		local at, size = S.vector2(world, node.AbsolutePosition), S.vector2(world, node.AbsoluteSize)
-		table.insert(
-			rows,
-			`at={S.rounded(at.X, 0)},{S.rounded(at.Y, 0)} extent={S.rounded(size.X, 0)}x{S.rounded(size.Y, 0)}`
-		)
-	end
+	if node:IsA "GuiObject" then S.plate(world, node, rows) end
+	if world.layout and node:IsA "GuiBase2d" then table.insert(rows, S.extent(world, node)) end
 	return table.concat(rows, " ")
 end
 

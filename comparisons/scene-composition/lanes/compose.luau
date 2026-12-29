@@ -60,15 +60,7 @@ local function create(environment: Environment.Environment): Types.Driver
 		value = value,
 		node = node,
 		event = function(name: string): unknown return compose.event(name) end,
-		counterState = function(initial: number): Types.CounterState
-			local source = value(initial)
-			return {
-				node = node("TextLabel", {
-					Text = source.bind(function(current: number): unknown return tostring(current) end),
-				}),
-				write = source.write,
-			}
-		end,
+		counterState = function(initial: number): Types.CounterState return Rows.counter(node, value(initial)) end,
 		keyed = function(list: Types.Source<{ Types.Row }>): unknown
 			return compose.keyed {
 				from = list.binding :: Core.Value<{ Types.Row }>,

@@ -37,14 +37,7 @@ local function create(environment: Environment.Environment): Types.Driver
 			return function(): number return math.round(moved()) end
 		end,
 		counterState = function(initial: number): Types.CounterState
-			local text = scope.value(initial)
-			return {
-				node = scope.node(
-					"TextLabel",
-					{ Text = text.bind(function(current: number): unknown return tostring(current) end) }
-				),
-				write = text.write,
-			}
+			return Rows.counter(scope.node, scope.value(initial))
 		end,
 		value = function<T>(initial: T): Types.Source<T>
 			local source = vide.source(initial)

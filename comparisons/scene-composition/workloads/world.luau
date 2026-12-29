@@ -59,10 +59,8 @@ local scene3d: Workload = {
 				end
 				context.env.drain()
 			end,
-			snapshot = function(_state: WorldPlain, context: PlainContext): string
-				return context.env.snapshot(context.container, { "Name", "Position", "Transparency" })
-			end,
-			release = function(state: WorldPlain, _context: PlainContext) PlainSupport.destroyAll(state.made) end,
+			snapshot = PlainSupport.snapshot { "Name", "Position", "Transparency" },
+			release = PlainSupport.releaseMade,
 		},
 	},
 	unsupported = {},

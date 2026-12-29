@@ -4,12 +4,6 @@ local Types = require "../types"
 local S = require "./support"
 local Theme = require "./plain-theme"
 local Roblox = require "@verify/src/roblox"
-type FieldEvents = {
-	Focused: Roblox.Signal<>,
-	FocusLost: Roblox.Signal<boolean, unknown>,
-	IsFocused: (FieldEvents) -> boolean,
-}
-type Pressed = { KeyCode: unknown }
 type LastInput = { GetLastInputType: (LastInput) -> unknown }
 type Line = { y: number, x: number, text: string }
 export type Pooled = { row: S.Node, label: S.Node, index: number }
@@ -306,13 +300,11 @@ local function gridNavigation(
 			if keyed() then keep(hits[index]) end
 		end
 	end
-	local connection = service:GetPropertyChangedSignal("SelectedObject"):Connect(follow)
+	local stop = S.onSelected(world, follow)
 	follow()
-	return function() connection:Disconnect() end
+	return stop
 end
 
-local function field(value: unknown): FieldEvents return value :: FieldEvents end
-local function keyCode(value: unknown): unknown return (value :: Pressed).KeyCode end
 return {
 	EDGE = EDGE,
 	GAP = GAP,
@@ -333,6 +325,4 @@ return {
 	card = card,
 	cardFacts = cardFacts,
 	gridNavigation = gridNavigation,
-	field = field,
-	keyCode = keyCode,
 }

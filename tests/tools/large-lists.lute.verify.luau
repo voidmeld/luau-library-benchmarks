@@ -26,6 +26,26 @@ local function context(): Types.Context
 	}
 end
 
+local function rewriteLabel(position: number): string
+	local host = context()
+	local case = Lists.caseFor("rows-update-every-10th", Plain.create)
+	local state = case.prepare(host)
+	case.run(state, host)
+	local frame = host.env.children(host.env.children(host.container)[1])[position]
+	local rewritten = 0
+	for _, child in host.env.children(frame) do
+		if host.env.get(child, "LayoutOrder") == 2 then
+			child.Text = host.env.get(child, "Text")
+			rewritten += 1
+		end
+	end
+	expect(rewritten):toBe(1)
+	local ok, problem = pcall(function() case.snapshot(state, host) end)
+	case.release(state, host)
+	expect(ok):toBe(false)
+	return tostring(problem)
+end
+
 describe("Large game list workloads", function()
 	it("checks each plain workload against its tree, work counts and teardown", function()
 		expect(#Lists.all):toBe(8)
@@ -45,41 +65,15 @@ describe("Large game list workloads", function()
 		end
 	end)
 
-	it("rejects a redundant write to an unchanged label", function()
-		local host = context()
-		local case = Lists.caseFor("rows-update-every-10th", Plain.create)
-		local state = case.prepare(host)
-		case.run(state, host)
-		local root = host.env.children(host.container)[1]
-		local frame = host.env.children(root)[2]
-		local children = host.env.children(frame)
-		local label = children[1]
-		for _, child in children do
-			if host.env.get(child, "LayoutOrder") == 2 then label = child end
-		end
-		local ok, problem = pcall(function()
-			label.Text = host.env.get(label, "Text")
-			case.snapshot(state, host)
-		end)
-		case.release(state, host)
-		expect(ok):toBe(false)
-		expect(tostring(problem)):toContain "wrote an unchanged row property"
-	end)
+	it(
+		"rejects a redundant write to an unchanged label",
+		function() expect(rewriteLabel(2)):toContain "wrote an unchanged row property" end
+	)
 
-	it("rejects a second write to a changed label", function()
-		local host = context()
-		local case = Lists.caseFor("rows-update-every-10th", Plain.create)
-		local state = case.prepare(host)
-		case.run(state, host)
-		local frame = host.env.children(host.env.children(host.container)[1])[1]
-		for _, child in host.env.children(frame) do
-			if host.env.get(child, "LayoutOrder") == 2 then child.Text = host.env.get(child, "Text") end
-		end
-		local ok, problem = pcall(function() case.snapshot(state, host) end)
-		case.release(state, host)
-		expect(ok):toBe(false)
-		expect(tostring(problem)):toContain "changed property must be written exactly once"
-	end)
+	it(
+		"rejects a second write to a changed label",
+		function() expect(rewriteLabel(1)):toContain "changed property must be written exactly once" end
+	)
 
 	it("defers module execution and uses a separate module cache for each cold sample", function()
 		local previous: Upstream.Mode = Upstream.mode()

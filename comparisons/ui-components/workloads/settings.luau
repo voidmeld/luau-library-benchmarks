@@ -116,12 +116,7 @@ table.insert(workloads, {
 					Size = UDim2.fromScale(1, 0),
 					AutomaticSize = Enum.AutomaticSize.Y,
 				})
-				local row = S.create(world, "UIListLayout", "UIListLayout", slider, {
-					FillDirection = Enum.FillDirection.Horizontal,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 8),
-				})
-				row.VerticalAlignment = Enum.VerticalAlignment.Center
+				S.list(world, slider, "UIListLayout", 8, true)
 				local track = S.create(world, "Frame", "Track", slider, {
 					BackgroundTransparency = 1,
 					Size = UDim2.fromOffset(0, 44),
@@ -252,17 +247,10 @@ table.insert(workloads, {
 		end
 		local names =
 			{ "Settings", "Track", "Rail", "Fill", "ThumbStop", "Thumb", "Value", "low", "high", "SelectionFill" }
-		for i = 1, 10 do
-			table.insert(names, "Toggle" .. i)
-		end
-		for i = 1, 4 do
-			table.insert(names, "Slider" .. i)
-		end
-		for i = 1, 3 do
-			table.insert(names, "Picker" .. i)
-		end
-		for i = 1, 17 do
-			table.insert(names, "Value" .. i)
+		for order, prefix in { "Toggle", "Slider", "Picker", "Value" } do
+			for i = 1, ({ 10, 4, 3, 17 })[order] do
+				table.insert(names, prefix .. i)
+			end
 		end
 		return {
 			step = function(index: number)

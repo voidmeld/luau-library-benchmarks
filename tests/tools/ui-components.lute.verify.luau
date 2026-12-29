@@ -11,6 +11,15 @@ local Report = require "../../comparisons/ui-components/report"
 local Roblox = require "@verify/src/roblox"
 local describe, it, expect = Test.describe, Test.it, Test.expect
 
+local LANES: { Types.Lane } = { "plain", "facet" }
+
+local function noFacet(): Types.Node error("plain fixture entered Facet", 0) end
+
+local function expectReleased(world: Headless.Headless, before: Headless.Census)
+	expect(world.census().live):toBe(before.live)
+	expect(world.census().connections):toBe(before.connections)
+end
+
 local function workload(id: string): Types.Workload
 	for _, candidate in Workloads.all do
 		if candidate.id == id then return candidate end
@@ -83,17 +92,12 @@ describe("ui components", function()
 			world.guiService = gui
 			local before = world.census()
 			local calls = 0
-			local stop = S.mount(
-				world,
-				"plain",
-				function(): Types.Node error("plain fixture entered Facet", 0) end,
-				function(screen)
-					S.button(world, screen, "KeyboardTarget", "Activate", function()
-						calls += 1
-					end)
-					S.create(world, "TextBox", "Field", screen)
-				end
-			)
+			local stop = S.mount(world, "plain", noFacet, function(screen)
+				S.button(world, screen, "KeyboardTarget", "Activate", function()
+					calls += 1
+				end)
+				S.create(world, "TextBox", "Field", screen)
+			end)
 			local button = S.find(world, "KeyboardTarget")
 			local context = S.find(world, "PlainKeyboardActivation")
 			local action = assert(context:FindFirstChild "Activate")
@@ -118,8 +122,7 @@ describe("ui components", function()
 			world.fire(action, "Pressed")
 			expect(calls):toBe(1)
 			stop()
-			expect(world.census().live):toBe(before.live)
-			expect(world.census().connections):toBe(before.connections)
+			expectReleased(world, before)
 			gui:Destroy()
 			world.dispose()
 		end
@@ -149,16 +152,11 @@ describe("ui components", function()
 		local world = Headless.create { native = true, lane = "plain" }
 		local before = world.census()
 		local extra: Types.Node? = nil
-		local stop = S.mount(
-			world,
-			"plain",
-			function(): Types.Node error("plain fixture entered Facet", 0) end,
-			function(screen, sheet)
-				S.text(world, screen, "Note", "Hello", nil, "caption")
-				S.button(world, screen, "Go", "Go", function() end)
-				extra = Theme.rule(world, assert(sheet), ".pl-extra", { TextColor3 = Theme.token "accent" })
-			end
-		)
+		local stop = S.mount(world, "plain", noFacet, function(screen, sheet)
+			S.text(world, screen, "Note", "Hello", nil, "caption")
+			S.button(world, screen, "Go", "Go", function() end)
+			extra = Theme.rule(world, assert(sheet), ".pl-extra", { TextColor3 = Theme.token "accent" })
+		end)
 		for _ = 1, 30 do
 			world.frame()
 		end
@@ -179,8 +177,7 @@ describe("ui components", function()
 		expect(S.observe(world, { "Go" })):toContain "Go: shown text=Go ink=236,239,245 alpha=0.000 size=18.0 font=BuilderSans/Regular/Normal bgAlpha=0.000 bg=49,54,69"
 		stop()
 		world.frame()
-		expect(world.census().live):toBe(before.live)
-		expect(world.census().connections):toBe(before.connections)
+		expectReleased(world, before)
 		world.dispose()
 	end)
 
@@ -202,9 +199,7 @@ describe("ui components", function()
 
 	it("inventory parity rejects an activation that does not reach either lane", function()
 		local subject = workload "inventory-500"
-		local lanes: { Types.Lane } = { "plain", "facet" }
-		for _, lane in lanes do
-			assert(lane == "plain" or lane == "facet")
+		for _, lane in LANES do
 			local world = Headless.create { lane = lane }
 			world.fire = function() end
 			local scene = subject.prepare(world, lane)
@@ -218,9 +213,7 @@ describe("ui components", function()
 
 	it("short toast expiry keeps one-shot expiry and teardown in both lanes", function()
 		local subject = workload "toast-stream-4"
-		local lanes: { Types.Lane } = { "plain", "facet" }
-		for _, lane in lanes do
-			assert(lane == "plain" or lane == "facet")
+		for _, lane in LANES do
 			local world = Headless.create { lane = lane }
 			world.toastDuration = 0.05
 			local before = world.census()
@@ -250,9 +243,7 @@ describe("ui components", function()
 
 	it("headless D-pad input moves native selection through every grid cell in both lanes", function()
 		local subject = workload "gamepad-grid-6x6"
-		local lanes: { Types.Lane } = { "plain", "facet" }
-		for _, lane in lanes do
-			assert(lane == "plain" or lane == "facet")
+		for _, lane in LANES do
 			local world = Headless.create { native = true, gamepad = subject.nativeSelection, lane = lane }
 			local before = world.census()
 			local scene = subject.prepare(world, lane)
@@ -278,17 +269,14 @@ describe("ui components", function()
 			expect(delivered):toBe(subject.iterations)
 			connection:Disconnect()
 			scene.stop()
-			expect(world.census().live):toBe(before.live)
-			expect(world.census().connections):toBe(before.connections)
+			expectReleased(world, before)
 			world.dispose()
 		end
 	end)
 
 	it("grid parity rejects dropped D-pad input in both lanes", function()
 		local subject = workload "gamepad-grid-6x6"
-		local lanes: { Types.Lane } = { "plain", "facet" }
-		for _, lane in lanes do
-			assert(lane == "plain" or lane == "facet")
+		for _, lane in LANES do
 			local world = Headless.create { native = true, gamepad = subject.nativeSelection, lane = lane }
 			local scene = subject.prepare(world, lane)
 			world.key = function() end

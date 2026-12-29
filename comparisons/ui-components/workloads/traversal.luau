@@ -6,9 +6,9 @@ local Theme = require "./plain-theme"
 local Roblox = require "@verify/src/roblox"
 local workloads: { Types.Workload } = {}
 type Point = { X: number, Y: number }
-type Dragged = { DragStart: Roblox.Signal<unknown>, DragContinue: Roblox.Signal<unknown> }
 
-local rowCell = require "./row-cell"
+local Inputs = require "./inputs"
+local Rows = require "./row-cell"
 
 table.insert(workloads, {
 	id = "drag-reorder-100",
@@ -24,7 +24,7 @@ table.insert(workloads, {
 		local nodes: { S.Node } = {}
 		local detectors: { S.Node } = {}
 		local controls: { indexOfKey: ((number) -> number?)? } = {}
-		local cleanups: { () -> () } = {}
+		local owned: Inputs.Owned = { cleanups = {} }
 		local function reorder(keys: { number }, slot: number)
 			assert(#keys == 1, "this task moves one row")
 			local updated = table.clone(rows)
@@ -57,19 +57,12 @@ table.insert(workloads, {
 		end, function(screen, sheet)
 			local Enum, UDim2 = world.types.Enum, world.types.UDim2
 			Theme.dividers(world, sheet)
-			local list = S.create(world, "ScrollingFrame", "ReorderList", nil, {
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				Selectable = true,
-				ClipsDescendants = true,
-				ScrollingDirection = Enum.ScrollingDirection.Y,
-				AutomaticCanvasSize = Enum.AutomaticSize.None,
-				Size = UDim2.fromOffset(width, viewport),
-				CanvasSize = UDim2.fromOffset(0, count * size),
-			})
-			list.SelectionGroup = true
-			list.ScrollBarThickness = 6
-			local items = S.blank(world, "Items", list, UDim2.fromScale(1, 1))
+			local list, items = Rows.scroller(
+				world,
+				"ReorderList",
+				UDim2.fromOffset(width, viewport),
+				UDim2.fromOffset(0, count * size)
+			)
 			local feedback = S.blank(world, "ReorderFeedback", list, UDim2.fromScale(1, 1))
 			feedback.ZIndex = 1000
 			local frames: { [number]: S.Node } = {}
@@ -261,7 +254,7 @@ table.insert(workloads, {
 			bind("ReorderCancel", { Enum.KeyCode.Escape, Enum.KeyCode.ButtonB }, 400, function() finish(false) end)
 			for i = 1, count do
 				local frame, content, hit =
-					rowCell(world, items, i, UDim2.new(1, 0, 0, size), UDim2.fromOffset(0, (i - 1) * size))
+					Rows.cell(world, items, i, UDim2.new(1, 0, 0, size), UDim2.fromOffset(0, (i - 1) * size))
 				local row = S.text(world, content, "ReorderRow" .. i, `Task {i}`)
 				row.Size = UDim2.fromScale(1, 1)
 				row.AutomaticSize = Enum.AutomaticSize.None
@@ -285,25 +278,20 @@ table.insert(workloads, {
 					local move = moving
 					if move and move.id == i and not move.keyboard then follow(position) end
 				end
-				local signals = (detector :: unknown) :: Dragged
+				local signals = Inputs.dragged(detector)
 				signals.DragStart:Connect(function(position: unknown)
 					origin, dragged = S.vector2(world, position), false
 				end)
 				signals.DragContinue:Connect(function(position: unknown) continue(S.vector2(world, position)) end)
-				local ended = (detector :: unknown) :: { DragEnd: Roblox.Signal<unknown> }
-				ended.DragEnd:Connect(function(position: unknown)
+				signals.DragEnd:Connect(function(position: unknown)
 					if position ~= nil and origin ~= nil and not dragged then continue(S.vector2(world, position)) end
 					origin = nil
 					local move = moving
 					if move and move.id == i and not move.keyboard then finish(true) end
 				end)
 			end
-			local gui = world.guiService
-			if gui then
-				local connection = gui:GetPropertyChangedSignal("SelectedObject"):Connect(sync)
-				table.insert(cleanups, function() connection:Disconnect() end)
-			end
-			table.insert(cleanups, function()
+			table.insert(owned.cleanups, S.onSelected(world, sync))
+			table.insert(owned.cleanups, function()
 				finish(false)
 				halt()
 			end)
@@ -322,9 +310,7 @@ table.insert(workloads, {
 		local retained = table.clone(nodes)
 		local expected = table.clone(rows)
 		local function stop()
-			for index = #cleanups, 1, -1 do
-				cleanups[index]()
-			end
+			Inputs.release(owned)
 			mounted()
 		end
 		return {

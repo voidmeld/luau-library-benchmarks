@@ -13,7 +13,7 @@ export type Held = { GetState: (Held) -> boolean, Released: Roblox.Signal<> }
 export type Dragged = {
 	DragStart: Roblox.Signal<unknown>,
 	DragContinue: Roblox.Signal<unknown>,
-	DragEnd: Roblox.Signal<>,
+	DragEnd: Roblox.Signal<unknown>,
 }
 export type Point = { X: number, Y: number }
 export type Option = { value: string, label: string }
@@ -44,42 +44,38 @@ local REPEAT = table.freeze { delay = 0.4, interval = 0.1, burst = 5 }
 
 local function segmentRules(world: Types.Engine, sheet: S.Node)
 	local radius = Theme.radius.control + 2
-	Theme.rule(world, sheet, "." .. SEGMENTED, Theme.plate "control")
-	Theme.rule(world, sheet, `.{SEGMENTED}::UICorner`, Theme.corner(world, radius))
-	Theme.rule(world, sheet, `.{SEGMENTED}::UIPadding`, Theme.padding(world, SEGMENT_INSET, SEGMENT_INSET))
-	Theme.rule(
-		world,
-		sheet,
-		"." .. SEGMENT,
-		{ BackgroundTransparency = 1, TextColor3 = Theme.token "contentSecondary" }
-	)
-	Theme.rule(world, sheet, `.{SEGMENT}::UICorner`, Theme.corner(world, radius - SEGMENT_INSET))
-	Theme.rule(world, sheet, "." .. SELECTION_FILL, Theme.plate "accent")
-	Theme.rule(world, sheet, `.{SELECTION_FILL}::UICorner`, Theme.corner(world, radius - SEGMENT_INSET))
-	Theme.rule(world, sheet, `.{SEGMENT}:Hover`, {
+	local rule = Theme.ruler(world, sheet)
+	rule("." .. SEGMENTED, Theme.plate "control")
+	rule(`.{SEGMENTED}::UICorner`, Theme.corner(world, radius))
+	rule(`.{SEGMENTED}::UIPadding`, Theme.padding(world, SEGMENT_INSET, SEGMENT_INSET))
+	rule("." .. SEGMENT, { BackgroundTransparency = 1, TextColor3 = Theme.token "contentSecondary" })
+	rule(`.{SEGMENT}::UICorner`, Theme.corner(world, radius - SEGMENT_INSET))
+	rule("." .. SELECTION_FILL, Theme.plate "accent")
+	rule(`.{SELECTION_FILL}::UICorner`, Theme.corner(world, radius - SEGMENT_INSET))
+	rule(`.{SEGMENT}:Hover`, {
 		BackgroundTransparency = 0,
 		BackgroundColor3 = Theme.token "controlHover",
 		TextColor3 = Theme.token "content",
 	})
-	Theme.rule(world, sheet, `.{SEGMENT}:Press`, {
+	rule(`.{SEGMENT}:Press`, {
 		BackgroundTransparency = 0,
 		BackgroundColor3 = Theme.token "controlPressed",
 		TextColor3 = Theme.token "content",
 	})
-	Theme.rule(world, sheet, "." .. CURRENT, {
+	rule("." .. CURRENT, {
 		BackgroundTransparency = 0,
 		BackgroundColor3 = Theme.token "accent",
 		TextColor3 = Theme.token "onAccent",
 	})
-	Theme.rule(world, sheet, `.{CURRENT}:Hover`, {
+	rule(`.{CURRENT}:Hover`, {
 		BackgroundColor3 = Theme.token "accent",
 		TextColor3 = Theme.token "onAccent",
 	})
-	Theme.rule(world, sheet, `.{CURRENT}:Press`, {
+	rule(`.{CURRENT}:Press`, {
 		BackgroundColor3 = Theme.token "accent",
 		TextColor3 = Theme.token "onAccent",
 	})
-	Theme.rule(world, sheet, `.{SLIDES} > .{CURRENT}`, { BackgroundTransparency = 1 })
+	rule(`.{SLIDES} > .{CURRENT}`, { BackgroundTransparency = 1 })
 end
 
 local function repeater(world: Types.Engine, holding: () -> boolean, fire: () -> (), stop: () -> ()): Roblox.Connection
@@ -116,7 +112,7 @@ local function segmented(
 	initial: string,
 	chosen: (string) -> ()
 ): Segmented
-	local Enum, UDim, UDim2, Vector2 = world.types.Enum, world.types.UDim, world.types.UDim2, world.types.Vector2
+	local Enum, UDim2, Vector2 = world.types.Enum, world.types.UDim2, world.types.Vector2
 	local track = S.create(world, "ScrollingFrame", name, nil, {
 		Size = UDim2.new(1, 0, 0, 44 + 2 * SEGMENT_INSET),
 		ScrollingDirection = Enum.ScrollingDirection.X,
@@ -129,11 +125,7 @@ local function segmented(
 	track.ScrollBarThickness = 0
 	track.HorizontalScrollBarInset = Enum.ScrollBarInset.None
 	track:AddTag(SEGMENTED)
-	local layout = S.create(world, "UIListLayout", "UIListLayout", track, {
-		FillDirection = Enum.FillDirection.Horizontal,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 4),
-	})
+	local layout = S.list(world, track, "UIListLayout", 4)
 	layout.HorizontalFlex = Enum.UIFlexAlignment.Fill
 	local segments: { [string]: S.Node } = {}
 	local limits: { S.Node } = {}
@@ -349,10 +341,7 @@ local function adjustment(
 		if cancelling then cancelling.Enabled = now end
 		if not now then release() end
 	end
-	if gui then
-		local connection = gui:GetPropertyChangedSignal("SelectedObject"):Connect(refresh)
-		table.insert(owned.cleanups, function() connection:Disconnect() end)
-	end
+	table.insert(owned.cleanups, S.onSelected(world, refresh))
 	table.insert(owned.cleanups, release)
 	refresh()
 	return { refresh = refresh }

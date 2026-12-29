@@ -39,13 +39,9 @@ table.insert(workloads, {
 		local sheet: Types.Node? = nil
 		local stop = S.mount(world, lane, function()
 			local Compose, Host, controls = world.Compose, world.Host, assert(UI)
-			local children: { Types.Node } = {}
-			for i = 1, 200 do
-				table.insert(
-					children,
-					controls.Button("Themed" .. i) { label = `Action {i}`, onActivate = function() end }
-				)
-			end
+			local children = S.each(200, function(i: number): Types.Node
+				return controls.Button("Themed" .. i) { label = `Action {i}`, onActivate = function() end }
+			end)
 			sheet = world.Facet.themes.createStyleSheet(world.runtime, assert(theme), { types = world.types })
 			local content: { Types.Child } = {
 				sheet,

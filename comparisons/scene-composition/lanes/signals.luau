@@ -174,16 +174,7 @@ local function create(environment: Environment.Environment): Types.Driver
 			value = value,
 			node = node,
 			event = event,
-			counterState = function(initial: number): Types.CounterState
-				local source = value(initial)
-				return {
-					node = node(
-						"TextLabel",
-						{ Text = source.bind(function(n: number): unknown return tostring(n) end) }
-					),
-					write = source.write,
-				}
-			end,
+			counterState = function(initial: number): Types.CounterState return Rows.counter(node, value(initial)) end,
 			keyed = function(list: Types.Source<{ Types.Row }>): unknown
 				local key = {}
 				childrenBindings[key] = function(parent: Environment.Instance)

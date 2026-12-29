@@ -5,6 +5,7 @@ local S = require "./support"
 local Theme = require "./plain-theme"
 local workloads: { Types.Workload } = {}
 local Collections = require "./collections"
+local Inputs = require "./inputs"
 local label = Collections.label
 table.insert(workloads, {
 	id = "inventory-" .. Collections.INVENTORY_SLOTS,
@@ -46,20 +47,16 @@ table.insert(workloads, {
 			return UI.VirtualGrid "Inventory"(spec)
 		end, function(screen, styles)
 			local UDim2 = world.types.UDim2
-			Theme.rule(world, styles, "." .. Collections.TAGS.row, Theme.plate "control")
-			Theme.rule(world, styles, `.{Collections.TAGS.row}::UICorner`, Theme.corner(world, 8))
-			Theme.rule(world, styles, `.{Collections.TAGS.row}::UIStroke`, {
+			local rule = Theme.ruler(world, styles)
+			rule("." .. Collections.TAGS.row, Theme.plate "control")
+			rule(`.{Collections.TAGS.row}::UICorner`, Theme.corner(world, 8))
+			rule(`.{Collections.TAGS.row}::UIStroke`, {
 				Color = Theme.token "surface",
 				Thickness = 1,
 				Transparency = 0,
 				BorderStrokePosition = world.types.Enum.BorderStrokePosition.Inner,
 			})
-			Theme.rule(
-				world,
-				styles,
-				`.{Collections.TAGS.row}.{Theme.tags.selected}`,
-				{ BackgroundColor3 = Theme.token "controlSelected" }
-			)
+			rule(`.{Collections.TAGS.row}.{Theme.tags.selected}`, { BackgroundColor3 = Theme.token "controlSelected" })
 			local rows = math.ceil(Collections.INVENTORY_SLOTS / columns)
 			local root = Collections.collection(world, screen, "Inventory", 640, 480)
 			root.CanvasSize = UDim2.fromOffset(
@@ -231,7 +228,7 @@ table.insert(workloads, {
 					end
 				end
 			end
-			local events = Collections.field(input)
+			local events = Inputs.field(input)
 			local contexts: { S.Node } = {}
 			local function edit(active: boolean)
 				editing = active
@@ -257,7 +254,7 @@ table.insert(workloads, {
 			end)
 			events.FocusLost:Connect(function(_entered: boolean, pressed: unknown)
 				local key = if type(pressed) == "table" or type(pressed) == "userdata"
-					then Collections.keyCode(pressed)
+					then Inputs.facts(pressed).KeyCode
 					else nil
 				if key == Enum.KeyCode.Escape or key == Enum.KeyCode.ButtonB then
 					cancel()

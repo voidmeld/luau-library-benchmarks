@@ -17,13 +17,7 @@ local function textState(world: Types.Engine, name: string): string?
 		elseif S.simulated(world) or type(alpha) ~= "number" then "fading"
 		else string.format("alpha=%.2f", alpha)
 	local facts = { `{name}: text={tostring(node.Text)} {state}` }
-	if world.layout then
-		local at, size = S.vector2(world, node.AbsolutePosition), S.vector2(world, node.AbsoluteSize)
-		table.insert(
-			facts,
-			`at={S.rounded(at.X, 0)},{S.rounded(at.Y, 0)} extent={S.rounded(size.X, 0)}x{S.rounded(size.Y, 0)}`
-		)
-	end
+	if world.layout then table.insert(facts, S.extent(world, node)) end
 	return table.concat(facts, " ")
 end
 

@@ -35,11 +35,7 @@ local function describe(world: Types.Engine, node: S.Node, unplaced: boolean?): 
 	if type(transparency) == "number" and transparency < 1 then
 		table.insert(facts, `bg={S.rgb(world, node:GetStyled "BackgroundColor3")}`)
 	end
-	if world.layout and not unplaced then
-		local at, size = S.vector2(world, node.AbsolutePosition), S.vector2(world, node.AbsoluteSize)
-		table.insert(facts, `at={S.rounded(at.X, 0)},{S.rounded(at.Y, 0)}`)
-		table.insert(facts, `extent={S.rounded(size.X, 0)}x{S.rounded(size.Y, 0)}`)
-	end
+	if world.layout and not unplaced then table.insert(facts, S.extent(world, node)) end
 	return table.concat(facts, " ")
 end
 

@@ -96,14 +96,7 @@ local function create(environment: Environment.Environment): Types.Driver
 		end,
 		event = function(name: string): unknown return roact.Event[name] end,
 		counterState = function(initial: number): Types.CounterState
-			local source = value(initial)
-			return {
-				node = roact.createElement(
-					"TextLabel",
-					{ Text = source.bind(function(n: number): unknown return tostring(n) end) }
-				),
-				write = source.write,
-			}
+			return Rows.counter(scope.node, scope.value(initial))
 		end,
 		keyed = function(list: Types.Source<{ Types.Row }>): unknown
 			return reactive(list, function(rows: { Types.Row }): unknown

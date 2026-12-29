@@ -2,7 +2,8 @@
 --!optimize 2
 local Types = require "../types"
 local S = require "./support"
-local rowCell = require "./row-cell"
+local Inputs = require "./inputs"
+local Rows = require "./row-cell"
 local workloads: { Types.Workload } = {}
 table.insert(workloads, {
 	id = "gamepad-grid-6x6",
@@ -21,7 +22,7 @@ table.insert(workloads, {
 		local width = (viewport - 2 * edge - (columns - 1) * gap) / columns
 		local rows: { S.Node } = {}
 		local hits: { S.Node } = {}
-		local cleanups: { () -> () } = {}
+		local owned: Inputs.Owned = { cleanups = {} }
 		local focusFirst: () -> () = function() end
 		local current, expected = 1, 1
 		for i = 1, count do
@@ -47,23 +48,16 @@ table.insert(workloads, {
 			}
 		end, function(screen)
 			local Enum, UDim2 = world.types.Enum, world.types.UDim2
-			local grid = S.create(world, "ScrollingFrame", "SelectionGrid", nil, {
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				Selectable = true,
-				ClipsDescendants = true,
-				ScrollingDirection = Enum.ScrollingDirection.Y,
-				AutomaticCanvasSize = Enum.AutomaticSize.None,
-				Size = UDim2.fromOffset(viewport, viewport),
-				CanvasSize = UDim2.fromOffset(0, math.ceil(count / columns) * (size + gap) - gap + 2 * edge),
-			})
-			grid.SelectionGroup = true
-			grid.ScrollBarThickness = 6
-			local items = S.blank(world, "Items", grid, UDim2.fromScale(1, 1))
+			local grid, items = Rows.scroller(
+				world,
+				"SelectionGrid",
+				UDim2.fromOffset(viewport, viewport),
+				UDim2.fromOffset(0, math.ceil(count / columns) * (size + gap) - gap + 2 * edge)
+			)
 			S.padding(world, items, edge, edge)
 			for i = 1, count do
 				local column, line = (i - 1) % columns, (i - 1) // columns
-				local row, content, hit = rowCell(
+				local row, content, hit = Rows.cell(
 					world,
 					items,
 					i,
@@ -134,7 +128,7 @@ table.insert(workloads, {
 			if gui then
 				local previous = gui.SelectedObject
 				local connection = gui:GetPropertyChangedSignal("SelectedObject"):Connect(sync)
-				table.insert(cleanups, function()
+				table.insert(owned.cleanups, function()
 					connection:Disconnect()
 					if gui.SelectedObject ~= nil and at() ~= nil then gui.SelectedObject = previous end
 				end)
@@ -152,9 +146,7 @@ table.insert(workloads, {
 			end
 		end
 		local function stop()
-			for index = #cleanups, 1, -1 do
-				cleanups[index]()
-			end
+			Inputs.release(owned)
 			mounted()
 		end
 		local function landed(): number?

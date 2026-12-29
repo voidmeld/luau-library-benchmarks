@@ -11,7 +11,7 @@ return {
 		{ match = "**/*.luau", lines = 500 },
 		{ match = "**", lines = 250 },
 	},
-	trees = { ["."] = 24900, comparisons = 20750, docs = 225, tests = 2125, tools = 1000 },
+	trees = { ["."] = 24600, comparisons = 20510, docs = 225, tests = 2090, tools = 975 },
 	literals = {
 		match = { "**/*.luau" },
 		minLines = 250,

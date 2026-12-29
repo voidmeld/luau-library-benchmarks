@@ -30,11 +30,11 @@ local BOUNDARY: { [string]: string } = {
 	["comparisons/ui-components/workloads/inputs.luau"] = NODE,
 	["comparisons/ui-components/workloads/modals.luau"] = NODE,
 	["comparisons/ui-components/workloads/native-motion.luau"] = NODE,
+	["comparisons/ui-components/workloads/plain-nodes.luau"] = NODE,
 	["comparisons/ui-components/workloads/preferences.luau"] = NODE,
 	["comparisons/ui-components/workloads/screens.luau"] = NODE,
 	["comparisons/ui-components/workloads/support.luau"] = NODE,
 	["comparisons/ui-components/workloads/surfaces.luau"] = NODE,
-	["comparisons/ui-components/workloads/traversal.luau"] = NODE,
 }
 
 local findings: { string } = {}

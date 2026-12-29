@@ -28,11 +28,10 @@ local lock: Lock = require "../dependencies.lock"
 
 local function sparseCheckout(dependency: Dependency, path: string): string?
 	local sparse = { "git", "-C", path, "sparse-checkout", "set", "--no-cone" }
-	for _, surface in dependency.surfaces do
-		table.insert(sparse, "/" .. surface)
-	end
-	for _, notice in dependency.notices do
-		table.insert(sparse, "/" .. notice)
+	for _, paths in { dependency.surfaces, dependency.notices } do
+		for _, entry in paths do
+			table.insert(sparse, "/" .. entry)
+		end
 	end
 	if not process.run(sparse).ok then return "benchmark sparse checkout could not be configured" end
 	return nil
@@ -49,27 +48,15 @@ local function git(path: string, arguments: { string }): (boolean, string)
 	return result.ok, trim(result.stdout)
 end
 
+local function isObjectId(value: string): boolean return #value == 40 and string.find(value, "%X") == nil end
+
 local function validateDefinition(dependency: Dependency): string?
 	if string.match(dependency.name, "^[a-z][a-z0-9%-]*$") == nil then return "name must match ^[a-z][a-z0-9%-]*$" end
 	if string.match(dependency.repository, "^https://github%.com/[%w_%-]+/[%w_%.%-]+%.git$") == nil then
 		return "repository must name an HTTPS GitHub repository without credentials"
 	end
-	if
-		string.match(
-			dependency.commit,
-			"^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$"
-		) == nil
-	then
-		return "commit must be a full 40-character object id"
-	end
-	if
-		string.match(
-			dependency.tree,
-			"^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$"
-		) == nil
-	then
-		return "tree must be a full 40-character object id"
-	end
+	if not isObjectId(dependency.commit) then return "commit must be a full 40-character object id" end
+	if not isObjectId(dependency.tree) then return "tree must be a full 40-character object id" end
 	if REVIEWED_RIGHTS[dependency.rights] ~= true then return "rights must name a reviewed license status" end
 	if #dependency.surfaces == 0 then return "surfaces must name at least one measured root" end
 	local seenRoots: { [string]: boolean } = {}
@@ -108,11 +95,10 @@ local function findings(dependency: Dependency, path: string): { string }
 	elseif status ~= "" then
 		table.insert(out, "cached checkout is dirty")
 	end
-	for _, root in dependency.surfaces do
-		if not fs.exists(path .. "/" .. root) then table.insert(out, root .. " is absent") end
-	end
-	for _, notice in dependency.notices do
-		if not fs.exists(path .. "/" .. notice) then table.insert(out, notice .. " is absent") end
+	for _, paths in { dependency.surfaces, dependency.notices } do
+		for _, entry in paths do
+			if not fs.exists(path .. "/" .. entry) then table.insert(out, entry .. " is absent") end
+		end
 	end
 	return out
 end
@@ -139,26 +125,12 @@ local function clone(dependency: Dependency, destination: string): string?
 	if not cloned.ok then return "clone failed; check repository availability and access" end
 	local sparseProblem = sparseCheckout(dependency, destination)
 	if sparseProblem then return sparseProblem end
-	local checkedOut = process.run {
-		"git",
-		"-C",
-		destination,
-		"checkout",
-		"--quiet",
-		"--detach",
-		dependency.commit,
-	}
-	if not checkedOut.ok then return "the locked commit is not reachable from the repository" end
-	local canonical = process.run {
-		"git",
-		"-C",
-		destination,
-		"remote",
-		"set-url",
-		"origin",
-		dependency.repository,
-	}
-	if not canonical.ok then return "the cache remote could not be canonicalized" end
+	if not git(destination, { "checkout", "--quiet", "--detach", dependency.commit }) then
+		return "the locked commit is not reachable from the repository"
+	end
+	if not git(destination, { "remote", "set-url", "origin", dependency.repository }) then
+		return "the cache remote could not be canonicalized"
+	end
 	local problems = findings(dependency, destination)
 	if #problems > 0 then return table.concat(problems, "; ") end
 	return nil

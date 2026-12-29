@@ -115,16 +115,7 @@ local function create(environment: Environment.Environment): Types.Driver
 			value = value,
 			node = node,
 			event = seam.OnEvent,
-			counterState = function(initial: number): Types.CounterState
-				local source = value(initial)
-				return {
-					node = node(
-						"TextLabel",
-						{ Text = source.bind(function(n: number): unknown return tostring(n) end) }
-					),
-					write = source.write,
-				}
-			end,
+			counterState = function(initial: number): Types.CounterState return Rows.counter(node, value(initial)) end,
 			spring = function(target: Types.Source<number>, offset: number): unknown
 				onSpring()
 				local spring = native:AddObject(
@@ -160,13 +151,7 @@ local function create(environment: Environment.Environment): Types.Driver
 					positions = result
 					return result
 				end)
-				local keyed = list.bind(function(rows: { Types.Row }): unknown
-					local result: { [Types.Row]: boolean } = {}
-					for _, row in rows do
-						result[row] = true
-					end
-					return result
-				end)
+				local keyed = list.bind(Rows.present)
 				local result = native:AddObject(
 					seam.ForPairs(
 						keyed,
@@ -187,20 +172,8 @@ local function create(environment: Environment.Environment): Types.Driver
 				return result
 			end,
 			rows = function(list: Types.Source<{ Types.ModelRow }>): unknown
-				local positions = list.bind(function(rows: { Types.ModelRow }): unknown
-					local result: { [number]: number } = {}
-					for index, row in rows do
-						result[row.id] = index
-					end
-					return result
-				end)
-				local keyed = list.bind(function(rows: { Types.ModelRow }): unknown
-					local result: { [Types.ModelRow]: boolean } = {}
-					for _, row in rows do
-						result[row] = true
-					end
-					return result
-				end)
+				local positions = list.bind(Rows.positions)
+				local keyed = list.bind(Rows.present)
 				local result = native:AddObject(
 					seam.ForPairs(
 						keyed,
@@ -229,20 +202,20 @@ local function create(environment: Environment.Environment): Types.Driver
 		mount = function(container: Environment.Instance, build: (Types.Scope) -> unknown): () -> ()
 			local native = seam.Scope()
 			local animated = false
+			local function release()
+				native:Destroy()
+				if animated then environment.step(0) end
+			end
 			local ok, detail = pcall(function()
 				local root = build(scopeFor(native, function() animated = true end))
 				seam.New(container, { [seam.Children] = { root } })
 				environment.drain()
 			end)
 			if not ok then
-				native:Destroy()
-				if animated then environment.step(0) end
+				release()
 				error(detail, 0)
 			end
-			return function()
-				native:Destroy()
-				if animated then environment.step(0) end
-			end
+			return release
 		end,
 		batch = function(run: () -> ())
 			seam.Batch(run)

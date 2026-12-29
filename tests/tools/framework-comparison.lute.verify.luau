@@ -26,6 +26,8 @@ local function framework(name: string): Frameworks.Framework
 	}
 end
 
+local PAIR = { framework "plain", framework "other" }
+
 local function subject(id: string?): Workloads.Workload
 	local case: Workloads.Case = {
 		prepare = function(): WorkloadTypes.State
@@ -166,10 +168,9 @@ describe("framework comparison", function()
 	it("page retention reports signed growth and requires its measurement", function()
 		local run = stored "open-close-retention"
 		local workloads = { subject "open-close-retention" }
-		local lanes = { framework "plain", framework "other" }
-		local _, missing = Report.markdown(run, workloads, lanes)
+		local _, missing = Report.markdown(run, workloads, PAIR)
 		expect(missing):toBe(false)
-		for _, lane in lanes do
+		for _, lane in PAIR do
 			table.insert(run.measurements, {
 				name = "open-close-retention/" .. lane.name .. "/memory/growth",
 				unit = "KiB",
@@ -177,7 +178,7 @@ describe("framework comparison", function()
 				samples = { -1, 0, -2 },
 			})
 		end
-		local markdown, complete = Report.markdown(run, workloads, lanes)
+		local markdown, complete = Report.markdown(run, workloads, PAIR)
 		expect(complete):toBe(true)
 		expect(markdown):toContain "| open-close-retention | plain | -1.000 |"
 	end)
@@ -197,14 +198,13 @@ describe("framework comparison", function()
 	it("comparison marks each workaround row and discloses its note", function()
 		local workload = subject()
 		workload.workarounds = { other = "The lane keeps a cache | outside the library mechanism." }
-		local lanes = { framework "plain", framework "other" }
-		local markdown, complete = Report.markdown(stored(), { workload }, lanes)
+		local markdown, complete = Report.markdown(stored(), { workload }, PAIR)
 		expect(complete):toBe(true)
 		expect(markdown):toContain "| fixture | 10 | other (workaround) | 20.000 | 20.000–20.000 | 2.00x |"
 		expect(markdown):toContain "| fixture | 10 | plain | 10.000 |"
 		expect(markdown):toContain "## Lane workarounds"
 		expect(markdown):toContain "- `other` on `fixture`: The lane keeps a cache \\| outside the library mechanism."
-		local plain = Report.markdown(stored(), { subject() }, lanes)
+		local plain = Report.markdown(stored(), { subject() }, PAIR)
 		expect(plain).never:toContain "(workaround)"
 		expect(plain).never:toContain "## Lane workarounds"
 	end)
@@ -243,12 +243,12 @@ describe("framework comparison", function()
 	it("comparison summary rejects missing supported measurements and floors zero heap baselines", function()
 		local run = stored()
 		table.remove(run.measurements)
-		local markdown, complete = Report.markdown(run, { subject() }, { framework "plain", framework "other" })
+		local markdown, complete = Report.markdown(run, { subject() }, PAIR)
 		expect(complete):toBe(false)
 		expect(markdown):toContain "missing evidence"
 		local zero = stored()
 		zero.measurements[4].samples = { 0, 0 }
-		local rendered, hasEvidence = Report.markdown(zero, { subject() }, { framework "plain", framework "other" })
+		local rendered, hasEvidence = Report.markdown(zero, { subject() }, PAIR)
 		expect(hasEvidence):toBe(true)
 		expect(rendered):toContain "| other | 20.000 | 20.000–20.000 | 2.00x | 50.000 | 50.00x |"
 		expect(rendered):toContain "| other | 1 | 1 | 2.00x | 50.00x | 2.00x | 50.00x |"
@@ -268,7 +268,7 @@ describe("framework comparison", function()
 		expect(#below.accepted):toBe(1)
 		local faster = stored()
 		faster.measurements[3].samples = { 5, 5 }
-		local markdown = Report.markdown(faster, { subject() }, { framework "plain", framework "other" })
+		local markdown = Report.markdown(faster, { subject() }, PAIR)
 		expect(markdown).never:toContain "below plain"
 		expect(markdown).never:toContain "Below plain"
 	end)
@@ -276,7 +276,7 @@ describe("framework comparison", function()
 	it("comparison leaves out a workload whose parity did not pass", function()
 		local run = stored()
 		table.remove(run.measurements, 1)
-		local markdown, complete = Report.markdown(run, { subject() }, { framework "plain", framework "other" })
+		local markdown, complete = Report.markdown(run, { subject() }, PAIR)
 		expect(complete):toBe(false)
 		expect(markdown):toContain "| fixture | 10 | other | missing evidence |"
 		expect(markdown).never:toContain "| fixture | 10 | other | 20.000 |"
@@ -294,11 +294,7 @@ describe("framework comparison", function()
 		expect(markdown):toContain "| other | 2 | 2 | 2.00x | 0.50x | — | — |"
 		expect(markdown):toContain "| absent | 0 | 0 | — | — | — | — |"
 		expect(markdown):toContain "0 for time (none) and 0 for heap (none)"
-		local paired = Report.markdown(
-			stored("fixture", "second"),
-			{ subject(), subject "second" },
-			{ framework "plain", framework "other" }
-		)
+		local paired = Report.markdown(stored("fixture", "second"), { subject(), subject "second" }, PAIR)
 		expect(paired):toContain "2 for time (`fixture`, `second`) and 2 for heap (`fixture`, `second`)"
 		expect(paired):toContain "| other | 2 | 2 | 2.00x | 0.50x | 2.00x | 0.50x |"
 	end)

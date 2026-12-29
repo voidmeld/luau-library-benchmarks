@@ -137,18 +137,10 @@ local function create(
 					return math.round(fusion.peek(moved))
 				end)
 			end,
-			counterState = function(initial: number): Types.CounterState
-				local text = value(initial)
-				return {
-					node = node("TextLabel", {
-						Text = text.bind(function(current: number): unknown return tostring(current) end),
-					}),
-					write = text.write,
-				}
-			end,
 			value = value,
 			node = node,
 			event = fusion.OnEvent,
+			counterState = function(initial: number): Types.CounterState return Rows.counter(node, value(initial)) end,
 			keyed = function(list: Types.Source<{ Types.Row }>): unknown
 				local positions: { [Types.Row]: number } = {}
 				local orderVersion = list.bind(function(rows: { Types.Row }): unknown
@@ -159,13 +151,7 @@ local function create(
 					positions = result
 					return result
 				end)
-				local keyed = list.bind(function(rows: { Types.Row }): unknown
-					local result: { [Types.Row]: boolean } = {}
-					for _, row in rows do
-						result[row] = true
-					end
-					return result
-				end)
+				local keyed = list.bind(Rows.present)
 				local function label(owner: Scope, row: Types.Row): unknown
 					return fusion.New(owner, "TextLabel") {
 						Text = tostring(row.id),
@@ -185,13 +171,7 @@ local function create(
 				)
 			end,
 			rows = function(list: Types.Source<{ Types.ModelRow }>): unknown
-				local positions = list.bind(function(rows: { Types.ModelRow }): unknown
-					local result: { [number]: number } = {}
-					for index, row in rows do
-						result[row.id] = index
-					end
-					return result
-				end)
+				local positions = list.bind(Rows.positions)
 				local function frame(owner: Scope, row: Types.ModelRow): unknown
 					local previous = 0
 					local position = fusion.Computed(owner, function(use: Use): unknown
@@ -201,19 +181,7 @@ local function create(
 					end)
 					return Rows.node(rowApi(owner), row, position)
 				end
-				local cached = if retainRows
-					then retained(
-						scope,
-						list.bind(function(rows: { Types.ModelRow }): unknown
-							local result: { [Types.ModelRow]: boolean } = {}
-							for _, row in rows do
-								result[row] = true
-							end
-							return result
-						end),
-						frame
-					)
-					else nil
+				local cached = if retainRows then retained(scope, list.bind(Rows.present), frame) else nil
 				return fusion.ForValues(
 					scope,
 					list.binding,

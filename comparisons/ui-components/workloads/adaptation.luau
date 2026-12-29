@@ -13,23 +13,10 @@ local POP_FRAMES = 2
 local POP = "hud-region-pop"
 local REST = "hud-region-rest"
 
-local HUB = {
-	"HubViewport",
-	"HubLayout",
-	"Subject",
-	"Body",
-	"Title",
-	"Caption",
-	"HubTasks",
-	"Objective",
-	"HubActions",
-	"HubAction1",
-	"HubAction2",
-	"HubAction3",
-	"HubAction4",
-	"HubAction5",
-	"HubAction6",
-}
+local HUB = { "HubViewport", "HubLayout", "Subject", "Body", "Title", "Caption", "HubTasks", "Objective", "HubActions" }
+for i = 1, 6 do
+	table.insert(HUB, "HubAction" .. i)
+end
 
 local FORMS = {
 	{ name = "RichStatus", label = "RichLabel", width = 600, text = "Health 100 | Ammo 30 | Shield 50" },
@@ -58,10 +45,9 @@ table.insert(workloads, {
 			local viewport = Host.Frame { Name = "HubViewport", Size = world.types.UDim2.fromOffset(390, 844) }
 			root = viewport
 			local environment = UI.environment(viewport)
-			local actions: { Types.Node } = {}
-			for i = 1, 6 do
-				table.insert(actions, UI.Button("HubAction" .. i) { label = `Task {i}`, onActivate = function() end })
-			end
+			local actions = S.each(6, function(i: number): Types.Node
+				return UI.Button("HubAction" .. i) { label = `Task {i}`, onActivate = function() end }
+			end)
 			local stack = UI.AdaptiveStack "HubLayout" {
 				axis = function(use: Types.Use) return if use(environment.isLandscape) then "x" else "y" end,
 				gap = 8,
@@ -104,10 +90,7 @@ table.insert(workloads, {
 		end)
 		local viewport = assert(root)
 		world.pin(viewport, 390, 844)
-		local retained: { S.Node } = {}
-		for i = 1, 6 do
-			retained[i] = S.find(world, "HubAction" .. i)
-		end
+		local retained = S.named(world, "HubAction", 6)
 		return {
 			step = function(index: number)
 				world.pin(viewport, if index % 2 == 1 then 844 else 390, if index % 2 == 1 then 390 else 844)

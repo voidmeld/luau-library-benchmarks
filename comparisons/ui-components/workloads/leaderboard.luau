@@ -26,46 +26,34 @@ local TABLE = table.freeze {
 	scrollBar = 6,
 }
 
+local function column(
+	id: string,
+	label: string,
+	prefix: string,
+	width: number,
+	read: (Player) -> string | number
+): Column
+	return { id = id, label = label, prefix = prefix, width = width, read = read }
+end
+
 local COLUMNS: { Column } = {
-	{
-		id = "name",
-		label = "Player",
-		prefix = "Name",
-		width = 200,
-		read = function(row: Player): string | number return row.name end,
-	},
-	{
-		id = "score",
-		label = "Score",
-		prefix = "Score",
-		width = 100,
-		read = function(row: Player): string | number return row.score end,
-	},
-	{
-		id = "wins",
-		label = "Wins",
-		prefix = "Wins",
-		width = 100,
-		read = function(row: Player): string | number return row.wins end,
-	},
+	column("name", "Player", "Name", 200, function(row: Player): string | number return row.name end),
+	column("score", "Score", "Score", 100, function(row: Player): string | number return row.score end),
+	column("wins", "Wins", "Wins", 100, function(row: Player): string | number return row.wins end),
 }
 
 local function tableRules(world: Types.Engine, sheet: S.Node)
-	Theme.rule(world, sheet, "." .. TABLE.head, Theme.plate "tableHeader")
-	Theme.rule(world, sheet, "." .. TABLE.row, Theme.plate "tableRow")
-	Theme.rule(
-		world,
-		sheet,
-		`.{TABLE.head}::UICorner, .{TABLE.row}::UICorner`,
-		Theme.corner(world, Theme.radius.control)
-	)
-	Theme.rule(world, sheet, `.{TABLE.row}::UIStroke`, {
+	local rule = Theme.ruler(world, sheet)
+	rule("." .. TABLE.head, Theme.plate "tableHeader")
+	rule("." .. TABLE.row, Theme.plate "tableRow")
+	rule(`.{TABLE.head}::UICorner, .{TABLE.row}::UICorner`, Theme.corner(world, Theme.radius.control))
+	rule(`.{TABLE.row}::UIStroke`, {
 		Color = Theme.token "surface",
 		Thickness = 1,
 		Transparency = 0,
 		BorderStrokePosition = world.types.Enum.BorderStrokePosition.Inner,
 	})
-	Theme.rule(world, sheet, "." .. TABLE.heading, { BackgroundTransparency = 1 })
+	rule("." .. TABLE.heading, { BackgroundTransparency = 1 })
 	Theme.dividers(world, sheet)
 end
 
@@ -220,10 +208,7 @@ table.insert(workloads, {
 			})
 			band:AddTag(TABLE.head)
 			local header = S.blank(world, "Header", root, UDim2.new(1, -TABLE.scrollBar, 0, TABLE.headerHeight))
-			S.create(world, "UIListLayout", "Layout", header, {
-				FillDirection = Enum.FillDirection.Horizontal,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			})
+			S.list(world, header, "Layout", 0)
 			for index, column in COLUMNS do
 				local id = column.id
 				local cell = S.blank(world, id, header, UDim2.new(0, column.width, 1, 0))
@@ -271,10 +256,7 @@ table.insert(workloads, {
 				node:AddTag(TABLE.row)
 				positions[row.id] = index
 				plainRows[row.id] = node
-				S.create(world, "UIListLayout", "Layout", node, {
-					FillDirection = Enum.FillDirection.Horizontal,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-				})
+				S.list(world, node, "Layout", 0)
 				for order, column in COLUMNS do
 					local cell = S.create(world, "Frame", column.id, node, {
 						BackgroundTransparency = 1,

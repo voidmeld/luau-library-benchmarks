@@ -206,6 +206,12 @@ local function rule(world: World, sheet: Node, selector: string, properties: Pro
 	return node
 end
 
+local function ruler(world: World, sheet: Node): (string, Properties, Transition?) -> Node
+	return function(selector: string, properties: Properties, transition: Transition?): Node
+		return rule(world, sheet, selector, properties, transition)
+	end
+end
+
 local function pointing(world: World): boolean
 	local input = world.inputService
 	return input == nil or input.PreferredInput ~= world.types.Enum.PreferredInput.Touch
@@ -415,6 +421,7 @@ return {
 	create = create,
 	link = link,
 	rule = rule,
+	ruler = ruler,
 	padding = padding,
 	corner = corner,
 	plate = plate,

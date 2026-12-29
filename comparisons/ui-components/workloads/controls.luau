@@ -115,10 +115,9 @@ table.insert(workloads, {
 		local count, visits, settle = 50, 15, 5
 		local stop = S.mount(world, lane, function()
 			local UI = world.UI
-			local children: { Types.Node } = {}
-			for i = 1, count do
-				table.insert(children, UI.Button("Action" .. i) { label = `Action {i}`, onActivate = function() end })
-			end
+			local children = S.each(count, function(i: number): Types.Node
+				return UI.Button("Action" .. i) { label = `Action {i}`, onActivate = function() end }
+			end)
 			return UI.Grid "Actions" { columns = 5, gap = 8, table.unpack(children) }
 		end, function(screen)
 			local root = S.grid(world, screen, "Actions", 5)
@@ -126,10 +125,7 @@ table.insert(workloads, {
 				S.button(world, root, "Action" .. i, `Action {i}`, function() end)
 			end
 		end)
-		local buttons = {}
-		for i = 1, count do
-			table.insert(buttons, S.find(world, "Action" .. i))
-		end
+		local buttons = S.named(world, "Action", count)
 		local visited, trail = 0, ""
 		return {
 			step = function(index: number)
@@ -185,11 +181,12 @@ table.insert(workloads, {
 			local Enum, UDim, UDim2, Vector2 =
 				world.types.Enum, world.types.UDim, world.types.UDim2, world.types.Vector2
 			Inputs.segmentRules(world, sheet)
-			Theme.rule(world, sheet, "." .. Inputs.STEPPER_TRACK, Theme.plate "control")
-			Theme.rule(world, sheet, `.{Inputs.STEPPER_TRACK}::UICorner`, Theme.corner(world, Theme.radius.control))
+			local rule = Theme.ruler(world, sheet)
+			rule("." .. Inputs.STEPPER_TRACK, Theme.plate "control")
+			rule(`.{Inputs.STEPPER_TRACK}::UICorner`, Theme.corner(world, Theme.radius.control))
 			Theme.utility(world, sheet, Inputs.STEPPER_BUTTON)
-			Theme.rule(world, sheet, `.{Inputs.STEPPER_BUTTON}.{Theme.tags.disabled}`, { BackgroundTransparency = 0.6 })
-			Theme.rule(world, sheet, `.{Inputs.GLYPH} > Path2D`, { Color3 = Theme.token "content" })
+			rule(`.{Inputs.STEPPER_BUTTON}.{Theme.tags.disabled}`, { BackgroundTransparency = 0.6 })
+			rule(`.{Inputs.GLYPH} > Path2D`, { Color3 = Theme.token "content" })
 			local root = S.stack(world, nil, "Choices", false, { width = 640, gap = 8 })
 			local stepper = S.create(world, "Frame", "Quantity", nil, {
 				BackgroundTransparency = 1,
@@ -202,23 +199,14 @@ table.insert(workloads, {
 				Size = UDim2.fromOffset(0, 44),
 				AutomaticSize = Enum.AutomaticSize.X,
 			})
-			local row = S.create(world, "UIListLayout", "UIListLayout", content, {
-				FillDirection = Enum.FillDirection.Horizontal,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 12),
-			})
-			row.VerticalAlignment = Enum.VerticalAlignment.Center
+			S.list(world, content, "UIListLayout", 12, true)
 			local controls = S.create(world, "Frame", "Controls", content, {
 				Size = UDim2.fromOffset(0, 44),
 				AutomaticSize = Enum.AutomaticSize.X,
 			})
 			controls.LayoutOrder = 2
 			controls:AddTag(Inputs.STEPPER_TRACK)
-			local strip = S.create(world, "UIListLayout", "UIListLayout", controls, {
-				FillDirection = Enum.FillDirection.Horizontal,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			})
-			strip.VerticalAlignment = Enum.VerticalAlignment.Center
+			S.list(world, controls, "UIListLayout", 0, true)
 			local padding = S.create(world, "UIPadding", "UIPadding", controls)
 			padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 2), UDim.new(0, 2)
 			local readout = S.create(world, "TextLabel", "Value", controls, {
@@ -393,18 +381,8 @@ table.insert(workloads, {
 						`{name}: interactable={button.Interactable} textAlpha={styled(name, "TextTransparency")} selectable={button.Selectable}`
 					)
 				end
-				local names = {
-					"Choices",
-					"Quantity",
-					"Controls",
-					"Decrease",
-					"Value",
-					"Increase",
-					"Mode",
-					"a",
-					"b",
-					"SelectionFill",
-				}
+				local names = { "Choices", "Quantity", "Controls", "Decrease", "Value", "Increase", "Mode", "a", "b" }
+				table.insert(names, "SelectionFill")
 				table.insert(names, "Summary")
 				return S.observe(world, names) .. "\n" .. table.concat(controls, "\n")
 			end,

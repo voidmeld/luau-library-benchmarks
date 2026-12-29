@@ -109,17 +109,13 @@ table.insert(workloads, {
 		end
 		local stop = S.mount(world, lane, function()
 			local UI = world.UI
-			local children: { Types.Node } = {}
-			for i = 1, 50 do
-				table.insert(
-					children,
-					UI.Text(names[i]) {
-						text = function(use: Types.Use)
-							return translators[use(assert(selected))]:FormatByKey("Task" .. i, {})
-						end,
-					}
-				)
-			end
+			local children = S.each(50, function(i: number): Types.Node
+				return UI.Text(names[i]) {
+					text = function(use: Types.Use)
+						return translators[use(assert(selected))]:FormatByKey("Task" .. i, {})
+					end,
+				}
+			end)
 			return UI.VStack "Localized" { table.unpack(children) }
 		end, function(screen)
 			local root = S.stack(world, screen, "Localized")
@@ -127,10 +123,7 @@ table.insert(workloads, {
 				nodes[i] = S.text(world, root, names[i], translators[1]:FormatByKey("Task" .. i, {}), true)
 			end
 		end)
-		local retained: { S.Node } = {}
-		for i, name in names do
-			retained[i] = S.find(world, name)
-		end
+		local retained = S.named(world, "Translation", #names)
 		return {
 			step = function(index: number)
 				local nextLocale = if index % 2 == 1 then 2 else 1
@@ -184,10 +177,10 @@ table.insert(workloads, {
 		end
 		local stop = S.mount(world, lane, function()
 			local UI = S.controls(world, { preferredTextSize = assert(preference) })
-			local children: { Types.Node } = {}
-			for i = 1, 50 do
-				table.insert(children, UI.Text("Preference" .. i) { text = `Task {i}` })
-			end
+			local children = S.each(
+				50,
+				function(i: number): Types.Node return UI.Text("Preference" .. i) { text = `Task {i}` } end
+			)
 			return UI.VStack "TextPreferences" { table.unpack(children) }
 		end, function(screen, sheet)
 			sheet:SetAttribute(SIZE_TOKEN, sizeFor(rank))
@@ -198,10 +191,7 @@ table.insert(workloads, {
 				S.text(world, root, "Preference" .. i, `Task {i}`)
 			end
 		end)
-		local labels: { S.Node } = {}
-		for i = 1, 50 do
-			labels[i] = S.find(world, "Preference" .. i)
-		end
+		local labels = S.named(world, "Preference", 50)
 		return {
 			step = function(index: number)
 				rank = index % #RANKS

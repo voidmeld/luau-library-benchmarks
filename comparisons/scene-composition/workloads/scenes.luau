@@ -143,9 +143,7 @@ local events: Workload = {
 				PlainSupport.destroyAll(made)
 				context.env.drain()
 			end,
-			snapshot = function(_state: EventsState, context: PlainContext): string
-				return context.env.snapshot(context.container, EVENT_KEYS)
-			end,
+			snapshot = PlainSupport.snapshot(EVENT_KEYS),
 			release = function(_state: EventsState, _context: PlainContext) end,
 		},
 	},
@@ -246,9 +244,7 @@ local panel: Workload = {
 				Shared.applyLabels(state.badges, PlainSupport.instances(context), Shared.badgesAt(state.lists, tick))
 				context.env.drain()
 			end,
-			snapshot = function(_state: PanelPlain, context: PlainContext): string
-				return context.env.snapshot(context.container, { "Text", "LayoutOrder" }, "LayoutOrder")
-			end,
+			snapshot = PlainSupport.snapshot({ "Text", "LayoutOrder" }, "LayoutOrder"),
 			release = function(state: PanelPlain, _context: PlainContext) Shared.releaseLabels(state.badges) end,
 		},
 	},

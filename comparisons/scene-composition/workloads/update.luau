@@ -15,13 +15,7 @@ local LEAF_TREE = 500
 local SOURCES = 300
 local REPEATS = 500
 
-local function textSnapshot(_state: unknown, context: PlainContext): string
-	return context.env.snapshot(context.container, { "Text" })
-end
-
-local function releaseMade(state: { made: { Environment.Instance } }, _context: PlainContext)
-	PlainSupport.destroyAll(state.made)
-end
+local textSnapshot = PlainSupport.snapshot { "Text" }
 
 local updateLeaf: Workload = {
 	id = "update-leaf",
@@ -50,7 +44,7 @@ local updateLeaf: Workload = {
 				context.env.drain()
 			end,
 			snapshot = textSnapshot,
-			release = releaseMade,
+			release = PlainSupport.releaseMade,
 		},
 	},
 	unsupported = {},
@@ -80,7 +74,7 @@ local updateBatched: Workload = {
 				context.env.drain()
 			end,
 			snapshot = textSnapshot,
-			release = releaseMade,
+			release = PlainSupport.releaseMade,
 		},
 	},
 	unsupported = {},
@@ -118,7 +112,7 @@ local updateRepeated: Workload = {
 				context.env.drain()
 			end,
 			snapshot = textSnapshot,
-			release = releaseMade,
+			release = PlainSupport.releaseMade,
 		},
 	},
 	unsupported = {},

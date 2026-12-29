@@ -166,10 +166,11 @@ table.insert(workloads, {
 			return Host.Frame(props)
 		end, function(screen, sheet)
 			layer = screen
-			Theme.rule(world, sheet, ".pl-toast", Theme.plate "surfaceStrong")
-			Theme.rule(world, sheet, ".pl-toast::UICorner", Theme.corner(world, 8))
-			Theme.rule(world, sheet, ".pl-toast::UIPadding", Theme.padding(world, 12, 8))
-			Theme.rule(world, sheet, ".pl-toast-outline", {
+			local rule = Theme.ruler(world, sheet)
+			rule(".pl-toast", Theme.plate "surfaceStrong")
+			rule(".pl-toast::UICorner", Theme.corner(world, 8))
+			rule(".pl-toast::UIPadding", Theme.padding(world, 12, 8))
+			rule(".pl-toast-outline", {
 				Color = Theme.token "hairline",
 				Transparency = 0.3,
 				Thickness = 1,
@@ -250,27 +251,13 @@ table.insert(workloads, {
 			}
 		end, function(screen, sheet)
 			local Enum, UDim2 = world.types.Enum, world.types.UDim2
-			Theme.rule(world, sheet, ".pl-tab-bar", { ScrollBarThickness = 0 })
-			Theme.rule(
-				world,
-				sheet,
-				".pl-tab",
-				{ BackgroundTransparency = 1, TextColor3 = Theme.token "contentSecondary" }
-			)
-			Theme.rule(
-				world,
-				sheet,
-				".pl-tab:Hover",
-				{ BackgroundTransparency = 1, TextColor3 = Theme.token "content" }
-			)
-			Theme.rule(
-				world,
-				sheet,
-				".pl-tab:Press",
-				{ BackgroundTransparency = 1, TextColor3 = Theme.token "content" }
-			)
-			Theme.rule(world, sheet, ".pl-tab-current", { TextColor3 = Theme.token "content" })
-			Theme.rule(world, sheet, ".pl-tab-indicator", Theme.plate "selection")
+			local rule = Theme.ruler(world, sheet)
+			rule(".pl-tab-bar", { ScrollBarThickness = 0 })
+			rule(".pl-tab", { BackgroundTransparency = 1, TextColor3 = Theme.token "contentSecondary" })
+			rule(".pl-tab:Hover", { BackgroundTransparency = 1, TextColor3 = Theme.token "content" })
+			rule(".pl-tab:Press", { BackgroundTransparency = 1, TextColor3 = Theme.token "content" })
+			rule(".pl-tab-current", { TextColor3 = Theme.token "content" })
+			rule(".pl-tab-indicator", Theme.plate "selection")
 			local root = S.blank(world, "Tabs", screen, UDim2.fromScale(1, 1))
 			local bar = S.create(world, "ScrollingFrame", "TabBar", root, {
 				BackgroundTransparency = 1,
@@ -364,11 +351,7 @@ table.insert(workloads, {
 					context.Enabled = focusInBar
 				end
 			end
-			local gui = world.guiService
-			if gui then
-				local connection = gui:GetPropertyChangedSignal("SelectedObject"):Connect(sync)
-				release = function() connection:Disconnect() end
-			end
+			release = S.onSelected(world, sync)
 			sync()
 			select "1"
 		end)

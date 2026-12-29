@@ -24,4 +24,21 @@ local function rowCell(
 	return row, content, hit
 end
 
-return rowCell
+local function scroller(world: Types.Engine, name: string, size: unknown, canvas: unknown): (S.Node, S.Node)
+	local Enum, UDim2 = world.types.Enum, world.types.UDim2
+	local node = S.create(world, "ScrollingFrame", name, nil, {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Selectable = true,
+		ClipsDescendants = true,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		AutomaticCanvasSize = Enum.AutomaticSize.None,
+		Size = size,
+		CanvasSize = canvas,
+	})
+	node.SelectionGroup = true
+	node.ScrollBarThickness = 6
+	return node, S.blank(world, "Items", node, UDim2.fromScale(1, 1))
+end
+
+return { cell = rowCell, scroller = scroller }

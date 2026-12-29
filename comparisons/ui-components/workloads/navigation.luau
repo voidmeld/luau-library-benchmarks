@@ -131,15 +131,11 @@ table.insert(workloads, {
 			root = S.blank(world, "Navigation", screen, UDim2.fromScale(1, 1))
 			back =
 				S.action(world, screen, "NavigationBack", 1000, { Enum.KeyCode.Escape, Enum.KeyCode.ButtonB }, plainPop)
-			local gui = world.guiService
-			if gui then
-				local connection = gui:GetPropertyChangedSignal("SelectedObject"):Connect(function()
-					local page = pages[#pages]
-					local focused = S.selected(world)
-					if page and focused and Surfaces.inside(focused, page) then remembered[page] = focused end
-				end)
-				release = function() connection:Disconnect() end
-			end
+			release = S.onSelected(world, function()
+				local page = pages[#pages]
+				local focused = S.selected(world)
+				if page and focused and Surfaces.inside(focused, page) then remembered[page] = focused end
+			end)
 			plainPush(0)
 		end)
 		local function topPage(): Node?

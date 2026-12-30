@@ -34,9 +34,7 @@ local PreRender: Frame = RunService.PreRender
 local Heartbeat: Frame = RunService.Heartbeat
 local heartbeat: Roblox.Signal<number> = RunService.Heartbeat
 
-local function node(object: Roblox.Instance): Types.Node
-	return object :: Types.Node
-end
+local function node(object: Roblox.Instance): Types.Node return object :: Types.Node end
 
 local INPUT_SECONDS = 1 / 60
 
@@ -65,9 +63,7 @@ local function create(Facet: Types.Facet?): Types.World
 		root = target,
 		roots = inputRoots,
 		types = library,
-		frame = function()
-			frame(INPUT_SECONDS)
-		end,
+		frame = function() frame(INPUT_SECONDS) end,
 		inset = function(): (number, number)
 			local inset = guiService.GetGuiInset(guiService)
 			return inset.X, inset.Y
@@ -91,17 +87,11 @@ local function create(Facet: Types.Facet?): Types.World
 		drag = input.drag,
 		aim = input.aim,
 		heartbeat = heartbeat,
-		new = function(className: string): Types.Node
-			return node(native.Instance.new(className))
-		end,
+		new = function(className: string): Types.Node return node(native.Instance.new(className)) end,
 		node = node,
-		destroy = function(object: Types.Node)
-			object:Destroy()
-		end,
+		destroy = function(object: Types.Node) object:Destroy() end,
 		frame = frame,
-		spawn = function(callback: () -> ())
-			native.task.spawn(callback)
-		end,
+		spawn = function(callback: () -> ()) native.task.spawn(callback) end,
 		pin = function(object: Roblox.Instance, width: number, height: number)
 			object.Size = library.UDim2.fromOffset(width, height)
 		end,
@@ -113,13 +103,9 @@ local function create(Facet: Types.Facet?): Types.World
 			target:Destroy()
 		end,
 	}
-	if Facet == nil then
-		return LibraryFree.libraryFree(fields)
-	end
+	if Facet == nil then return LibraryFree.libraryFree(fields) end
 	local runtime = Facet.Roblox.createRuntime(nil)
-	local root = Facet.Compose.createRootOwner(function()
-		runtime.adopt(target)
-	end, runtime.reactor)
+	local root = Facet.Compose.createRootOwner(function() runtime.adopt(target) end, runtime.reactor)
 	release = function()
 		root.dispose()
 		runtime:dispose()

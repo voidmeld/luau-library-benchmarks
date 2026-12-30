@@ -17,15 +17,11 @@ local function engineFor(environment: Environment.Environment): ComposeRoblox.En
 	}
 
 	return {
-		new = function(className: string)
-			return instances.new(className)
-		end,
+		new = function(className: string) return instances.new(className) end,
 		heartbeat = heartbeat,
 		clock = globals.os.clock,
 		typeName = globals.typeof,
-		destroy = function(object: unknown)
-			environment.instance(object):Destroy()
-		end,
+		destroy = function(object: unknown) environment.instance(object):Destroy() end,
 		propertyChanged = function(object: unknown, property: string)
 			return environment.instance(object):GetPropertyChangedSignal(property)
 		end,

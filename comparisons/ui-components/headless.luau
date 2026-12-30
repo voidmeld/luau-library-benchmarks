@@ -32,14 +32,10 @@ local function facet(): Types.Facet
 		Upstream.setMode "like-for-like"
 		local globals = Upstream.luteEnvironment()
 		for name, value in Upstream.entries(types) do
-			if type(name) == "string" then
-				globals[name] = value
-			end
+			if type(name) == "string" then globals[name] = value end
 		end
 		globals.typeof = Roblox.typeName
-		globals.getfenv = function(): { [string]: unknown }
-			return globals
-		end
+		globals.getfenv = function(): { [string]: unknown } return globals end
 		local loader = Upstream.isolated(globals)
 		local load: (string) -> Types.Facet = loader.load
 		loaded = load(FACET)
@@ -52,25 +48,21 @@ type Entry = { Key: string, Source: string, Values: { [string]: string } }
 local localization: { [unknown]: { Entry } } = {}
 setmetatable(localization, { __mode = "k" })
 
-local function unpressed(): boolean
-	return false
-end
+local function unpressed(): boolean return false end
 
-local function none(): { unknown }
-	return {}
-end
+local function none(): { unknown } return {} end
 
-local function blank(): string
-	return ""
-end
+local function blank(): string return "" end
 
 local function format(object: unknown, locale: string, key: string, arguments: { [string]: unknown }): string
 	for _, entry in assert(localization[object]) do
 		if entry.Key == key then
 			return (
-				string.gsub(entry.Values[locale] or entry.Source, "{([%w_]+)}", function(name: string): string
-					return tostring(arguments[name])
-				end)
+				string.gsub(
+					entry.Values[locale] or entry.Source,
+					"{([%w_]+)}",
+					function(name: string): string return tostring(arguments[name]) end
+				)
 			)
 		end
 	end
@@ -78,9 +70,7 @@ local function format(object: unknown, locale: string, key: string, arguments: {
 end
 
 local localizationMethods: { [string]: unknown } = {
-	SetEntries = function(object: unknown, entries: { Entry })
-		localization[object] = entries
-	end,
+	SetEntries = function(object: unknown, entries: { Entry }) localization[object] = entries end,
 	GetTranslator = function(object: unknown, locale: string)
 		return {
 			FormatByKey = function(_self: unknown, key: string, arguments: { [string]: unknown }): string
@@ -90,9 +80,7 @@ local localizationMethods: { [string]: unknown } = {
 	end,
 }
 local inputMethods: { [string]: unknown } = {
-	GetMouseLocation = function()
-		return Vector2.new(-1, -1)
-	end,
+	GetMouseLocation = function() return Vector2.new(-1, -1) end,
 	IsKeyDown = unpressed,
 	IsMouseButtonPressed = unpressed,
 	IsGamepadButtonDown = unpressed,
@@ -103,9 +91,7 @@ local inputMethods: { [string]: unknown } = {
 	GetGamepadState = none,
 	GetImageForKeyCode = blank,
 	GetStringForKeyCode = blank,
-	GetLastInputType = function()
-		return library.Enum.UserInputType.None
-	end,
+	GetLastInputType = function() return library.Enum.UserInputType.None end,
 }
 local actionMethods: { [string]: unknown } = { GetState = unpressed }
 local hitMethods: { [string]: unknown } = { GetGuiObjectsAtPosition = none }
@@ -116,12 +102,8 @@ local guiProperties: { [string]: unknown } = {
 	TouchControlsEnabled = true,
 }
 local guiMethods: { [string]: unknown } = {
-	GetGuiInset = function()
-		return Vector2.zero, Vector2.zero
-	end,
-	GetInsetArea = function()
-		error("the headless world has no measured inset area", 0)
-	end,
+	GetGuiInset = function() return Vector2.zero, Vector2.zero end,
+	GetInsetArea = function() error("the headless world has no measured inset area", 0) end,
 }
 local inputProperties: { [string]: unknown } = {
 	PreferredInput = library.Enum.PreferredInput.KeyboardAndMouse,
@@ -147,13 +129,9 @@ local function defaultProperty(_className: string, key: string): unknown
 		else nil
 end
 
-local function node(object: Roblox.Instance): Types.Node
-	return object :: Types.Node
-end
+local function node(object: Roblox.Instance): Types.Node return object :: Types.Node end
 
-local function fits(): boolean
-	return true
-end
+local function fits(): boolean return true end
 
 local function estimate(_service: Roblox.Instance, params: Roblox.Instance): unknown
 	local text: unknown, size: unknown = params.Text, params.Size
@@ -172,9 +150,7 @@ local function create(options: Options?): Headless
 	for _, class in { "TextLabel", "TextButton", "TextBox" } do
 		computed[class .. ".TextFits"] = { get = fits, writable = true }
 	end
-	local function jump(object: Roblox.Instance, page: unknown)
-		environment.poke(object, "CurrentPage", page)
-	end
+	local function jump(object: Roblox.Instance, page: unknown) environment.poke(object, "CurrentPage", page) end
 	local methods = if native
 		then { ["UIPageLayout.JumpTo"] = jump }
 		else {
@@ -196,12 +172,8 @@ local function create(options: Options?): Headless
 		computed = computed,
 		layout = if native
 			then {
-				roots = function()
-					return roots
-				end,
-				viewport = function()
-					return { X = 800, Y = 600 }
-				end,
+				roots = function() return roots end,
+				viewport = function() return { X = 800, Y = 600 } end,
 				ignoreDecorativeWorldGui = true,
 			}
 			else nil,
@@ -215,9 +187,7 @@ local function create(options: Options?): Headless
 	})
 	environment = bridge.environment
 	environment.onClone(function(_original: Roblox.Instance, copy: Roblox.Instance)
-		if copy:IsA "ViewportFrame" then
-			environment.poke(copy, "CurrentCamera", nil)
-		end
+		if copy:IsA "ViewportFrame" then environment.poke(copy, "CurrentCamera", nil) end
 	end)
 	local function create(className: string): Roblox.Instance
 		local object = environment.createEngineInstance(className)
@@ -227,18 +197,14 @@ local function create(options: Options?): Headless
 		end
 		return object
 	end
-	local function new(className: string): Types.Node
-		return node(create(className))
-	end
+	local function new(className: string): Types.Node return node(create(className)) end
 	local engine = table.clone(bridge.engine)
 	engine.new = function(className: string)
 		local made: unknown = create(className)
 		return made :: typeof(bridge.engine.new(className))
 	end
 	local elapsed = 0
-	engine.clock = function(): number
-		return elapsed
-	end
+	engine.clock = function(): number return elapsed end
 	local target = new "Folder"
 	local textService = new "TextService"
 	local inputService = new "UserInputService"
@@ -266,16 +232,12 @@ local function create(options: Options?): Headless
 		guiService = new "GuiService"
 		guiService.Parent = game
 		table.insert(roots, playerGui)
-		if gamepad then
-			environment.poke(inputService, "GamepadEnabled", false)
-		end
+		if gamepad then environment.poke(inputService, "GamepadEnabled", false) end
 		local host = Roblox.inputHost.simulated(environment, {
 			playerGui = playerGui,
 			inputService = inputService,
 			layout = assert(bridge.layout),
-			inset = function()
-				return { X = 0, Y = 0 }
-			end,
+			inset = function() return { X = 0, Y = 0 } end,
 			library = library,
 			activationWindowSeconds = 0.5,
 			virtualController = gamepad,
@@ -291,22 +253,14 @@ local function create(options: Options?): Headless
 					local name = string.match(tostring(code), "Enum.KeyCode.(.+)")
 					host.key { code = assert(name, "expected a KeyCode"), down = down }
 				end,
-				SendMousePosition = function()
-					error("selection input does not send pointer movement", 0)
-				end,
-				SendMouseButton = function()
-					error("selection input does not send pointer buttons", 0)
-				end,
+				SendMousePosition = function() error("selection input does not send pointer movement", 0) end,
+				SendMouseButton = function() error("selection input does not send pointer buttons", 0) end,
 			},
 			gui = guiService,
 			input = inputService,
 			types = library,
-			inset = function(): (number, number)
-				return 0, 0
-			end,
-			frame = function()
-				frame()
-			end,
+			inset = function(): (number, number) return 0, 0 end,
+			frame = function() frame() end,
 		}
 		key = driver.key
 		local sheet = new "StyleSheet"
@@ -338,13 +292,9 @@ local function create(options: Options?): Headless
 		heartbeat = environment.heartbeat,
 		new = new,
 		node = node,
-		destroy = function(object: Types.Node)
-			object:Destroy()
-		end,
+		destroy = function(object: Types.Node) object:Destroy() end,
 		frame = frame,
-		spawn = function(callback: () -> ())
-			callback()
-		end,
+		spawn = function(callback: () -> ()) callback() end,
 		pin = function(object: Roblox.Instance, width: number, height: number)
 			if native then
 				object.Size = library.UDim2.fromOffset(width, height)
@@ -361,9 +311,7 @@ local function create(options: Options?): Headless
 		dispose = function()
 			release()
 			assert(#target:GetChildren() == 0, "the workload left mounted nodes")
-			if input then
-				input.close()
-			end
+			if input then input.close() end
 			if dataModel then
 				dataModel:Destroy()
 				bridge.close()
@@ -375,14 +323,10 @@ local function create(options: Options?): Headless
 		end,
 		observe = bridge.observe,
 	}
-	if settings.lane == "plain" then
-		return LibraryFree.libraryFree(fields)
-	end
+	if settings.lane == "plain" then return LibraryFree.libraryFree(fields) end
 	local Facet = facet()
 	local runtime = Facet.Roblox.createRuntime(engine)
-	local root = Facet.Compose.createRootOwner(function()
-		runtime.adopt(target)
-	end, runtime.reactor)
+	local root = Facet.Compose.createRootOwner(function() runtime.adopt(target) end, runtime.reactor)
 	release = function()
 		root.dispose()
 		runtime:dispose()

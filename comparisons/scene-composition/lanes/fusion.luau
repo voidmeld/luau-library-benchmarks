@@ -79,19 +79,11 @@ local function create(
 	end
 	local function valueIn<T>(scope: Scope, initial: T): Types.Source<T>
 		local state = fusion.Value(scope, initial)
-		local cell = if stateDriver
-			then stateDriver.value(initial, function(next: T)
-				state:set(next)
-			end)
-			else nil
-		if cell then
-			table.insert(scope, cell.release)
-		end
+		local cell = if stateDriver then stateDriver.value(initial, function(next: T) state:set(next) end) else nil
+		if cell then table.insert(scope, cell.release) end
 		return {
 			binding = state,
-			read = function(): T
-				return if cell then cell.read() else fusion.peek(state)
-			end,
+			read = function(): T return if cell then cell.read() else fusion.peek(state) end,
 			write = function(next: T)
 				if cell then
 					cell.write(next)
@@ -109,23 +101,21 @@ local function create(
 	end
 	local function nodeIn(scope: Scope, class: string, properties: Types.Properties, children: { unknown }?): unknown
 		local props = table.clone(properties)
-		if children then
-			props[fusion.Children] = children
-		end
+		if children then props[fusion.Children] = children end
 		return fusion.New(scope, class)(props)
 	end
 	local function rowApi(scope: Scope): Types.Scope
-		return Rows.scope(function<T>(initial: T): Types.Source<T>
-			return valueIn(scope, initial)
-		end, function(class: string, properties: Types.Properties, children: { unknown }?): unknown
-			return nodeIn(scope, class, properties, children)
-		end, fusion.OnEvent)
+		return Rows.scope(
+			function<T>(initial: T): Types.Source<T> return valueIn(scope, initial) end,
+			function(class: string, properties: Types.Properties, children: { unknown }?): unknown
+				return nodeIn(scope, class, properties, children)
+			end,
+			fusion.OnEvent
+		)
 	end
 	local scopeFor: (Scope) -> Types.Scope
 	function scopeFor(scope: Scope): Types.Scope
-		local function value<T>(initial: T): Types.Source<T>
-			return valueIn(scope, initial)
-		end
+		local function value<T>(initial: T): Types.Source<T> return valueIn(scope, initial) end
 		local function node(class: string, properties: Types.Properties, children: { unknown }?): unknown
 			return nodeIn(scope, class, properties, children)
 		end
@@ -138,9 +128,7 @@ local function create(
 			spring = function(target: Types.Source<number>, offset: number): unknown
 				local moved = fusion.Spring(
 					scope,
-					target.bind(function(value: number): unknown
-						return value + offset
-					end),
+					target.bind(function(value: number): unknown return value + offset end),
 					2 * math.pi / 0.3,
 					1
 				)
@@ -149,20 +137,10 @@ local function create(
 					return math.round(fusion.peek(moved))
 				end)
 			end,
-			counterState = function(initial: number): Types.CounterState
-				local text = value(initial)
-				return {
-					node = node("TextLabel", {
-						Text = text.bind(function(current: number): unknown
-							return tostring(current)
-						end),
-					}),
-					write = text.write,
-				}
-			end,
 			value = value,
 			node = node,
 			event = fusion.OnEvent,
+			counterState = function(initial: number): Types.CounterState return Rows.counter(node, value(initial)) end,
 			keyed = function(list: Types.Source<{ Types.Row }>): unknown
 				local positions: { [Types.Row]: number } = {}
 				local orderVersion = list.bind(function(rows: { Types.Row }): unknown
@@ -173,13 +151,7 @@ local function create(
 					positions = result
 					return result
 				end)
-				local keyed = list.bind(function(rows: { Types.Row }): unknown
-					local result: { [Types.Row]: boolean } = {}
-					for _, row in rows do
-						result[row] = true
-					end
-					return result
-				end)
+				local keyed = list.bind(Rows.present)
 				local function label(owner: Scope, row: Types.Row): unknown
 					return fusion.New(owner, "TextLabel") {
 						Text = tostring(row.id),
@@ -199,13 +171,7 @@ local function create(
 				)
 			end,
 			rows = function(list: Types.Source<{ Types.ModelRow }>): unknown
-				local positions = list.bind(function(rows: { Types.ModelRow }): unknown
-					local result: { [number]: number } = {}
-					for index, row in rows do
-						result[row.id] = index
-					end
-					return result
-				end)
+				local positions = list.bind(Rows.positions)
 				local function frame(owner: Scope, row: Types.ModelRow): unknown
 					local previous = 0
 					local position = fusion.Computed(owner, function(use: Use): unknown
@@ -215,19 +181,7 @@ local function create(
 					end)
 					return Rows.node(rowApi(owner), row, position)
 				end
-				local cached = if retainRows
-					then retained(
-						scope,
-						list.bind(function(rows: { Types.ModelRow }): unknown
-							local result: { [Types.ModelRow]: boolean } = {}
-							for _, row in rows do
-								result[row] = true
-							end
-							return result
-						end),
-						frame
-					)
-					else nil
+				local cached = if retainRows then retained(scope, list.bind(Rows.present), frame) else nil
 				return fusion.ForValues(
 					scope,
 					list.binding,
@@ -245,35 +199,25 @@ local function create(
 			end,
 		}
 		Derived.extend(api, function(body)
-			return fusion.Computed(scope, function(use: Use, _inner: Scope): unknown
-				return body(use)
-			end)
-		end, function(binding)
-			return fusion.peek(binding :: Value<unknown>)
-		end)
+			return fusion.Computed(scope, function(use: Use, _inner: Scope): unknown return body(use) end)
+		end, function(binding) return fusion.peek(binding :: Value<unknown>) end)
 		api.provideTheme = function(value, build)
 			local provider = theme:is(value)
 			return provider:during(build)
 		end
-		api.themeText = function()
-			return (theme:now() :: Types.Source<string>).binding
-		end
+		api.themeText = function() return (theme:now() :: Types.Source<string>).binding end
 		return api
 	end
 	return {
 		mount = function(container: Environment.Instance, build: (Types.Scope) -> unknown): () -> ()
 			local scope = fusion.scoped()
 			local api = scopeFor(scope)
-			local ok, detail = pcall(function()
-				environment.instance(build(api)).Parent = container
-			end)
+			local ok, detail = pcall(function() environment.instance(build(api)).Parent = container end)
 			if not ok then
 				fusion.doCleanup(scope)
 				error(detail, 0)
 			end
-			return function()
-				fusion.doCleanup(scope)
-			end
+			return function() fusion.doCleanup(scope) end
 		end,
 		batch = function(run: () -> ())
 			if stateDriver then

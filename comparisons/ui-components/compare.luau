@@ -12,21 +12,9 @@ local Report = require "./report"
 local Headless = require "./headless"
 local Shards = require "./shards"
 
-local USAGE =
-	"usage: lute run comparisons/ui-components/compare.luau [--verify] [--filter text] [--out directory] [--shard index/count] [--weights path] [--record-weights path] [--merge directory...]"
-
-local function git(arguments: { string }): string
-	local argv = { "git" }
-	for _, argument in arguments do
-		table.insert(argv, argument)
-	end
-	local result = process.run(argv)
-	return if result.ok then (result.stdout:gsub("%s+$", "")) else "unknown"
-end
-
-local function facetCommit(): string
-	return Sources.find("facet").commit
-end
+local Common = require "../bench-common"
+local parse = require "../compare-cli"
+local function facetCommit(): string return Sources.find("facet").commit end
 
 local function publish(out: string, rows: { Report.Row }, revision: string, workloads: { Workloads.Workload })
 	local descriptions: { Report.Description } = {}
@@ -34,57 +22,14 @@ local function publish(out: string, rows: { Report.Row }, revision: string, work
 		table.insert(descriptions, { id = workload.id, what = workload.what })
 	end
 	local markdown = Report.markdown(rows, revision, facetCommit(), descriptions, Headless.fallbacks())
-	fs.writeStringToFile(out .. "/comparison.md", markdown)
-	local summary = process.env.GITHUB_STEP_SUMMARY
-	if summary ~= nil then
-		fs.writeStringToFile(summary, (if fs.exists(summary) then fs.readFileToString(summary) else "") .. markdown)
-	end
+	Common.publish(out, markdown)
 end
 
 local function main(): number
-	local out = "build/ui-components-comparison"
-	local filter: string? = nil
-	local verify = false
-	local shard: Shards.Shard? = nil
-	local weights: string? = nil
-	local record: string? = nil
-	local merged: { string } = {}
-	local index = 2
-	while index <= #process.args do
-		local option = process.args[index]
-		if option == "--verify" then
-			verify = true
-		elseif option == "--merge" then
-			while process.args[index + 1] ~= nil and string.sub(process.args[index + 1], 1, 2) ~= "--" do
-				index += 1
-				table.insert(merged, process.args[index])
-			end
-			assert(#merged > 0, "--merge needs shard output directories")
-		elseif
-			option == "--out"
-			or option == "--filter"
-			or option == "--shard"
-			or option == "--weights"
-			or option == "--record-weights"
-		then
-			index += 1
-			local value = assert(process.args[index], "missing value for " .. option)
-			if option == "--out" then
-				out = value
-			elseif option == "--filter" then
-				filter = value
-			elseif option == "--shard" then
-				shard = Shards.parse(value)
-			elseif option == "--weights" then
-				weights = value
-			else
-				record = value
-			end
-		else
-			error(USAGE, 0)
-		end
-		index += 1
-	end
+	local out, filter, verify, merged, _, _, values = parse "ui-components"
+	local spec = values["--shard"]
+	local shard = if spec then Shards.parse(spec) else nil
+	local weights, record = values["--weights"], values["--record-weights"]
 	assert(#merged == 0 or (shard == nil and not verify), "--merge cannot be combined with --shard or --verify")
 	fs.createDirectory(out, { makeParents = true })
 	local matching: { Workloads.Workload } = {}
@@ -137,9 +82,7 @@ local function main(): number
 		local chosen = Shards.pick(ids, Shards.readWeights(weights), shard)
 		selected = {}
 		for _, workload in matching do
-			if chosen[workload.id] then
-				table.insert(selected, workload)
-			end
+			if chosen[workload.id] then table.insert(selected, workload) end
 		end
 		print(("shard %d/%d: %d of %d workloads"):format(shard.index, shard.count, #selected, #matching))
 	end
@@ -165,10 +108,8 @@ local function main(): number
 		return 1
 	end
 	print(("parity: %d workloads passed"):format(#selected))
-	if verify then
-		return 0
-	end
-	local revision = git { "rev-parse", "HEAD" }
+	if verify then return 0 end
+	local revision = Common.git({ "rev-parse", "HEAD" }, true)
 	local cpus = system.cpus()
 	local rows: { Report.Row } = {}
 	local measured: { string } = {}
@@ -178,7 +119,7 @@ local function main(): number
 			schema = "ui-components/1",
 			complete = complete,
 			revision = revision,
-			status = git { "status", "--porcelain" },
+			status = Common.git({ "status", "--porcelain" }, true),
 			environment = {
 				os = system.os,
 				architecture = system.arch,
@@ -219,9 +160,7 @@ local function main(): number
 		end
 		fs.writeStringToFile(record, Lute.encode(recorded) .. "\n")
 	end
-	if shard == nil then
-		publish(out, rows, revision, selected)
-	end
+	if shard == nil then publish(out, rows, revision, selected) end
 	print(("measure: %d workloads; reports in %s"):format(#selected, out))
 	return 0
 end

@@ -39,9 +39,7 @@ local virtualInput: Virtual? = nil
 local INPUT_SECONDS = 1 / 60
 
 local function pointer(): Virtual
-	if virtualInput == nil then
-		virtualInput = UserInputService:CreateVirtualInput()
-	end
+	if virtualInput == nil then virtualInput = UserInputService:CreateVirtualInput() end
 	return assert(virtualInput)
 end
 
@@ -57,9 +55,7 @@ local function paced()
 	until os.clock() - started >= INPUT_SECONDS
 end
 
-local function drain()
-	frame()
-end
+local function drain() frame() end
 
 local function render(value: unknown): string
 	if type(value) == "string" then
@@ -72,9 +68,7 @@ end
 
 local function sortValue(object: Instance, key: string): string | number
 	local value = object[key]
-	if type(value) == "number" or type(value) == "string" then
-		return value
-	end
+	if type(value) == "number" or type(value) == "string" then return value end
 	return 0
 end
 
@@ -85,12 +79,8 @@ local function snapshot(object: Instance, keys: { string }?, sortBy: string?): s
 	local function walk(current: Instance, depth: number)
 		local rendered: { string } = {}
 		for _, key in wanted do
-			local ok, value = pcall(function(): unknown
-				return current[key]
-			end)
-			if ok and value ~= nil then
-				table.insert(rendered, ("%s=%s"):format(key, render(value)))
-			end
+			local ok, value = pcall(function(): unknown return current[key] end)
+			if ok and value ~= nil then table.insert(rendered, ("%s=%s"):format(key, render(value))) end
 		end
 		table.insert(lines, ("%s%s{%s}"):format(string.rep(" ", depth), current.ClassName, table.concat(rendered, ",")))
 		local children = current:GetChildren()
@@ -125,20 +115,12 @@ local function create(load: <T>(path: string) -> T): Environment.Environment
 			gui.Parent = Players.LocalPlayer.PlayerGui
 			return gui
 		end,
-		step = function(_delta: number)
-			frame()
-		end,
+		step = function(_delta: number) frame() end,
 		drain = drain,
-		counters = function(): Environment.Counters
-			return Environment.zeroCounters()
-		end,
+		counters = function(): Environment.Counters return Environment.zeroCounters() end,
 		resetCounters = function() end,
-		liveInstances = function(): number
-			return 0
-		end,
-		liveConnections = function(): number
-			return 0
-		end,
+		liveInstances = function(): number return 0 end,
+		liveConnections = function(): number return 0 end,
 		snapshot = snapshot,
 		fire = function(object: Instance, event: string)
 			assert(event == "Activated", "Studio sends only Activated through VirtualInput, not " .. event)
@@ -156,15 +138,9 @@ local function create(load: <T>(path: string) -> T): Environment.Environment
 			virtual:SendMouseButton(at, MouseButton1, false, 1)
 			paced()
 		end,
-		diagnostics = function(): { string }
-			return {}
-		end,
-		get = function(object: Instance, key: string): unknown
-			return object[key]
-		end,
-		children = function(object: Instance): { Instance }
-			return object:GetChildren()
-		end,
+		diagnostics = function(): { string } return {} end,
+		get = function(object: Instance, key: string): unknown return object[key] end,
+		children = function(object: Instance): { Instance } return object:GetChildren() end,
 		instance = function(value: unknown): Instance
 			assert(native.typeof(value) == "Instance", "expected an Instance")
 			local object: Instance = value :: Instance

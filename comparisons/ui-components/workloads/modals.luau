@@ -22,14 +22,14 @@ local OBSERVED = { "ModalEntry", "DialogModal", "Scrim", "Panel", "Title", "Acce
 
 local function bands(world: Types.Engine, screen: S.Node): (Point, Point)
 	local zero = { X = 0, Y = 0 }
-	if world.guiService == nil then
-		return zero, zero
-	end
+	if world.guiService == nil then return zero, zero end
 	local gui = (world.guiService :: unknown) :: Insets
 	local Enum = world.types.Enum
-	local ok, full, content = pcall(function(): (unknown, unknown)
-		return gui:GetInsetArea(Enum.ScreenInsets.None), gui:GetInsetArea(screen.ScreenInsets)
-	end)
+	local ok, full, content = pcall(
+		function(): (unknown, unknown)
+			return gui:GetInsetArea(Enum.ScreenInsets.None), gui:GetInsetArea(screen.ScreenInsets)
+		end
+	)
 	if ok and world.types.typeof(full) == "Rect" and world.types.typeof(content) == "Rect" then
 		local outer, inner = full :: Area, content :: Area
 		return { X = inner.Min.X - outer.Min.X, Y = inner.Min.Y - outer.Min.Y }, {
@@ -80,9 +80,7 @@ local workloads: { Types.Workload } = {
 			local function open(level: number)
 				if lane == "facet" then
 					assert(presented[level]):set(true)
-					if not world.layout then
-						world.pin(S.find(world, "Accept" .. level), 120, 44)
-					end
+					if not world.layout then world.pin(S.find(world, "Accept" .. level), 120, 44) end
 					return
 				end
 				assert(motion.present == "outCubic", "the plain dialog curve copies the outCubic present easing")
@@ -187,19 +185,13 @@ local workloads: { Types.Workload } = {
 					"ModalBack",
 					2000,
 					{ Enum.KeyCode.Escape, Enum.KeyCode.ButtonB },
-					function()
-						dismiss(level)
-					end
+					function() dismiss(level) end
 				)
 				outside.Activated:Connect(function(input: unknown)
-					if type(input) ~= "table" and type(input) ~= "userdata" then
-						return
-					end
+					if type(input) ~= "table" and type(input) ~= "userdata" then return end
 					local event = input :: { UserInputType: unknown, Position: Point? }
 					local kind = event.UserInputType
-					if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then
-						return
-					end
+					if kind ~= Enum.UserInputType.MouseButton1 and kind ~= Enum.UserInputType.Touch then return end
 					local point = event.Position
 					if point then
 						local at, size = S.vector2(world, panel.AbsolutePosition), S.vector2(world, panel.AbsoluteSize)
@@ -219,19 +211,13 @@ local workloads: { Types.Workload } = {
 				root.Interactable = false
 				root.Parent = screen
 				local restore = S.focus(world, action)
-				if level == 2 then
-					assert(contexts[1]).Enabled = false
-				end
+				if level == 2 then assert(contexts[1]).Enabled = false end
 				S.animate(world, presence, motion.dialog.enter, motion.present, { Value = 1 }, function()
-					if not leaving then
-						root.Interactable = true
-					end
+					if not leaving then root.Interactable = true end
 				end)
 				leaves[level] = function()
 					back.Enabled = false
-					if level == 2 and contexts[1] then
-						assert(contexts[1]).Enabled = true
-					end
+					if level == 2 and contexts[1] then assert(contexts[1]).Enabled = true end
 					restore()
 					root.Interactable = false
 					anchor = { p = progress(), o = opacity }
@@ -264,9 +250,7 @@ local workloads: { Types.Workload } = {
 						children,
 						UI.Dialog("Stacked" .. level) {
 							isPresented = assert(presented[level]),
-							onPresentedChange = function(value: boolean)
-								assert(presented[level]):set(value)
-							end,
+							onPresentedChange = function(value: boolean) assert(presented[level]):set(value) end,
 							title = titles[level],
 							actions = actions,
 						}
@@ -348,9 +332,7 @@ local workloads: { Types.Workload } = {
 					gui.SelectedObject = if prior and prior:FindFirstAncestorWhichIsA "BasePlayerGui"
 						then prior
 						else nil
-					if previousGui == nil then
-						gui:Destroy()
-					end
+					if previousGui == nil then gui:Destroy() end
 				end,
 			}
 		end,

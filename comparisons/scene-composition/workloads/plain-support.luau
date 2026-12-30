@@ -5,9 +5,7 @@ local Environment = require "../cost-model"
 
 type Context = { env: Environment.Environment, container: Environment.Instance }
 
-local function instances(context: Context): Environment.InstanceFactory
-	return context.env.globals.Instance
-end
+local function instances(context: Context): Environment.InstanceFactory return context.env.globals.Instance end
 
 local function destroyAll(nodes: { Environment.Instance })
 	for index = #nodes, 1, -1 do
@@ -39,8 +37,18 @@ local function buildList(
 	return frame, made
 end
 
+local function snapshot(keys: { string }, sortBy: string?): (unknown, Context) -> string
+	return function(_state: unknown, context: Context): string
+		return context.env.snapshot(context.container, keys, sortBy)
+	end
+end
+
+local function releaseMade(state: { made: { Environment.Instance } }, _context: Context) destroyAll(state.made) end
+
 return {
 	instances = instances,
+	snapshot = snapshot,
+	releaseMade = releaseMade,
 	destroyAll = destroyAll,
 	buildList = buildList,
 }

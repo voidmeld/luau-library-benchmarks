@@ -11,9 +11,7 @@ local ACCEPTED: { [string]: string } = {
 
 export type Below = { flagged: { string }, accepted: { string } }
 
-local function create(): Below
-	return { flagged = {}, accepted = {} }
-end
+local function create(): Below return { flagged = {}, accepted = {} } end
 
 local function record(below: Below, lane: string, workload: string, metric: string, line: string)
 	local reason = ACCEPTED[workload .. "/" .. lane .. "/" .. metric]
@@ -33,9 +31,7 @@ local function check(
 	heap: number?,
 	plainHeap: number?
 )
-	if lane == "plain" then
-		return
-	end
+	if lane == "plain" then return end
 	if time < plainTime * (1 - TIME_TOLERANCE) then
 		record(
 			below,

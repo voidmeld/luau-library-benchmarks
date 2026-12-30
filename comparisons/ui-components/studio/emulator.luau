@@ -101,12 +101,8 @@ local function start(wanted: boolean)
 		startMac(wanted)
 		return
 	end
-	if not wanted then
-		return
-	end
-	if system.os ~= "windows" and system.os ~= "Windows_NT" then
-		return
-	end
+	if not wanted then return end
+	if system.os ~= "windows" and system.os ~= "Windows_NT" then return end
 	local env = table.clone(process.env)
 	env.UI_COMPONENTS_EMULATOR_PARENT = tostring(process.pid())
 	env.UI_COMPONENTS_EMULATOR_WATCH = WATCH

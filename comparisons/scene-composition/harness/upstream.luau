@@ -45,18 +45,12 @@ local POLYFILLS: { [string]: string } = {
 	Timers = "timers",
 }
 
-local function setMode(mode: Mode)
-	currentMode = mode
-end
+local function setMode(mode: Mode) currentMode = mode end
 
-local function mode(): Mode
-	return currentMode
-end
+local function mode(): Mode return currentMode end
 
 local function compile(source: string): luau.Bytecode
-	if currentMode == "like-for-like" then
-		return luau.compile(LIKE_FOR_LIKE_DIRECTIVE .. source)
-	end
+	if currentMode == "like-for-like" then return luau.compile(LIKE_FOR_LIKE_DIRECTIVE .. source) end
 	return luau.compile(source)
 end
 
@@ -65,18 +59,14 @@ local SKIPPED_SYNTAX: { [string]: true } = { leadingTrivia = true, trailingTrivi
 local function field(node: unknown, wanted: string): unknown
 	if type(node) == "table" then
 		for key, item in node do
-			if key == wanted then
-				return item
-			end
+			if key == wanted then return item end
 		end
 	end
 	return nil
 end
 
 local function globalName(node: unknown): string?
-	if field(node, "kind") ~= "expr" or field(node, "tag") ~= "global" then
-		return nil
-	end
+	if field(node, "kind") ~= "expr" or field(node, "tag") ~= "global" then return nil end
 	local text = field(field(node, "name"), "text")
 	return if type(text) == "string" then text else nil
 end
@@ -86,18 +76,12 @@ local function globalsOf(source: string): ({ [string]: true }, { [string]: true 
 	local writes: { [string]: true } = {}
 	local function write(target: unknown)
 		local written = globalName(target)
-		if written then
-			writes[written] = true
-		end
+		if written then writes[written] = true end
 	end
 	local function visit(node: unknown)
-		if type(node) ~= "table" then
-			return
-		end
+		if type(node) ~= "table" then return end
 		local read = globalName(node)
-		if read then
-			reads[read] = true
-		end
+		if read then reads[read] = true end
 		if field(node, "kind") == "stat" then
 			local tag = field(node, "tag")
 			local variables = field(node, "variables")
@@ -112,9 +96,7 @@ local function globalsOf(source: string): ({ [string]: true }, { [string]: true 
 			end
 		end
 		for key, child in node do
-			if type(child) == "table" and not (type(key) == "string" and SKIPPED_SYNTAX[key]) then
-				visit(child)
-			end
+			if type(child) == "table" and not (type(key) == "string" and SKIPPED_SYNTAX[key]) then visit(child) end
 		end
 	end
 	visit(parser.parse(source))
@@ -136,9 +118,7 @@ local function luteEnvironment(): { [string]: unknown }
 	local source: { [unknown]: unknown } = luau.load(luau.compile "return _G", "lute-globals")()
 	local globals: { [string]: unknown } = {}
 	for name, value in source do
-		if type(name) == "string" then
-			globals[name] = value
-		end
+		if type(name) == "string" then globals[name] = value end
 	end
 	return globals
 end
@@ -154,9 +134,7 @@ local function bindingFor(source: string, globals: { [string]: unknown }): { str
 		end
 	end
 	for name in writes do
-		if not reads[name] then
-			table.insert(names, name)
-		end
+		if not reads[name] then table.insert(names, name) end
 	end
 	table.sort(names)
 	return names
@@ -170,21 +148,15 @@ local function prepare(source: string, globals: { [string]: unknown }, chunk: st
 			luau.load(compiled, chunk)
 			return compiled
 		end)
-		if ok then
-			return { bytecode = bound, bound = names, chunk = chunk }
-		end
+		if ok then return { bytecode = bound, bound = names, chunk = chunk } end
 	end
-	if #names == 0 then
-		return { bytecode = compile(source), bound = {}, chunk = chunk }
-	end
+	if #names == 0 then return { bytecode = compile(source), bound = {}, chunk = chunk } end
 	return { bytecode = compile(source), bound = nil, chunk = chunk }
 end
 
 local function run(loaded: Loaded, globals: { [string]: unknown }): ...unknown
 	local names = loaded.bound
-	if names == nil then
-		return luau.load(loaded.bytecode, loaded.chunk, globals)()
-	end
+	if names == nil then return luau.load(loaded.bytecode, loaded.chunk, globals)() end
 	local values: { unknown } = table.create(#names)
 	for index, name in names do
 		values[index] = globals[name]
@@ -215,17 +187,11 @@ local function module(path: string): unknown
 	return setmetatable({ path = path }, {
 		__index = function(_self: unknown, key: string): unknown
 			if key == "WaitForChild" or key == "FindFirstChild" then
-				return function(_object: unknown, child: string): unknown
-					return module(path .. "/" .. child)
-				end
+				return function(_object: unknown, child: string): unknown return module(path .. "/" .. child) end
 			elseif key == "FindFirstAncestor" then
-				return function(): unknown
-					return nil
-				end
+				return function(): unknown return nil end
 			elseif key == "GetFullName" then
-				return function(): string
-					return path
-				end
+				return function(): string return path end
 			end
 			return module(if key == "Parent" then path:match "^(.*)/[^/]+$" or "" else path .. "/" .. key)
 		end,
@@ -236,13 +202,9 @@ local sources: { [string]: string } = {}
 local scanned: { [string]: boolean } = {}
 
 local function prefetch(root: string)
-	if scanned[root] then
-		return
-	end
+	if scanned[root] then return end
 	scanned[root] = true
-	if not fs.exists(root) then
-		return
-	end
+	if not fs.exists(root) then return end
 	if fs.type(root) == "dir" then
 		for _, entry in fs.listDirectory(root) do
 			local path = root .. "/" .. entry.name
@@ -287,9 +249,7 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 		end
 		local package = path:match "/([^/]+)$"
 		local mapped = if package then PACKAGES[package] else nil
-		if package == "Promise" and path:find("/reflex/", 1, true) then
-			mapped = "reflex-promise/lib"
-		end
+		if package == "Promise" and path:find("/reflex/", 1, true) then mapped = "reflex-promise/lib" end
 		if mapped and not present then
 			path = ".lute/dependencies/" .. mapped
 		elseif not present and path:find("/polyfill-upstream/", 1, true) and package then
@@ -301,9 +261,7 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 			if sources[candidate] ~= nil then
 				for _, root in allowed do
 					if candidate == root or candidate:sub(1, #root + 1) == root .. "/" then
-						if candidate:sub(1, #requested) ~= requested then
-							redirected[requested] = candidate
-						end
+						if candidate:sub(1, #requested) ~= requested then redirected[requested] = candidate end
 						return candidate
 					end
 				end
@@ -330,9 +288,7 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 				scan(root)
 			else
 				local name = root:match "([^/]+)%.lua$"
-				if name then
-					paths[name] = root
-				end
+				if name then paths[name] = root end
 			end
 		end
 	end
@@ -342,17 +298,13 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 	local load: (string) -> unknown
 	function load(request: string): unknown
 		local path = resolve(request)
-		if loaded[path] then
-			return cache[path]
-		end
+		if loaded[path] then return cache[path] end
 		local globals = cloneGlobals()
 		local directory = assert(path:match "^(.*)/[^/]+$")
 		local relative = directory
 		if path:match "/init%.luau$" then
 			for _, root in SIBLING_RELATIVE_ROOTS do
-				if path:sub(1, #root + 1) == root .. "/" then
-					relative = directory .. "/.."
-				end
+				if path:sub(1, #root + 1) == root .. "/" then relative = directory .. "/.." end
 			end
 		end
 		globals.script = module(if path:match "/init%.lua[u]?$" then directory else path:gsub("%.lua[u]?$", ""))
@@ -410,9 +362,7 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 		return result
 	end
 	return {
-		probe = function(path: string)
-			pcall(resolve, path)
-		end,
+		probe = function(path: string) pcall(resolve, path) end,
 		load = function(path: string)
 			if currentMode == "as-shipped" and path == COMPOSE_ROOT .. "/core" then
 				ComposeCore.__resetForTests()
@@ -427,15 +377,11 @@ local function build(cloneGlobals: () -> { [string]: unknown })
 end
 
 local function create(environment: Environment.Environment)
-	return build(function(): { [string]: unknown }
-		return table.clone(environment.globals)
-	end)
+	return build(function(): { [string]: unknown } return table.clone(environment.globals) end)
 end
 
 local function isolated(globals: { [string]: unknown })
-	return build(function(): { [string]: unknown }
-		return table.clone(globals)
-	end)
+	return build(function(): { [string]: unknown } return table.clone(globals) end)
 end
 
 local function packageNames(): { string }
@@ -450,28 +396,23 @@ local function packageNames(): { string }
 	return names
 end
 
-local function links(): ({ [string]: string }, { string }, { [string]: string }, { string })
-	local loaders: { string } = {}
-	for path in loaderLinks do
-		table.insert(loaders, path)
+local function sortedPaths(paths: { [string]: true }): { string }
+	local result = {}
+	for path in paths do
+		table.insert(result, path)
 	end
-	table.sort(loaders)
-	local safeFlags: { string } = {}
-	for path in safeFlagLinks do
-		table.insert(safeFlags, path)
-	end
-	table.sort(safeFlags)
-	return table.clone(redirected), loaders, nevermore, safeFlags
+	table.sort(result)
+	return result
 end
-
+local function links(): ({ [string]: string }, { string }, { [string]: string }, { string })
+	return table.clone(redirected), sortedPaths(loaderLinks), nevermore, sortedPaths(safeFlagLinks)
+end
 local function fallbacks(): { string }
 	local chunks: { string } = {}
 	local compiled = bytecode[currentMode]
 	if compiled ~= nil then
 		for _, prepared in compiled do
-			if prepared.bound == nil then
-				table.insert(chunks, prepared.chunk)
-			end
+			if prepared.bound == nil then table.insert(chunks, prepared.chunk) end
 		end
 	end
 	table.sort(chunks)

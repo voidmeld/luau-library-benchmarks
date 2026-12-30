@@ -32,9 +32,7 @@ local function measure<T>(make: () -> (Spec<T>, () -> ())): { mounted: { number 
 		local spec, dispose = make()
 		local ok, result = pcall(bound.measure, spec, OPTIONS)
 		dispose()
-		if not ok then
-			error(result, 0)
-		end
+		if not ok then error(result, 0) end
 		return result
 	end
 	local mounted: { number }, teardown: { number } = {}, {}
@@ -43,9 +41,7 @@ local function measure<T>(make: () -> (Spec<T>, () -> ())): { mounted: { number 
 		local result = sample()
 		table.insert(mounted, result.mountedKb)
 		table.insert(teardown, result.teardownRetainedKb)
-		if #mounted >= MINIMUM and os.clock() - started > BUDGET then
-			break
-		end
+		if #mounted >= MINIMUM and os.clock() - started > BUDGET then break end
 	end
 	return { mounted = mounted, teardown = teardown }
 end

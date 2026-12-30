@@ -30,9 +30,7 @@ local function mismatch(order: { Frameworks.Framework }, snapshots: { [string]: 
 	local referenceName = ""
 	for _, framework in order do
 		local snapshot = snapshots[framework.name]
-		if snapshot == nil then
-			continue
-		end
+		if snapshot == nil then continue end
 		if reference == nil then
 			reference = snapshot
 			referenceName = framework.name
@@ -49,12 +47,10 @@ end
 
 local function workloadSnapshot(workload: Workloads.Workload, framework: Frameworks.Framework): (string?, string?)
 	local result: Frameworks.Opened? = nil
-	local loaded, problem: unknown = pcall(function()
-		result = Frameworks.open(framework, workload.id == "library-load")
-	end)
-	if not loaded then
-		return nil, ("could not load: %s"):format(tostring(problem))
-	end
+	local loaded, problem: unknown = pcall(
+		function() result = Frameworks.open(framework, workload.id == "library-load") end
+	)
+	if not loaded then return nil, ("could not load: %s"):format(tostring(problem)) end
 	local resolved = assert(result)
 	local environment = resolved.environment
 	local case = workload.cases[framework.name]
@@ -64,12 +60,8 @@ local function workloadSnapshot(workload: Workloads.Workload, framework: Framewo
 		library = resolved.loaded.library,
 		extras = resolved.loaded.extras,
 		container = environment.container(),
-		observe = function(snapshot: string)
-			table.insert(observed, snapshot)
-		end,
-		collect = function()
-			Lute.memory.settle { cycles = 2 }
-		end,
+		observe = function(snapshot: string) table.insert(observed, snapshot) end,
+		collect = function() Lute.memory.settle { cycles = 2 } end,
 	}
 	local snapshot: string? = nil
 	local ran, err: unknown = pcall(function()
@@ -84,9 +76,7 @@ local function workloadSnapshot(workload: Workloads.Workload, framework: Framewo
 		environment.drain()
 	end)
 	Frameworks.close(framework)
-	if not ran then
-		return nil, ("raised: %s"):format(tostring(err))
-	end
+	if not ran then return nil, ("raised: %s"):format(tostring(err)) end
 	return snapshot, nil
 end
 
@@ -111,9 +101,7 @@ local function workload(subject: Workloads.Workload, order: { Frameworks.Framewo
 			snapshots[framework.name] = snapshot
 		end
 	end
-	if #problems > 0 then
-		return table.concat(problems, "; ")
-	end
+	if #problems > 0 then return table.concat(problems, "; ") end
 	return mismatch(order, snapshots)
 end
 

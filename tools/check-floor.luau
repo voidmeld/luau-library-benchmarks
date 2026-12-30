@@ -1,34 +1,24 @@
 --!strict
 --!native
-local fs = require "@std/fs"
 local process = require "@std/process"
 local Finish = require "./lib/check-result"
+local Comparison = require "./lib/comparison-rows"
 
 local FLOOR = 0.9
 local WRITE_SLACK = 1.25
 
 type Row = { lane: string, ratio: number, low: number?, high: number?, writes: number?, created: number? }
 
-local function cells(line: string): { string }
-	local out = {}
-	for _, cell in string.split(line, "|") do
-		table.insert(out, (string.gsub(cell, "^%s*(.-)%s*$", "%1")))
-	end
-	return out
-end
-
 local function rows(path: string): { [string]: { Row } }
 	local workloads: { [string]: { Row } } = {}
-	for _, line in string.split(fs.readFileToString(path), "\n") do
-		local c = cells(line)
-		local lane = c[4] and (string.gsub(c[4], " %(workaround%)$", ""))
-		local ratio = tonumber((string.gsub(c[7] or "", "x$", "")))
-		if lane and ratio and c[3] and string.match(c[3], "^%d+$") then
-			local list = workloads[c[2]] or {}
-			workloads[c[2]] = list
+	for _, row in Comparison(path) do
+		local c, ratio = row.cells, row.ratio
+		if ratio then
+			local list = workloads[row.workload] or {}
+			workloads[row.workload] = list
 			local low, high = string.match(c[6] or "", "^([%d%.]+)%D+([%d%.]+)$")
 			table.insert(list, {
-				lane = lane,
+				lane = row.lane,
 				ratio = ratio,
 				low = tonumber(low),
 				high = tonumber(high),
@@ -49,9 +39,7 @@ for _, path in string.split(paths, ",") do
 	for workload, list in rows(path) do
 		local plain: Row? = nil
 		for _, row in list do
-			if row.lane == "plain" then
-				plain = row
-			end
+			if row.lane == "plain" then plain = row end
 		end
 		if plain then
 			for _, row in list do

@@ -98,9 +98,7 @@ return function(services: Services)
 			virtual:SendKey(false, physical, false)
 			services.frame()
 		end)
-		if connection then
-			connection:Disconnect()
-		end
+		if connection then connection:Disconnect() end
 		assert(ok, tostring(problem))
 		assert(input == nil or received, "native input did not deliver " .. tostring(code))
 	end
@@ -119,9 +117,7 @@ return function(services: Services)
 	end
 	return {
 		key = key,
-		park = function(x: number, y: number)
-			move(x, y)
-		end,
+		park = function(x: number, y: number) move(x, y) end,
 		aim = function()
 			move(1, 1)
 			move(2, 2)

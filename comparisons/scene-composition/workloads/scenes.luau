@@ -47,9 +47,7 @@ local TOLERANCE = 1e-4
 
 local function advance(state: AnimatedPlain, delta: number)
 	for _, spring in state.springs do
-		if not spring.moving then
-			continue
-		end
+		if not spring.moving then continue end
 		local position, velocity, target = spring.position, spring.velocity, spring.target
 		local remaining = delta
 		while remaining > 0 do
@@ -109,9 +107,7 @@ local events: Workload = {
 	warmup = 3,
 	cases = {
 		plain = Types.plain {
-			prepare = function(_context: PlainContext): EventsState
-				return { fired = 0 }
-			end,
+			prepare = function(_context: PlainContext): EventsState return { fired = 0 } end,
 			run = function(state: EventsState, context: PlainContext)
 				local Instance = PlainSupport.instances(context)
 				local frame = Instance.new "Frame"
@@ -133,9 +129,7 @@ local events: Workload = {
 				end
 				frame.Parent = context.container
 				local observe = context.observe
-				if observe ~= nil then
-					observe(context.env.snapshot(context.container, EVENT_KEYS))
-				end
+				if observe ~= nil then observe(context.env.snapshot(context.container, EVENT_KEYS)) end
 
 				local before = state.fired
 				for index = 2, #made do
@@ -149,9 +143,7 @@ local events: Workload = {
 				PlainSupport.destroyAll(made)
 				context.env.drain()
 			end,
-			snapshot = function(_state: EventsState, context: PlainContext): string
-				return context.env.snapshot(context.container, EVENT_KEYS)
-			end,
+			snapshot = PlainSupport.snapshot(EVENT_KEYS),
 			release = function(_state: EventsState, _context: PlainContext) end,
 		},
 	},
@@ -252,12 +244,8 @@ local panel: Workload = {
 				Shared.applyLabels(state.badges, PlainSupport.instances(context), Shared.badgesAt(state.lists, tick))
 				context.env.drain()
 			end,
-			snapshot = function(_state: PanelPlain, context: PlainContext): string
-				return context.env.snapshot(context.container, { "Text", "LayoutOrder" }, "LayoutOrder")
-			end,
-			release = function(state: PanelPlain, _context: PlainContext)
-				Shared.releaseLabels(state.badges)
-			end,
+			snapshot = PlainSupport.snapshot({ "Text", "LayoutOrder" }, "LayoutOrder"),
+			release = function(state: PanelPlain, _context: PlainContext) Shared.releaseLabels(state.badges) end,
 		},
 	},
 	unsupported = {},

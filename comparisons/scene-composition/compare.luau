@@ -14,52 +14,10 @@ local Suites = require "./suites"
 local Workloads = require "./workloads"
 local Sources = require "../sources"
 
+local Common = require "../bench-common"
+local parse = require "../compare-cli"
 local function main(): number
-	local out = "build/scene-composition-comparison"
-	local filter: string? = nil
-	local verify = false
-	local mode: Upstream.Mode = "like-for-like"
-	local gateFlags: { string } = {}
-	local merged: { string } = {}
-	local index = 2
-	while index <= #process.args do
-		local option = process.args[index]
-		if option == "--verify" then
-			verify = true
-		elseif option == "--mode" then
-			index += 1
-			local value = process.args[index]
-			if value == "as-shipped" or value == "like-for-like" then
-				mode = value
-			else
-				error("--mode must be as-shipped or like-for-like", 0)
-			end
-		elseif option == "--shard" or option == "--weights" or option == "--record-weights" then
-			index += 1
-			table.insert(gateFlags, option)
-			table.insert(gateFlags, (assert(process.args[index], "missing value for " .. option)))
-		elseif option == "--merge" then
-			while process.args[index + 1] ~= nil and string.sub(process.args[index + 1], 1, 2) ~= "--" do
-				index += 1
-				table.insert(merged, process.args[index])
-			end
-			assert(#merged > 0, "--merge needs shard output directories")
-		elseif option == "--out" or option == "--filter" then
-			index += 1
-			local value = assert(process.args[index], "missing value for " .. option)
-			if option == "--out" then
-				out = value
-			else
-				filter = value
-			end
-		else
-			error(
-				"usage: lute run comparisons/scene-composition/compare.luau [--verify] [--mode like-for-like|as-shipped] [--filter text] [--out directory] [--shard index/count] [--weights path] [--record-weights path] [--merge directory...]",
-				0
-			)
-		end
-		index += 1
-	end
+	local out, filter, verify, merged, mode, gateFlags = parse "scene-composition"
 	local synced = process.run { "lute", "run", "tools/sync-dependencies.luau", "--check" }
 	assert(synced.ok, synced.stdout .. synced.stderr .. "\nRun lute run tools/sync-dependencies.luau")
 	local packaged = process.run { "lute", "run", "tools/check-packages.luau" }
@@ -71,9 +29,7 @@ local function main(): number
 	assert(#entries > 0, "no comparison workload matches")
 	local selected: { Workloads.Workload } = {}
 	for _, workload in Workloads.all do
-		if filter == nil or workload.id:find(filter, 1, true) then
-			table.insert(selected, workload)
-		end
+		if filter == nil or workload.id:find(filter, 1, true) then table.insert(selected, workload) end
 	end
 	local producers: { Gate.ProducerDraft } = {}
 	for position, entry in entries do
@@ -93,9 +49,7 @@ local function main(): number
 			why = "observable trees, intermediate states, retained identity and teardown agree",
 		}
 		table.insert(producers, parity)
-		if verify then
-			continue
-		end
+		if verify then continue end
 		Benchmark.checkCollection(entry.collection)
 		local timing: Gate.ProducerDraft = {
 			id = "timing-" .. entry.id,
@@ -118,9 +72,7 @@ local function main(): number
 					break
 				end
 			end
-			if not supported then
-				continue
-			end
+			if not supported then continue end
 			local memory: Gate.ProducerDraft = {
 				id = "memory-" .. entry.id .. "-" .. framework.name,
 				kind = "tests",
@@ -137,15 +89,7 @@ local function main(): number
 		end
 	end
 	fs.createDirectory(out, { makeParents = true })
-	local function git(arguments: { string }): string
-		local argv = { "git" }
-		for _, argument in arguments do
-			table.insert(argv, argument)
-		end
-		local result = process.run(argv)
-		assert(result.ok, result.stderr)
-		return (result.stdout:gsub("%s+$", ""))
-	end
+	local git = Common.git
 	local commit = git { "rev-parse", "HEAD" }
 	fs.writeStringToFile(out .. "/context.json", Lute.encode {
 		commit = commit,
@@ -201,12 +145,7 @@ local function main(): number
 			.. tableMarkdown
 			.. Report.fallbacks(report)
 		complete = hasEvidence
-		fs.writeStringToFile(out .. "/comparison.md", markdown)
-		local summary = process.env.GITHUB_STEP_SUMMARY
-		if summary then
-			local previous = if fs.exists(summary) then fs.readFileToString(summary) else ""
-			fs.writeStringToFile(summary, previous .. markdown)
-		end
+		Common.publish(out, markdown)
 	end
 	print(Report.fallbacks(report))
 	print("comparison: " .. verdict .. "; evidence in " .. out)
@@ -214,7 +153,5 @@ local function main(): number
 end
 
 local code = main()
-if code ~= 0 then
-	process.exit(code)
-end
+if code ~= 0 then process.exit(code) end
 return nil

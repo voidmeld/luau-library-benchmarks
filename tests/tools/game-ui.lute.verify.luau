@@ -17,11 +17,7 @@ local function hostFor(environment: Environment.Environment, checking: boolean):
 		extras = {},
 		container = environment.container(),
 		observe = if checking then function() end else nil,
-		collect = if checking
-			then function()
-				Lute.memory.settle { cycles = 2 }
-			end
-			else nil,
+		collect = if checking then function() Lute.memory.settle { cycles = 2 } end else nil,
 	}
 end
 
@@ -30,18 +26,12 @@ local function rejected(id: string, decorate: (Lane.Scope, Environment.Environme
 	local driver = Reactive.create(environment)
 	local mount = driver.mount
 	driver.mount = function(container, build)
-		return mount(container, function(scope)
-			return build(decorate(scope, environment))
-		end)
+		return mount(container, function(scope) return build(decorate(scope, environment)) end)
 	end
-	local case = GameUI.caseFor(id, function()
-		return driver
-	end)
+	local case = GameUI.caseFor(id, function() return driver end)
 	local context = hostFor(environment, true)
 	local state = case.prepare(context)
-	local ok, problem = pcall(function()
-		case.run(state, context)
-	end)
+	local ok, problem = pcall(function() case.run(state, context) end)
 	case.release(state, context)
 	expect(ok):toBe(false)
 	return tostring(problem)
@@ -73,9 +63,7 @@ describe("game UI parity", function()
 				local environment = Environment.create()
 				local context = hostFor(environment, true)
 				local observed: { string } = {}
-				context.observe = function(snapshot: string)
-					table.insert(observed, snapshot)
-				end
+				context.observe = function(snapshot: string) table.insert(observed, snapshot) end
 				local instances, connections = environment.liveInstances(), environment.liveConnections()
 				local state = case.prepare(context)
 				table.insert(observed, case.snapshot(state, context))
@@ -171,9 +159,7 @@ describe("game UI parity", function()
 					local result: { Lane.Row } = {}
 					for _, row in rows do
 						local child = if row.id > 1000 then (row.id - 1001) // 20 + 101 else nil
-						if child == nil or not closed[(child - 101) // 10 + 1] then
-							table.insert(result, row)
-						end
+						if child == nil or not closed[(child - 101) // 10 + 1] then table.insert(result, row) end
 					end
 					return result
 				end)
@@ -218,9 +204,7 @@ describe("game UI parity", function()
 			api.value = function<T>(initial: T): Lane.Source<T>
 				count += 1
 				local source = scope.value(initial)
-				if count == 20 then
-					source.write = function() end
-				end
+				if count == 20 then source.write = function() end end
 				return source
 			end
 			return api
@@ -234,9 +218,7 @@ describe("game UI parity", function()
 			local api = table.clone(scope)
 			api.node = function(class, props, children)
 				local node = scope.node(class, props, children)
-				if class == "TextLabel" then
-					table.insert(retained, node)
-				end
+				if class == "TextLabel" then table.insert(retained, node) end
 				return node
 			end
 			return api
@@ -256,18 +238,14 @@ describe("game UI parity", function()
 				source.write = function(next: T)
 					write(next)
 					for _, node in nodes do
-						if node.Parent == nil then
-							node.LayoutOrder = 999
-						end
+						if node.Parent == nil then node.LayoutOrder = 999 end
 					end
 				end
 				return source
 			end
 			api.node = function(class, props, children)
 				local node = scope.node(class, props, children)
-				if class == "TextLabel" then
-					table.insert(nodes, environment.instance(node))
-				end
+				if class == "TextLabel" then table.insert(nodes, environment.instance(node)) end
 				return node
 			end
 			return api

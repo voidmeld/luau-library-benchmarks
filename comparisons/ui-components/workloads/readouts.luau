@@ -48,14 +48,10 @@ table.insert(workloads, {
 				end)
 			end,
 			snapshot = function()
-				if #world.target:GetChildren() == 0 then
-					return "unmounted"
-				end
+				if #world.target:GetChildren() == 0 then return "unmounted" end
 				return S.observe(world, MENU)
 			end,
-			stop = function()
-				stop()
-			end,
+			stop = function() stop() end,
 		}
 	end,
 })
@@ -131,9 +127,7 @@ table.insert(workloads, {
 		local observed: { string } = { "Marker1" }
 		local space = workspaceOf(world)
 		for i = 1, 50 do
-			if lane == "facet" then
-				table.insert(values, world.Compose.cell("Target " .. i))
-			end
+			if lane == "facet" then table.insert(values, world.Compose.cell("Target " .. i)) end
 			table.insert(names, "MarkerLabel" .. i)
 			table.insert(observed, "MarkerLabel" .. i)
 		end
@@ -155,18 +149,12 @@ table.insert(workloads, {
 				}
 				anchors[i], layers[i], anchored[i] = anchor, layer, anchor
 				table.insert(placed, layer)
-				surfaces[i] = UI.worldSurface(layer, function()
-					return UI.Text(names[i]) { text = value }
-				end)
+				surfaces[i] = UI.worldSurface(layer, function() return UI.Text(names[i]) { text = value } end)
 			end
 			local props: FolderProps = {
 				Name = "Markers",
-				Compose.portal(space, function(): { unknown }
-					return anchors
-				end),
-				Compose.portal(world.target, function(): { unknown }
-					return layers
-				end),
+				Compose.portal(space, function(): { unknown } return anchors end),
+				Compose.portal(world.target, function(): { unknown } return layers end),
 				table.unpack(surfaces),
 			}
 			return Host.Folder(props)

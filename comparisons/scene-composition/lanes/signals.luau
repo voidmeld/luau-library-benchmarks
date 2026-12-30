@@ -19,9 +19,7 @@ type Signals = {
 }
 
 local function unsupported(id: string): string?
-	if id == "animate-many" then
-		return "Signals is a state library. Springs are outside its scope."
-	end
+	if id == "animate-many" then return "Signals is a state library. Springs are outside its scope." end
 	return nil
 end
 
@@ -31,19 +29,13 @@ local function create(environment: Environment.Environment): Types.Driver
 	local noChildren: ChildrenBindings = {}
 	local function valueIn<T>(bindings: Bindings, initial: T): Types.Source<T>
 		local get, set = signals.createSignal(initial)
-		bindings[get] = function(track: Scope?): unknown
-			return get(track)
-		end
+		bindings[get] = function(track: Scope?): unknown return get(track) end
 		return {
 			binding = get,
-			read = function(): T
-				return get(nil)
-			end,
+			read = function(): T return get(nil) end,
 			write = set,
 			bind = function(map: (T) -> unknown): unknown
-				local computed = signals.createComputed(function(track: Scope): unknown
-					return map(get(track))
-				end)
+				local computed = signals.createComputed(function(track: Scope): unknown return map(get(track)) end)
 				bindings[computed] = computed
 				return computed
 			end,
@@ -58,25 +50,19 @@ local function create(environment: Environment.Environment): Types.Driver
 		children: { unknown }?
 	): unknown
 		local instance = environment.globals.Instance.new(class)
-		table.insert(releases, function()
-			instance:Destroy()
-		end)
+		table.insert(releases, function() instance:Destroy() end)
 		for key, property in properties do
 			local event = lookup.event(key)
 			if event then
 				local connection = environment.signal(instance, event):Connect(environment.callback(property))
-				table.insert(releases, function()
-					connection:Disconnect()
-				end)
+				table.insert(releases, function() connection:Disconnect() end)
 			else
 				assert(type(key) == "string")
 				local binding = lookup.binding(property)
 				if binding then
 					table.insert(
 						releases,
-						signals.createEffect(function(track: Scope)
-							instance[key] = binding(track)
-						end)
+						signals.createEffect(function(track: Scope) instance[key] = binding(track) end)
 					)
 				else
 					instance[key] = property
@@ -110,9 +96,7 @@ local function create(environment: Environment.Environment): Types.Driver
 		}
 		local childrenBindings: ChildrenBindings = {}
 		local scope: Types.Scope
-		local function value<T>(initial: T): Types.Source<T>
-			return valueIn(bindings, initial)
-		end
+		local function value<T>(initial: T): Types.Source<T> return valueIn(bindings, initial) end
 		local function node(class: string, properties: Types.Properties, children: { unknown }?): unknown
 			return nodeIn(releases, lookup, childrenBindings, class, properties, children)
 		end
@@ -128,21 +112,19 @@ local function create(environment: Environment.Environment): Types.Driver
 		local function rowApi(owned: { () -> () }): Types.Scope
 			local rowBindings: Bindings = {}
 			local rowLookup: Lookup = {
-				binding = function(key: unknown): Getter<unknown>?
-					return rowBindings[key] or lookup.binding(key)
-				end,
+				binding = function(key: unknown): Getter<unknown>? return rowBindings[key] or lookup.binding(key) end,
 				event = lookup.event,
 			}
-			return Rows.scope(function<T>(initial: T): Types.Source<T>
-				return valueIn(rowBindings, initial)
-			end, function(class: string, properties: Types.Properties, children: { unknown }?): unknown
-				return nodeIn(owned, rowLookup, noChildren, class, properties, children)
-			end, event)
+			return Rows.scope(
+				function<T>(initial: T): Types.Source<T> return valueIn(rowBindings, initial) end,
+				function(class: string, properties: Types.Properties, children: { unknown }?): unknown
+					return nodeIn(owned, rowLookup, noChildren, class, properties, children)
+				end,
+				event
+			)
 		end
 		local built: Types.Scope = {
-			rowState = function(initial: string): Types.RowState
-				return Rows.state(scope, initial)
-			end,
+			rowState = function(initial: string): Types.RowState return Rows.state(scope, initial) end,
 			rows = function(list: Types.Source<{ Types.ModelRow }>): unknown
 				local key = {}
 				childrenBindings[key] = function(parent: Environment.Instance)
@@ -177,9 +159,7 @@ local function create(environment: Environment.Environment): Types.Driver
 							end
 						end
 						for id in rows do
-							if not retained[id] then
-								remove(id)
-							end
+							if not retained[id] then remove(id) end
 						end
 					end)
 					table.insert(releases, function()
@@ -194,18 +174,7 @@ local function create(environment: Environment.Environment): Types.Driver
 			value = value,
 			node = node,
 			event = event,
-			counterState = function(initial: number): Types.CounterState
-				local source = value(initial)
-				return {
-					node = node(
-						"TextLabel",
-						{ Text = source.bind(function(n: number): unknown
-							return tostring(n)
-						end) }
-					),
-					write = source.write,
-				}
-			end,
+			counterState = function(initial: number): Types.CounterState return Rows.counter(node, value(initial)) end,
 			keyed = function(list: Types.Source<{ Types.Row }>): unknown
 				local key = {}
 				childrenBindings[key] = function(parent: Environment.Instance)
@@ -266,30 +235,22 @@ local function create(environment: Environment.Environment): Types.Driver
 						releases,
 						signals.createEffect(function(track: Scope)
 							release()
-							if get(track) then
-								environment.instance(build(scopeFor(owned, lookup))).Parent = parent
-							end
+							if get(track) then environment.instance(build(scopeFor(owned, lookup))).Parent = parent end
 						end)
 					)
 				end
 				return key
 			end,
-			spring = function(): unknown
-				error("Signals has no native spring", 0)
-			end,
+			spring = function(): unknown error("Signals has no native spring", 0) end,
 		}
 		scope = built
 		Derived.extend(scope, function(body)
 			local computed = signals.createComputed(function(track)
-				return body(function(binding)
-					return (binding :: Getter<unknown>)(track)
-				end)
+				return body(function(binding) return (binding :: Getter<unknown>)(track) end)
 			end)
 			bindings[computed] = computed
 			return computed
-		end, function(binding)
-			return (binding :: Getter<unknown>)(nil)
-		end)
+		end, function(binding) return (binding :: Getter<unknown>)(nil) end)
 		return scope
 	end
 	return {
@@ -301,9 +262,7 @@ local function create(environment: Environment.Environment): Types.Driver
 				end
 				table.clear(owned)
 			end
-			local ok, detail = pcall(function()
-				environment.instance(build(scopeFor(owned))).Parent = container
-			end)
+			local ok, detail = pcall(function() environment.instance(build(scopeFor(owned))).Parent = container end)
 			if not ok then
 				release()
 				error(detail, 0)

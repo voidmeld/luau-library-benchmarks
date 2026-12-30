@@ -25,16 +25,12 @@ export type Options = {
 local BATCH_STARTUP_SECONDS = 75
 
 local function readWeights(path: string?): { [string]: number }
-	if path == nil or not fs.exists(path) then
-		return {}
-	end
+	if path == nil or not fs.exists(path) then return {} end
 	local decoded = Lute.parse(fs.readFileToString(path))
 	local weights: { [string]: number } = {}
 	if type(decoded) == "table" then
 		for key, value in decoded do
-			if type(key) == "string" and type(value) == "number" then
-				weights[key] = value
-			end
+			if type(key) == "string" and type(value) == "number" then weights[key] = value end
 		end
 	end
 	return weights
@@ -78,9 +74,7 @@ local function plan(
 		table.insert(weighted, { group = group, weight = weight })
 	end
 	table.sort(weighted, function(a: Weighted, b: Weighted): boolean
-		if a.weight ~= b.weight then
-			return a.weight > b.weight
-		end
+		if a.weight ~= b.weight then return a.weight > b.weight end
 		return a.group.workload < b.group.workload
 	end)
 	local shards: { { string } } = {}
@@ -92,9 +86,7 @@ local function plan(
 	for _, entry in weighted do
 		local lightest = 1
 		for index = 2, count do
-			if loads[index] < loads[lightest] then
-				lightest = index
-			end
+			if loads[index] < loads[lightest] then lightest = index end
 		end
 		loads[lightest] += entry.weight
 		for _, id in entry.group.ids do
@@ -103,9 +95,7 @@ local function plan(
 	end
 	local result: { { string } } = {}
 	for _, ids in shards do
-		if #ids > 0 then
-			table.insert(result, ids)
-		end
+		if #ids > 0 then table.insert(result, ids) end
 	end
 	for _, ids in isolated do
 		table.insert(result, ids)
@@ -121,9 +111,7 @@ end
 
 local function reusable(directory: string, stamp: string): boolean
 	local path, stampPath = directory .. "/report.json", directory .. "/batch.json"
-	if not fs.exists(path) or not fs.exists(stampPath) or fs.readFileToString(stampPath) ~= stamp then
-		return false
-	end
+	if not fs.exists(path) or not fs.exists(stampPath) or fs.readFileToString(stampPath) ~= stamp then return false end
 	local report = Verify.decode(Lute.parse(fs.readFileToString(path)))
 	return report.passed > 0 and report.failed == 0 and report.timedOut == 0 and report.cancelled == 0
 end
@@ -148,9 +136,7 @@ local function run(options: Options): Verify.Report
 		projected += batch
 		longest = math.max(longest, batch)
 	end
-	if not options.sequential then
-		projected = longest
-	end
+	if not options.sequential then projected = longest end
 	local budget = options.budgetSeconds
 	print(
 		("studio: projected %.0f min for %d batch(es)%s"):format(
@@ -182,15 +168,11 @@ local function run(options: Options): Verify.Report
 		local stamp = Lute.encode { commit = commit, cases = ids } .. "\n"
 		local function launch()
 			local started = os.time()
-			if fs.exists(directory .. "/batch.json") then
-				fs.remove(directory .. "/batch.json")
-			end
+			if fs.exists(directory .. "/batch.json") then fs.remove(directory .. "/batch.json") end
 			local ran = process.run(argv)
 			fs.writeStringToFile(directory .. "/batch.json", stamp)
 			print(("studio: shard %d finished (exit %d) in %d s"):format(index, ran.exitcode, os.time() - started))
-			if not ran.ok then
-				print(ran.stdout .. ran.stderr)
-			end
+			if not ran.ok then print(ran.stdout .. ran.stderr) end
 			remaining -= 1
 		end
 		if options.sequential and reusable(directory, stamp) then
@@ -202,9 +184,7 @@ local function run(options: Options): Verify.Report
 		else
 			print(("studio: shard %d of %d runs %d case(s)"):format(index, #shards, #ids))
 			task.spawn(launch)
-			if index < #shards then
-				task.wait(stagger)
-			end
+			if index < #shards then task.wait(stagger) end
 		end
 	end
 	while remaining > 0 do
@@ -218,9 +198,7 @@ local function run(options: Options): Verify.Report
 	end
 	local environment: { [string]: string } = {}
 	for key, value in reports[1].environment do
-		if key ~= "caseSelection" and key ~= "availableCases" then
-			environment[key] = value
-		end
+		if key ~= "caseSelection" and key ~= "availableCases" then environment[key] = value end
 	end
 	for index, other in reports do
 		for key, value in other.environment do
@@ -237,9 +215,7 @@ local function run(options: Options): Verify.Report
 	if options.record then
 		local recorded = readWeights(options.record)
 		for _, result in report.results do
-			if result.status == "passed" then
-				recorded[result.id] = result.durationMicros
-			end
+			if result.status == "passed" then recorded[result.id] = result.durationMicros end
 		end
 		fs.writeStringToFile(options.record, Lute.encode(recorded) .. "\n")
 	end

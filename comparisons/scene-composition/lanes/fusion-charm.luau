@@ -21,12 +21,8 @@ local function create(environment: Environment.Environment, retainRows: boolean?
 			local atom = charm.atom(initial)
 			local disconnect = charm.subscribe(atom, emit)
 			return {
-				read = function(): T
-					return atom()
-				end,
-				write = function(next: T)
-					atom(next)
-				end,
+				read = function(): T return atom() end,
+				write = function(next: T) atom(next) end,
 				release = disconnect,
 			}
 		end,

@@ -18,9 +18,7 @@ setmetatable(sessions, { __mode = "k" })
 
 local function session(environment: Environment.Environment): Session
 	local existing = sessions[environment]
-	if existing ~= nil then
-		return existing
-	end
+	if existing ~= nil then return existing end
 	local loadLibrary: (string) -> Compose = environment.load
 	local library = loadLibrary(Sources.root "compose" .. "/src/core")
 	local loadAdapter: (string) -> typeof(Roblox) = environment.load
@@ -43,15 +41,9 @@ local function create(environment: Environment.Environment): Types.Driver
 		local cell = compose.cell(initial)
 		return {
 			binding = cell,
-			read = function(): T
-				return cell:peek()
-			end,
-			write = function(next: T)
-				cell:set(next)
-			end,
-			bind = function(map: (T) -> unknown): unknown
-				return compose.map(cell, map)
-			end,
+			read = function(): T return cell:peek() end,
+			write = function(next: T) cell:set(next) end,
+			bind = function(map: (T) -> unknown): unknown return compose.map(cell, map) end,
 		}
 	end
 	local function node(class: string, properties: Types.Properties, children: { unknown }?): unknown
@@ -64,25 +56,11 @@ local function create(environment: Environment.Environment): Types.Driver
 		return Host[class](props :: Core.Props)
 	end
 	scope = {
-		rowState = function(initial: string): Types.RowState
-			return Rows.state(scope, initial)
-		end,
+		rowState = function(initial: string): Types.RowState return Rows.state(scope, initial) end,
 		value = value,
 		node = node,
-		event = function(name: string): unknown
-			return compose.event(name)
-		end,
-		counterState = function(initial: number): Types.CounterState
-			local source = value(initial)
-			return {
-				node = node("TextLabel", {
-					Text = source.bind(function(current: number): unknown
-						return tostring(current)
-					end),
-				}),
-				write = source.write,
-			}
-		end,
+		event = function(name: string): unknown return compose.event(name) end,
+		counterState = function(initial: number): Types.CounterState return Rows.counter(node, value(initial)) end,
 		keyed = function(list: Types.Source<{ Types.Row }>): unknown
 			return compose.keyed {
 				from = list.binding :: Core.Value<{ Types.Row }>,
@@ -97,50 +75,40 @@ local function create(environment: Environment.Environment): Types.Driver
 		rows = function(list: Types.Source<{ Types.ModelRow }>): unknown
 			return compose.keyed {
 				from = list.binding :: Core.Value<{ Types.ModelRow }>,
-				key = function(row: Types.ModelRow): number
-					return row.id
-				end,
+				key = function(row: Types.ModelRow): number return row.id end,
 				render = function(row: Core.ReadOnlyValue<Types.ModelRow>, index: Core.ReadOnlyValue<number>)
 					return Rows.node(scope, row:peek(), index) :: Core.Node
 				end,
 			}
 		end,
 		branch = function(open: Types.Source<boolean>, build: (Types.Scope) -> unknown): unknown
-			return compose.show(open.binding :: Core.Value<boolean>, function()
-				return build(scope) :: Core.Node
-			end)
+			return compose.show(open.binding :: Core.Value<boolean>, function() return build(scope) :: Core.Node end)
 		end,
 		spring = function(target: Types.Source<number>, offset: number): unknown
 			local goal = target.binding :: Core.Value<number>
-			local moved = runtime.spring(function(use: Core.Use): number
-				return use(goal) + offset
-			end, { period = 0.3, damping = 1 })
-			return function(use: Core.Use): number
-				return math.round(use(moved))
-			end
+			local moved = runtime.spring(
+				function(use: Core.Use): number return use(goal) + offset end,
+				{ period = 0.3, damping = 1 }
+			)
+			return function(use: Core.Use): number return math.round(use(moved)) end
 		end,
 	} :: Types.Scope
-	Derived.extend(scope, function(body)
-		return compose.formula(function(use: Core.Use)
-			return body((use :: unknown) :: (unknown) -> unknown)
-		end)
-	end, function(binding)
-		return (binding :: Core.ReadOnlyValue<unknown>):peek()
-	end, function(binding, transform)
-		return compose.map(binding :: Core.ReadOnlyValue<unknown>, transform)
-	end)
+	Derived.extend(
+		scope,
+		function(body)
+			return compose.formula(function(use: Core.Use) return body((use :: unknown) :: (unknown) -> unknown) end)
+		end,
+		function(binding) return (binding :: Core.ReadOnlyValue<unknown>):peek() end,
+		function(binding, transform) return compose.map(binding :: Core.ReadOnlyValue<unknown>, transform) end
+	)
 	local theme = compose.createContext(nil :: Types.Source<string>?)
 	scope.provideTheme = function(value: Types.Source<string>, build: () -> unknown): unknown
 		return theme.provide(value, build)
 	end
-	scope.themeText = function(): unknown
-		return assert(theme.read()).binding
-	end
+	scope.themeText = function(): unknown return assert(theme.read()).binding end
 	return {
 		mount = function(container: Environment.Instance, build: (Types.Scope) -> unknown): () -> ()
-			local dispose = runtime.mount(function()
-				return build(scope) :: Core.Node
-			end, container)
+			local dispose = runtime.mount(function() return build(scope) :: Core.Node end, container)
 			return dispose
 		end,
 		batch = function(run: () -> ())
@@ -150,8 +118,6 @@ local function create(environment: Environment.Environment): Types.Driver
 	}
 end
 
-local function close(environment: Environment.Environment)
-	sessions[environment] = nil
-end
+local function close(environment: Environment.Environment) sessions[environment] = nil end
 
 return { create = create, session = session, close = close }

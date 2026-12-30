@@ -15,8 +15,6 @@ local BOUNDARY: { [string]: string } = {
 	["comparisons/scene-composition/lanes/compose.luau"] = LANE,
 	["comparisons/scene-composition/lanes/derived.luau"] = LANE,
 	["comparisons/scene-composition/lanes/fusion.luau"] = LANE,
-	["comparisons/scene-composition/lanes/game-blend.luau"] = LANE,
-	["comparisons/scene-composition/lanes/game-roact.luau"] = LANE,
 	["comparisons/scene-composition/lanes/joined.luau"] = LANE,
 	["comparisons/scene-composition/lanes/plain-rows.luau"] = LANE,
 	["comparisons/scene-composition/lanes/react-reflex.luau"] = LANE,
@@ -32,18 +30,16 @@ local BOUNDARY: { [string]: string } = {
 	["comparisons/ui-components/workloads/inputs.luau"] = NODE,
 	["comparisons/ui-components/workloads/modals.luau"] = NODE,
 	["comparisons/ui-components/workloads/native-motion.luau"] = NODE,
+	["comparisons/ui-components/workloads/plain-nodes.luau"] = NODE,
 	["comparisons/ui-components/workloads/preferences.luau"] = NODE,
 	["comparisons/ui-components/workloads/screens.luau"] = NODE,
 	["comparisons/ui-components/workloads/support.luau"] = NODE,
 	["comparisons/ui-components/workloads/surfaces.luau"] = NODE,
-	["comparisons/ui-components/workloads/traversal.luau"] = NODE,
 }
 
 local findings: { string } = {}
 for _, finding in Checks.noAny(Config.noAny) do
 	local path = string.match(finding, "^(.-):%d+: type casts are forbidden$")
-	if path == nil or BOUNDARY[path] == nil then
-		table.insert(findings, finding)
-	end
+	if path == nil or BOUNDARY[path] == nil then table.insert(findings, finding) end
 end
 Finish("check-no-any", findings)

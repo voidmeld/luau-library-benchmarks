@@ -26,9 +26,7 @@ local function unchangedRows(context: Workloads.Context): { [string]: Environmen
 	for _, frame in context.env.children(context.container) do
 		for _, node in context.env.children(frame) do
 			local text = context.env.get(node, "Text")
-			if type(text) == "string" then
-				rows[text] = node
-			end
+			if type(text) == "string" then rows[text] = node end
 		end
 	end
 	return rows
@@ -43,12 +41,8 @@ local function observe(
 ): (Observed?, string?)
 	local context = contextFor(framework, workload.id == "library-load")
 	local observed: { string } = {}
-	context.observe = function(snapshot: string)
-		table.insert(observed, snapshot)
-	end
-	context.collect = function()
-		Lute.memory.settle { cycles = 2 }
-	end
+	context.observe = function(snapshot: string) table.insert(observed, snapshot) end
+	context.collect = function() Lute.memory.settle { cycles = 2 } end
 	local instances, connections = context.env.liveInstances(), context.env.liveConnections()
 	local state = case.prepare(context)
 	context.env.drain()
@@ -69,15 +63,11 @@ local function observe(
 			context.env.drain()
 			local counters = context.env.counters()
 			local checkWork = state.checkWork
-			if checkWork then
-				checkWork(counters)
-			end
+			if checkWork then checkWork(counters) end
 			result.created += counters.instancesCreated
 			table.insert(result.destroyed, counters.instancesDestroyed)
 			result.connected += counters.connectionsMade
-			if #observed > 0 then
-				table.insert(result.snapshots, table.concat(observed, "\n"))
-			end
+			if #observed > 0 then table.insert(result.snapshots, table.concat(observed, "\n")) end
 			if
 				workload.id == "update-leaf"
 				or (workload.id == "update-repeated" and not framework.writesEveryValue)
@@ -99,15 +89,11 @@ local function observe(
 				previous = current
 			end
 		end
-	end, function(problem: unknown)
-		detail = problem
-	end)
+	end, function(problem: unknown) detail = problem end)
 	case.release(state, context)
 	context.env.drain()
 	Frameworks.close(framework)
-	if not ok then
-		return nil, framework.name .. ": " .. tostring(detail)
-	end
+	if not ok then return nil, framework.name .. ": " .. tostring(detail) end
 	if
 		context.env.liveInstances() ~= instances + (state.moduleInstances or 0)
 		or context.env.liveConnections() ~= connections + (state.moduleConnections or 0)
@@ -155,9 +141,7 @@ local function compare(id: string, current: Observed, reference: Observed, diffe
 			referenceName,
 			reference.connected
 		)
-		if current.connected < reference.connected and not FRAME_SUBSCRIPTION_ONLY[id] then
-			return difference
-		end
+		if current.connected < reference.connected and not FRAME_SUBSCRIPTION_ONLY[id] then return difference end
 		table.insert(differences, difference)
 	end
 	return nil
@@ -166,24 +150,16 @@ end
 local function parity(workload: Workloads.Workload, frameworks: { Frameworks.Framework }): (string?, { string })
 	local differences: { string } = {}
 	local problem = Parity.workload(workload, frameworks)
-	if problem then
-		return problem, differences
-	end
+	if problem then return problem, differences end
 	local reference: Observed? = nil
 	for _, framework in frameworks do
 		local case = workload.cases[framework.name]
-		if not case then
-			continue
-		end
+		if not case then continue end
 		local current, failure = observe(workload, framework, case)
-		if current == nil then
-			return failure, differences
-		end
+		if current == nil then return failure, differences end
 		if reference then
 			local mismatch = compare(workload.id, current, reference, differences)
-			if mismatch then
-				return mismatch, differences
-			end
+			if mismatch then return mismatch, differences end
 		else
 			reference = current
 		end
@@ -217,9 +193,7 @@ local function memory(workload: Workloads.Workload, framework: Frameworks.Framew
 		setup = function(): WorkloadTypes.State
 			local state = case.prepare(context)
 			context.env.drain()
-			if retention then
-				retentionBaseline = Lute.memory.settle({ cycles = Settings.cycles }).heapKb
-			end
+			if retention then retentionBaseline = Lute.memory.settle({ cycles = Settings.cycles }).heapKb end
 			return state
 		end,
 		run = function(state: WorkloadTypes.State)

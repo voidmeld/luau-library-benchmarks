@@ -3,9 +3,7 @@
 local Environment = require "../../comparisons/scene-composition/cost-model"
 local Types = require "../../comparisons/scene-composition/lanes/types"
 
-local function unavailable(): never
-	error("Game workloads use only values, computeds, nodes and keyed lists", 0)
-end
+local function unavailable(): never error("Game workloads use only values, computeds, nodes and keyed lists", 0) end
 
 local function create(environment: Environment.Environment): Types.Driver
 	local Instance = environment.globals.Instance
@@ -27,9 +25,7 @@ local function create(environment: Environment.Environment): Types.Driver
 				local cached: T
 				local function read(): T
 					if seen ~= version then
-						cached = body(function<U>(source: Types.Source<U>): U
-							return source.read()
-						end)
+						cached = body(function<U>(source: Types.Source<U>): U return source.read() end)
 						seen = version
 					end
 					return cached
@@ -38,13 +34,9 @@ local function create(environment: Environment.Environment): Types.Driver
 				return {
 					binding = read,
 					read = read,
-					write = function()
-						error("A derived value is read-only", 0)
-					end,
+					write = function() error("A derived value is read-only", 0) end,
 					bind = function(map: (T) -> unknown): unknown
-						return computed(function()
-							return map(read())
-						end).binding
+						return computed(function() return map(read()) end).binding
 					end,
 				}
 			end
@@ -77,9 +69,7 @@ local function create(environment: Environment.Environment): Types.Driver
 				computed = computed,
 				value = function<T>(initial: T): Types.Source<T>
 					local current = initial
-					local function read(): T
-						return current
-					end
+					local function read(): T return current end
 					readers[read] = read
 					return {
 						binding = read,
@@ -89,9 +79,7 @@ local function create(environment: Environment.Environment): Types.Driver
 							version += 1
 						end,
 						bind = function(map: (T) -> unknown): unknown
-							return computed(function()
-								return map(current)
-							end).binding
+							return computed(function() return map(current) end).binding
 						end,
 					}
 				end,
@@ -110,9 +98,7 @@ local function create(environment: Environment.Environment): Types.Driver
 								label.Parent = frame
 								rows[row.id] = label
 							end
-							if label.LayoutOrder ~= index then
-								label.LayoutOrder = index
-							end
+							if label.LayoutOrder ~= index then label.LayoutOrder = index end
 						end
 						for id, label in rows do
 							if not retained[id] then

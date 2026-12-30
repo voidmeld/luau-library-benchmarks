@@ -32,9 +32,7 @@ local function create(): Loader
 	holder.Name = "BenchmarkCase" .. created
 	for _, name in { ".lpm", ".lute" } do
 		local packages = mount:FindFirstChild(name)
-		if packages then
-			packages:Clone().Parent = holder
-		end
+		if packages then packages:Clone().Parent = holder end
 	end
 	holder.Parent = native.game:GetService "ReplicatedStorage"
 	local function find(path: string): Module
@@ -51,9 +49,7 @@ local function create(): Loader
 			return loaded
 		end,
 		prefix = "ReplicatedStorage.BenchmarkCase",
-		release = function()
-			holder:Destroy()
-		end,
+		release = function() holder:Destroy() end,
 	}
 end
 

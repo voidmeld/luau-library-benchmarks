@@ -25,9 +25,7 @@ return function(workload: Types.Workload): boolean
 		end
 		local ok, problem = pcall(function()
 			for checkpoint = 0, workload.iterations do
-				if checkpoint > 0 then
-					scene.step(checkpoint)
-				end
+				if checkpoint > 0 then scene.step(checkpoint) end
 				local snapshot = scene.snapshot()
 				if lane == "plain" then
 					snapshots[checkpoint + 1] = snapshot

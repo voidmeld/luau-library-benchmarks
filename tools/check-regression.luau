@@ -1,39 +1,25 @@
 --!strict
 --!native
-local fs = require "@std/fs"
 local process = require "@std/process"
 local Finish = require "./lib/check-result"
+local Comparison = require "./lib/comparison-rows"
 
 local TIME_TOLERANCE = 1.05
 local HEAP_TOLERANCE = 1.05
 local KIB_SLACK = 16
 
-type Row = { ratio: number, heap: number, teardown: number }
 type Samples = { ratio: { number }, heap: { number }, teardown: { number } }
 
-local function cells(line: string): { string }
-	local out = {}
-	for _, cell in string.split(line, "|") do
-		table.insert(out, (string.gsub(cell, "^%s*(.-)%s*$", "%1")))
-	end
-	return out
-end
-
 local function load(path: string, lanes: { [string]: true }, into: { [string]: Samples })
-	for _, line in string.split(fs.readFileToString(path), "\n") do
-		local c = cells(line)
-		local lane = c[4] and (string.gsub(c[4], " %(workaround%)$", ""))
-		if lane and lanes[lane] and c[3] and string.match(c[3], "^%d+$") then
-			local ratio = tonumber((string.gsub(c[7] or "", "x$", "")))
-			local heap, teardown = tonumber(c[8]), tonumber(c[10])
-			if ratio and heap and teardown then
-				local key = c[2] .. " / " .. lane
-				local samples = into[key] or { ratio = {}, heap = {}, teardown = {} }
-				into[key] = samples
-				table.insert(samples.ratio, ratio)
-				table.insert(samples.heap, heap)
-				table.insert(samples.teardown, teardown)
-			end
+	for _, row in Comparison(path) do
+		local ratio, heap, teardown = row.ratio, tonumber(row.cells[8]), tonumber(row.cells[10])
+		if lanes[row.lane] and ratio and heap and teardown then
+			local key = row.workload .. " / " .. row.lane
+			local samples = into[key] or { ratio = {}, heap = {}, teardown = {} }
+			into[key] = samples
+			table.insert(samples.ratio, ratio)
+			table.insert(samples.heap, heap)
+			table.insert(samples.teardown, teardown)
 		end
 	end
 end
@@ -45,9 +31,7 @@ local function median(values: { number }): number
 	return if #sorted % 2 == 1 then sorted[middle + 1] else (sorted[middle] + sorted[middle + 1]) / 2
 end
 
-local function highest(values: { number }): number
-	return math.max(table.unpack(values))
-end
+local function highest(values: { number }): number return math.max(table.unpack(values)) end
 
 local function gather(list: string, lanes: { [string]: true }): ({ [string]: Samples }, number)
 	local samples: { [string]: Samples } = {}

@@ -1,6 +1,7 @@
 --!strict
 --!optimize 2
 
+local Roblox = require "@verify/src/roblox"
 local Types = require "../types"
 
 type Node = Types.Node
@@ -89,9 +90,7 @@ local MOTION: Motion = {
 	},
 }
 
-local function outCubic(progress: number): number
-	return 1 - (1 - math.clamp(progress, 0, 1)) ^ 3
-end
+local function outCubic(progress: number): number return 1 - (1 - math.clamp(progress, 0, 1)) ^ 3 end
 
 local PAINT = table.freeze { normal = 0.2, hover = 0.15, press = 0.08, style = "Quad" }
 local POP = table.freeze { seconds = 0.15, style = "Cubic", rest = 0.94 }
@@ -196,9 +195,7 @@ local function rule(world: World, sheet: Node, selector: string, properties: Pro
 				animated = true
 			end
 		end
-		if animated then
-			node:SetPropertyTransitions(transitions)
-		end
+		if animated then node:SetPropertyTransitions(transitions) end
 	end
 	if string.find(selector, ":Hover", 1, true) then
 		table.insert(state.hovers, node)
@@ -207,6 +204,12 @@ local function rule(world: World, sheet: Node, selector: string, properties: Pro
 		node.Parent = sheet
 	end
 	return node
+end
+
+local function ruler(world: World, sheet: Node): (string, Properties, Transition?) -> Node
+	return function(selector: string, properties: Properties, transition: Transition?): Node
+		return rule(world, sheet, selector, properties, transition)
+	end
 end
 
 local function pointing(world: World): boolean
@@ -275,9 +278,7 @@ local function base(world: World, sheet: Node)
 			LineHeight = TYPOGRAPHY.lineHeight,
 			TextSize = role.size,
 		}
-		if role.tag == TAGS.caption then
-			properties.TextColor3 = token "contentSecondary"
-		end
+		if role.tag == TAGS.caption then properties.TextColor3 = token "contentSecondary" end
 		rule(world, sheet, "." .. role.tag, properties)
 	end
 	rule(world, sheet, "." .. TAGS.secondary, { TextColor3 = token "contentSecondary" })
@@ -296,14 +297,12 @@ local function base(world: World, sheet: Node)
 		TextSize = TYPOGRAPHY.control,
 	})
 	rule(world, sheet, `.{TAGS.button}::UICorner, .{TAGS.track}::UICorner`, corner(world, RADIUS.control))
-	rule(world, sheet, `.{TAGS.button}::UIPadding, .{TAGS.button} > UIPadding`, padding(world, 12, 0))
-	rule(world, sheet, `.{TAGS.panel}::UIPadding, .{TAGS.panel} > UIPadding`, padding(world, 16, 16))
-	rule(
-		world,
-		sheet,
-		`.{TAGS.panel}.{TAGS.flush}::UIPadding, .{TAGS.panel}.{TAGS.flush} > UIPadding`,
-		padding(world, 0, 0)
-	)
+	local function inset(tag: string, x: number, y: number)
+		rule(world, sheet, `.{tag}::UIPadding, .{tag} > UIPadding`, padding(world, x, y))
+	end
+	inset(TAGS.button, 12, 0)
+	inset(TAGS.panel, 16, 16)
+	inset(TAGS.panel .. "." .. TAGS.flush, 0, 0)
 	rule(world, sheet, `.{TAGS.track} >> .{TAGS.fill}::UICorner`, corner(world, RADIUS.control))
 	rule(world, sheet, `.{TAGS.button}:Hover`, { BackgroundColor3 = token "controlHover" })
 	rule(world, sheet, `.{TAGS.button}:Press`, { BackgroundColor3 = token "controlPressed" })
@@ -352,7 +351,7 @@ local function sheet(world: World): (Node, () -> ())
 	node:SetAttribute("motionPop", timing(world, POP.seconds, POP.style))
 	node:SetAttribute("motionInstant", timing(world, 0, PAINT.style))
 	base(world, node)
-	local stops: { () -> () } = {}
+	local connections: { Roblox.Connection } = {}
 	local gui = world.guiService
 	if gui then
 		local connection = gui:GetPropertyChangedSignal("PreferredTransparency"):Connect(function()
@@ -363,9 +362,7 @@ local function sheet(world: World): (Node, () -> ())
 				target:SetProperties(properties)
 			end
 		end)
-		table.insert(stops, function()
-			connection:Disconnect()
-		end)
+		table.insert(connections, connection)
 	end
 	local input = world.inputService
 	if input then
@@ -378,16 +375,14 @@ local function sheet(world: World): (Node, () -> ())
 				end
 			end
 		end)
-		table.insert(stops, function()
-			connection:Disconnect()
-		end)
+		table.insert(connections, connection)
 	end
 	return node,
 		function()
-			for _, stop in stops do
-				stop()
+			for _, connection in connections do
+				connection:Disconnect()
 			end
-			table.clear(stops)
+			table.clear(connections)
 			if not state.hovering then
 				for _, hover in state.hovers do
 					hover:Destroy()
@@ -426,6 +421,7 @@ return {
 	create = create,
 	link = link,
 	rule = rule,
+	ruler = ruler,
 	padding = padding,
 	corner = corner,
 	plate = plate,

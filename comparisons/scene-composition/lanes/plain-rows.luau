@@ -16,9 +16,7 @@ type Row = {
 }
 type Cell<T> = { current: T, apply: ((T) -> ())? }
 
-local function unused(): never
-	error("plain row driver only supports row workloads", 0)
-end
+local function unused(): never error("plain row driver only supports row workloads", 0) end
 
 local function unmount(row: Row)
 	assert(row.select):Disconnect()
@@ -77,14 +75,10 @@ local function create(environment: Environment.Environment): Types.Driver
 					binding = row,
 					read = unused,
 					write = function(text: string)
-						if row.text == text then
-							return
-						end
+						if row.text == text then return end
 						row.text = text
 						local label = row.label
-						if label then
-							label.Text = text
-						end
+						if label then label.Text = text end
 					end,
 					bind = unused,
 				},
@@ -92,14 +86,10 @@ local function create(environment: Environment.Environment): Types.Driver
 					binding = row,
 					read = unused,
 					write = function(selected: boolean)
-						if row.selected == selected then
-							return
-						end
+						if row.selected == selected then return end
 						row.selected = selected
 						local frame = row.frame
-						if frame then
-							frame.BackgroundTransparency = if selected then 0 else 1
-						end
+						if frame then frame.BackgroundTransparency = if selected then 0 else 1 end
 					end,
 					bind = unused,
 				},
@@ -110,18 +100,12 @@ local function create(environment: Environment.Environment): Types.Driver
 			local cell: Cell<T> = { current = initial }
 			return {
 				binding = cell,
-				read = function(): T
-					return cell.current
-				end,
+				read = function(): T return cell.current end,
 				write = function(next: T)
-					if cell.current == next then
-						return
-					end
+					if cell.current == next then return end
 					cell.current = next
 					local apply = cell.apply
-					if apply then
-						apply(next)
-					end
+					if apply then apply(next) end
 				end,
 				bind = unused,
 			}
@@ -155,9 +139,7 @@ local function create(environment: Environment.Environment): Types.Driver
 				local function apply(models: { Types.ModelRow })
 					for index, model in models do
 						local id = model.id
-						if order[index] == id then
-							continue
-						end
+						if order[index] == id then continue end
 						order[index] = id
 						local row = byId[id]
 						if row == nil then

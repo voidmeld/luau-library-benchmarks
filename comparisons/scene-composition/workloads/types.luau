@@ -46,17 +46,11 @@ export type Workload = {
 	workarounds: { [string]: string }?,
 }
 
-local function run(state: State, _context: Context)
-	state.run()
-end
+local function run(state: State, _context: Context) state.run() end
 
-local function snapshot(state: State, _context: Context): string
-	return state.snapshot()
-end
+local function snapshot(state: State, _context: Context): string return state.snapshot() end
 
-local function release(state: State, _context: Context)
-	state.release()
-end
+local function release(state: State, _context: Context) state.release() end
 
 local function stateful(prepare: (Context) -> State): Case
 	return { prepare = prepare, run = run, snapshot = snapshot, release = release }
@@ -73,15 +67,9 @@ local function plain<S>(case: Case<S, PlainContext>): Case
 		}
 		local state = case.prepare(typed)
 		return {
-			run = function()
-				case.run(state, typed)
-			end,
-			snapshot = function(): string
-				return case.snapshot(state, typed)
-			end,
-			release = function()
-				case.release(state, typed)
-			end,
+			run = function() case.run(state, typed) end,
+			snapshot = function(): string return case.snapshot(state, typed) end,
+			release = function() case.release(state, typed) end,
 		}
 	end)
 end

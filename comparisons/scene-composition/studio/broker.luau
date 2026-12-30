@@ -46,13 +46,9 @@ end
 
 local function install()
 	local path = directory()
-	if not fs.exists(path) then
-		fs.createDirectory(path, { makeParents = true })
-	end
+	if not fs.exists(path) then fs.createDirectory(path, { makeParents = true }) end
 	local file = path .. "/" .. NAME
-	if not fs.exists(file) or fs.readFileToString(file) ~= SOURCE then
-		fs.writeStringToFile(file, SOURCE)
-	end
+	if not fs.exists(file) or fs.readFileToString(file) ~= SOURCE then fs.writeStringToFile(file, SOURCE) end
 end
 
 return { install = install, NAME = NAME }

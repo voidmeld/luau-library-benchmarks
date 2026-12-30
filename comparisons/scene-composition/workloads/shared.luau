@@ -64,9 +64,7 @@ local function badgeLists(): { { Row } }
 	return lists
 end
 
-local function badgesAt(lists: { { Row } }, tick: number): { Row }
-	return lists[(tick % BADGES) + 2]
-end
+local function badgesAt(lists: { { Row } }, tick: number): { Row } return lists[(tick % BADGES) + 2] end
 
 local function labels(frame: Environment.Instance): Labels
 	return { frame = frame, byId = {}, positions = {}, shown = {} }
